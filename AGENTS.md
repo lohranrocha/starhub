@@ -46,7 +46,7 @@ Tabela editável. O gerente só decide quando nenhuma regra se aplica.
 Segunda opinião: decisão difícil de desfazer; segurança, dados pessoais ou dinheiro; insegurança ou mais de um caminho razoável; duas ou três tentativas falhas; discordância de um pedido do Lohran. No máximo duas rodadas; o gerente resume e o Lohran decide.
 
 ## Status atual
-Fase 1: Esqueleto do Hub. Projeto criado em 2026-12-08 com contexto, backlog e decisões; nenhum código ainda. Próximo passo: F1-01 (repositório privado no GitHub).
+Fase 1: Esqueleto do Hub. Repositório no GitHub privado (F1-01 feita); nenhum código ainda. Em andamento: F1-02 (arquitetura, Claude) e F1-03 (pesquisa do Windows, Gemini), com briefings em `docs/briefings/`.
 
 ## Forma de trabalhar
 Misto. As IAs consultam o Lohran antes de decisões difíceis de desfazer (arquitetura, banco, formato dos arquivos `hub/`, interface dos provedores, segurança e exposição de rede) e decidem o rotineiro sozinhas, entregando para revisão depois. Ao terminar uma tarefa, a IA resume o que mudou em até 5 linhas e aponta as decisões tomadas no caminho.
