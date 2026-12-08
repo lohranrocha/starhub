@@ -17,3 +17,6 @@ coverage/
 # Sistema
 .DS_Store
 Thumbs.db
+
+# Saídas do maestro
+.maestro/
