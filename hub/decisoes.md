@@ -2,6 +2,13 @@
 
 Entradas novas sempre no topo.
 
+## 2026-12-08 · Protótipo das telas (F1-18) no Paper, feito pelo Gemini
+- Contexto: o Lohran quer definir componentes, ver todas as telas e o fluxo, sempre com 3 direções visuais e antes/depois, no Paper (paper.design) via MCP.
+- Opções: Claude pelo MCP do Paper (integração oficial); Gemini pelo `agy` com o mesmo MCP.
+- Decisão: testar com o Gemini (`agy`). O MCP do Paper (`http://127.0.0.1:29979/mcp`) já está configurado no `agy`. Se não funcionar, a F1-18 volta para o Claude.
+- Em aberto: o plano grátis do Paper pode limitar as chamadas do MCP por semana; no modo sem interação, o `agy` pode negar as ferramentas do MCP como negou o terminal.
+- Quem opinou: gerente (Claude) recomendou o Claude, pela tabela de roteamento; Lohran decidiu testar o Gemini.
+
 ## 2026-12-08 · Arquitetura da Fase 1 aprovada; protótipo das telas antes do código
 - Contexto: versão 2 de `docs/arquitetura.md`, depois da crítica do Gemini.
 - Decisão: o Lohran aprovou as dez decisões como recomendadas, inclusive servidor só em `127.0.0.1` com `tailscale serve` (Decisão 1) e WSL2 no Windows com o nativo como plano B (Decisão 10). Antes de codar, entra a F1-18: protótipo visual das telas do Marco 1, para dar a direção da interface.
