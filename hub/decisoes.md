@@ -2,6 +2,30 @@
 
 Entradas novas sempre no topo.
 
+## 2026-12-08 · Gerente e roteamento no Hub logo depois do Marco 1
+- Contexto: o objetivo é parar de fazer o processo à mão; o maestro no Claude Code é provisório.
+- Opções: seguir o roadmap original (gerente na Fase 3); trazer gerente e roteamento para logo depois do Marco 1.
+- Decisão: logo depois do Marco 1, antes do Marco 2 e do resto da Fase 2.
+- Quem opinou: gerente (Claude) recomendou; Lohran aprovou.
+
+## 2026-12-08 · Maestro: Claude Code toca o backlog e chama Gemini e Codex pelas CLIs
+- Contexto: o Lohran não quer abrir cada CLI, colar briefing e fazer push à mão.
+- Opções: continuar manual até o Hub ficar pronto; o Claude Code orquestrar as outras CLIs em modo não interativo.
+- Decisão: maestro conforme `docs/maestro.md`, acionado pela frase "toca o backlog". Gemini com `--approval-mode auto_edit` e Codex com `codex exec --sandbox workspace-write`, nunca os modos sem proteção. As outras IAs não commitam nem editam `hub/`; o maestro commita, faz push e para nas decisões do Lohran.
+- Quem opinou: gerente (Claude) recomendou; Lohran aprovou.
+
+## 2026-12-08 · Fase 1 dividida em Marco 1 (usável no Mac) e Marco 2
+- Contexto: o Lohran quer usar o Hub o quanto antes para programar outros sistemas.
+- Opções: Fase 1 inteira de uma vez; Marco 1 usável no Mac, depois celular, Windows e restauração.
+- Decisão: dois marcos. Marco 1 cobre os critérios 1, 2, 4 e 5. Login, código portável para Windows e versões fixadas continuam desde o Marco 1. Nova tarefa F1-17 (interface mínima no computador); F1-12 vai para o Marco 2.
+- Quem opinou: gerente (Claude) recomendou; Lohran aprovou.
+
+## 2026-12-08 · Tarefas do Codex redistribuídas até 10/12
+- Contexto: o Codex esgotou o limite semanal.
+- Opções: esperar até quinta; redistribuir o que não depende dele.
+- Decisão: segunda opinião da F1-02 vai para o Gemini; F1-04 e F1-05 vão para o Claude. O resto do Codex espera quinta.
+- Quem opinou: gerente (Claude) recomendou; Lohran aprovou.
+
 ## 2026-12-08 · Repositório do StarHub em `~/dev/starhub`
 - Contexto: o código do próprio Hub precisava de uma pasta no Mac antes de existir `~/StarHub`.
 - Opções: `~/dev/starhub`, `~/StarHub/starhub`, só no Projeto do Claude.
