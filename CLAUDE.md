@@ -25,7 +25,7 @@ Marco 1 (usável no Mac) cobre os critérios 1, 2, 4 e 5. O Marco 2 cobre o rest
 - **Gemini pelo `agy`:** sempre com um modelo Gemini fixado, nunca os modelos Claude ou GPT que o `agy` também oferece.
 - **Uma IA por vez:** nada vai para mais de uma IA por padrão. Só segunda opinião, nos casos previstos.
 - **Segredos fora do repositório:** senhas, tokens e logins das CLIs nunca são commitados nem vão para backup. `.env` local, sempre no `.gitignore`.
-- **Nada exposto na internet:** o servidor escuta só na rede local e no Tailscale, sempre com login. Sem portas públicas, túneis abertos ou CORS liberado.
+- **Nada exposto na internet:** o servidor escuta só em `127.0.0.1`; o acesso de outros aparelhos é pelo `tailscale serve`, sempre com login. Sem portas públicas, túneis abertos ou CORS liberado.
 - **Arquivos são a fonte da verdade:** o que importa fica em Markdown no repositório. O SQLite é só índice e precisa poder ser reconstruído.
 - **TypeScript strict de ponta a ponta:** Node LTS, Fastify com WebSocket, React com Vite, xterm.js com node-pty, SQLite, simple-git. Alternativas podem ser propostas, desde que tudo continue em TypeScript.
 - **Mac e Windows desde o início:** desenvolvimento no Mac, servidor definitivo no Windows (nativo ou WSL). Sem caminhos fixos; pasta raiz configurável (padrão `~/StarHub`), nunca dentro de iCloud, OneDrive ou Google Drive.
@@ -48,7 +48,7 @@ Tabela editável. O gerente só decide quando nenhuma regra se aplica.
 Segunda opinião: decisão difícil de desfazer; segurança, dados pessoais ou dinheiro; insegurança ou mais de um caminho razoável; duas ou três tentativas falhas; discordância de um pedido do Lohran. No máximo duas rodadas (uma no Marco 1); o gerente resume e o Lohran decide.
 
 ## Status atual
-Fase 1: Esqueleto do Hub, Marco 1 (usável no Mac). Repositório no GitHub (F1-01 feita); nenhum código ainda. Maestro (F1-00) funcionando, em revisão. Pesquisa do Windows feita (F1-03): recomenda WSL2. Arquitetura (F1-02) na versão 2, já com a crítica do Gemini respondida: aguarda a aprovação do Lohran, que libera a F1-04. O Gemini agora entra pelo Antigravity CLI (`agy`), no lugar do Gemini CLI. Codex sem cota até 10/12: todas as tarefas de implementação estão com o Claude.
+Fase 1: Esqueleto do Hub, Marco 1 (usável no Mac). Repositório no GitHub (F1-01 feita); nenhum código ainda. Maestro (F1-00) funcionando, em revisão. Pesquisa do Windows feita (F1-03): recomenda WSL2. Arquitetura (F1-02) aprovada. Em andamento: F1-18, protótipo visual das telas, que dá a direção da interface antes do código (F1-04). O Gemini agora entra pelo Antigravity CLI (`agy`), no lugar do Gemini CLI. Codex sem cota até 10/12: todas as tarefas de implementação estão com o Claude.
 
 ## Forma de trabalhar
 Misto. As IAs consultam o Lohran antes de decisões difíceis de desfazer (arquitetura, banco, formato dos arquivos `hub/`, interface dos provedores, segurança e exposição de rede) e decidem o rotineiro sozinhas, entregando para revisão depois. Ao terminar uma tarefa, a IA resume o que mudou em até 5 linhas e aponta as decisões tomadas no caminho.

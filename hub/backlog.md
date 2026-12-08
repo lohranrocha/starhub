@@ -14,8 +14,9 @@ Pronto quando, no navegador do Mac: criar um projeto gera pasta, git e `hub/`; a
 | --- | --- | --- | --- | --- | --- |
 | F1-00 | Montar o maestro: o Claude Code toca o backlog e chama Gemini e Codex pelas CLIs em modo não interativo (`docs/maestro.md`, frase "toca o backlog") | Gerente + você | automação do processo; você testa | ao ouvir "toca o backlog", o Claude Code executa a F1-03 pelo Gemini sem você colar nada, commita, faz push e para no ponto certo | revisão |
 | F1-01 | Criar o repositório privado `starhub` no GitHub e fazer o primeiro push | Você | precisa da sua conta | `main` no GitHub com os commits iniciais | feita |
-| F1-02 | Definir a arquitetura da Fase 1: módulos, interface dos provedores, contratos WebSocket, formato dos arquivos `hub/` e interface mínima do Marco 1 (versão 2, depois da crítica do Gemini) | Claude | arquitetura; difícil de desfazer, pede segunda opinião do Gemini (era Codex) | `docs/arquitetura.md` aprovado por você, com a crítica do Gemini resumida em `decisoes.md` | revisão |
+| F1-02 | Definir a arquitetura da Fase 1: módulos, interface dos provedores, contratos WebSocket, formato dos arquivos `hub/` e interface mínima do Marco 1 (versão 2, depois da crítica do Gemini) | Claude | arquitetura; difícil de desfazer, pede segunda opinião do Gemini (era Codex) | `docs/arquitetura.md` aprovado por você, com a crítica do Gemini resumida em `decisoes.md` | feita |
 | F1-03 | Pesquisar o Windows: node-pty e ferramentas de compilação; Claude Code, Codex e Gemini CLI no Windows nativo e no WSL; versões a fixar | Gemini | pesquisa; também alimenta a arquitetura e é o primeiro teste do maestro | `docs/pesquisa-windows.md` com recomendação (nativo ou WSL), passos de instalação e versões | feita |
+| F1-18 | Protótipo visual das telas do Marco 1 (login, projetos, projeto com IAs e terminal, editor de contexto, Salvar sessão), a partir da seção 8 de `docs/arquitetura.md`. Dá a direção da interface antes do código | Claude | design; você quer ver a interface antes de começar o código | protótipo navegável aprovado por você; telas registradas em `docs/` | em andamento |
 | F1-04 | Montar o monorepo: workspaces `server/`, `web/`, `shared/`; TypeScript strict; lint, typecheck e Vitest; scripts `dev` e `build` | Claude | implementação (era Codex) | `npm run dev` sobe servidor e interface no Mac; lint e typecheck sem erros | a fazer |
 | F1-05 | Configuração do Hub: `rootDir` (padrão `~/StarHub`), configurações em `~/StarHub/config`, aviso se a pasta estiver em iCloud, OneDrive ou Google Drive | Claude | implementação (era Codex) | testes Vitest cobrem caminhos de Mac e Windows e a detecção de pasta sincronizada | a fazer |
 | F1-06 | Login por senha única (hash, cookie httpOnly, limite de tentativas); no Marco 1 o servidor escuta só em localhost | Claude | implementação (era Codex); segurança, pede segunda opinião do Gemini | sem login, rotas e WebSocket respondem 401; revisão do Gemini registrada em `decisoes.md` | a fazer |
@@ -31,7 +32,7 @@ Pronto quando, no navegador do Mac: criar um projeto gera pasta, git e `hub/`; a
 | ID | Tarefa | IA | Motivo | Aceite | Status |
 | --- | --- | --- | --- | --- | --- |
 | F1-12 | Especificar as telas para o celular: estados, teclado virtual e barra de teclas extra no terminal (briefing em `docs/briefings/F1-12.md`) | Claude | especificação e design | `docs/telas-fase-1.md` aprovado por você | a fazer |
-| F1-13 | Transformar a interface em PWA: manifest, service worker, layout para celular; acesso pelo Tailscale com o servidor escutando também na interface do Tailscale | Claude | implementação (era Codex); rede, pede segunda opinião do Gemini | instalável no celular; sessão começada no Mac continua no celular | a fazer |
+| F1-13 | Transformar a interface em PWA: manifest, service worker, layout para celular; acesso pelo Tailscale via `tailscale serve` (o servidor continua só em `127.0.0.1`) | Claude | implementação (era Codex); rede, pede segunda opinião do Gemini | instalável no celular; sessão começada no Mac continua no celular | a fazer |
 | F1-14 | README: instalação no Mac e no Windows (node-pty, CLIs com versões fixadas), Tailscale, primeiro login e restauração no Mac como plano B | Claude | escrita | seguindo o README do zero, o servidor sobe | a fazer |
 | F1-15 | Teste no Windows: subir o servidor (nativo ou WSL, conforme F1-03) e abrir uma CLI | Você + Claude | precisa da sua máquina Windows; Claude corrige o que quebrar | servidor sobe e abre ao menos uma CLI no Windows; resultado em `decisoes.md` | a fazer |
 | F1-16 | Aceite da Fase 1: conferir os 7 critérios de `contexto.md`, incluindo a restauração do GitHub numa pasta limpa | Você + gerente | fechamento de fase | todos os critérios marcados em `contexto.md` | a fazer |
@@ -40,7 +41,7 @@ Pronto quando, no navegador do Mac: criar um projeto gera pasta, git e `hub/`; a
 
 1. F1-00 junto com F1-03: o primeiro "toca o backlog" executa a pesquisa pelo Gemini.
 2. Segunda opinião da F1-02 pelo Gemini (a primeira versão já está em `docs/arquitetura.md`). O Claude responde, acrescenta a interface mínima e você aprova.
-3. Claude: F1-04 a F1-11, depois F1-17. A F1-06 (login) passa pela segunda opinião do Gemini. Fecha o Marco 1.
+3. Claude: F1-18 (protótipo das telas, aprovado por você), depois F1-04 a F1-11 e F1-17, que segue o protótipo. A F1-06 (login) passa pela segunda opinião do Gemini. Fecha o Marco 1.
 4. Logo depois do Marco 1: gerente e roteamento dentro do Hub (ver abaixo).
 5. Marco 2: F1-12, F1-13, F1-14, F1-15 e F1-16.
 

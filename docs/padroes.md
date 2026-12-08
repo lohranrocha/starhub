@@ -9,7 +9,7 @@ Antes de qualquer tarefa, confira em qual fase o projeto está (`hub/contexto.md
 1. **Sem API.** Nunca use chaves de API nem SDKs pagos por token das IAs. A integração é sempre pelas CLIs oficiais (`claude`, `codex`, `agy`), com o login que o usuário já fez. O Gemini CLI (`gemini`) não é usado.
 2. **Nada vai para mais de uma IA por padrão.** Enviar a mesma tarefa para várias IAs só acontece na segunda opinião, com os critérios do documento.
 3. **Segredos fora do repositório.** Senhas, tokens e logins das CLIs nunca são commitados nem copiados para backups. Use `.env` local e mantenha `.env` no `.gitignore`.
-4. **Nada exposto na internet.** O servidor escuta só na rede local e no Tailscale, sempre com login. Nunca adicione portas públicas, túneis abertos ou CORS liberado para qualquer origem.
+4. **Nada exposto na internet.** O servidor escuta só em `127.0.0.1`; o acesso de outros aparelhos é pelo `tailscale serve`, sempre com login. Nunca adicione portas públicas, túneis abertos ou CORS liberado para qualquer origem.
 5. **Os arquivos são a fonte da verdade.** Tudo o que importa de um projeto fica em Markdown dentro do repositório. O SQLite é só índice e precisa poder ser reconstruído a partir dos arquivos.
 
 ## Stack

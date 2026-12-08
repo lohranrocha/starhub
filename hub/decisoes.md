@@ -2,6 +2,11 @@
 
 Entradas novas sempre no topo.
 
+## 2026-12-08 · Arquitetura da Fase 1 aprovada; protótipo das telas antes do código
+- Contexto: versão 2 de `docs/arquitetura.md`, depois da crítica do Gemini.
+- Decisão: o Lohran aprovou as dez decisões como recomendadas, inclusive servidor só em `127.0.0.1` com `tailscale serve` (Decisão 1) e WSL2 no Windows com o nativo como plano B (Decisão 10). Antes de codar, entra a F1-18: protótipo visual das telas do Marco 1, para dar a direção da interface.
+- Quem opinou: gerente (Claude) recomendou; Lohran aprovou e pediu o protótipo primeiro.
+
 ## 2026-12-08 · Segunda opinião da arquitetura (F1-02): resumo para decisão
 - Contexto: o Gemini (`agy`) criticou `docs/arquitetura.md` em `docs/revisoes/F1-02-gemini.md`, com 13 problemas (4 críticos). O Claude respondeu no mesmo arquivo e publicou a versão 2 da arquitetura.
 - O que fazer: aprovar a versão 2. Ela aceita os 13 pontos: segurança do login e do WebSocket atrás do `tailscale serve` (`trustProxy`, cookie `Secure` e `SameSite=Lax`, `preValidation`, fechar terminais no logout), validação do `remoteUrl`, `SaveResult` com commit e push separados, protocolo de reconexão do terminal sem perder texto, contratos completos em `shared/`, convenções do monorepo para a F1-04, provedor `gemini` abrindo o `agy` com modelo fixado e sem atualização automática, e a interface mínima do Marco 1.
