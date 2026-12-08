@@ -1,0 +1,19 @@
+# Dependências e builds
+node_modules/
+dist/
+build/
+coverage/
+
+# Segredos: nunca no repositório
+.env
+.env.*
+!.env.example
+
+# Índice local do Hub (reconstruído a partir dos arquivos)
+*.sqlite
+*.sqlite3
+*.db
+
+# Sistema
+.DS_Store
+Thumbs.db
