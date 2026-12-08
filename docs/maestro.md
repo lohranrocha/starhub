@@ -61,6 +61,14 @@ Siga docs/padroes.md. Não faça commit nem push e não edite nada em hub/: o ma
 Ao terminar, escreva o resumo pedido no briefing.
 ```
 
+Para o `agy`, acrescente antes da última linha:
+
+```text
+Não rode comandos de terminal (Bash): neste modo eles são negados e encerram a sessão. Use só as ferramentas de ler arquivos, buscar e ler páginas na web e criar ou editar arquivos.
+```
+
+Sem essa linha, o `agy -p` tenta um comando de shell, a permissão é negada e ele sai sem produzir nada (aconteceu na F1-03).
+
 Regras para as chamadas:
 - O Gemini CLI (`gemini`) não é usado: o `agy` o substituiu no StarHub.
 - No `agy`, sempre `--mode accept-edits --sandbox` e `--model` com um modelo Gemini. Nunca modelos Claude ou GPT pelo `agy`. Se o modelo fixado sumir de `agy models`, use outro Gemini e avise no relatório.
