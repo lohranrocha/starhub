@@ -2,6 +2,12 @@
 
 Entradas novas sempre no topo.
 
+## 2026-12-08 · Claude assume todas as tarefas do Codex
+- Contexto: o Codex está sem cota até 10/12 e o Lohran não quer esperar.
+- Opções: esperar o Codex na quinta; passar tudo para o Claude.
+- Decisão: F1-06 a F1-11, F1-17, F1-13 e a parte técnica da F1-15 passam para o Claude. Segundas opiniões de código vão para o Gemini. O Codex volta em 10/12 como revisor e pode reassumir tarefas não iniciadas se a cota do Claude apertar.
+- Quem opinou: Lohran decidiu; gerente (Claude) registrou.
+
 ## 2026-12-08 · Gerente e roteamento no Hub logo depois do Marco 1
 - Contexto: o objetivo é parar de fazer o processo à mão; o maestro no Claude Code é provisório.
 - Opções: seguir o roadmap original (gerente na Fase 3); trazer gerente e roteamento para logo depois do Marco 1.

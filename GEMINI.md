@@ -40,14 +40,14 @@ Tabela editável. O gerente só decide quando nenhuma regra se aplica.
 | Tipo de tarefa | IA |
 | --- | --- |
 | Arquitetura, especificação, escrita, revisão de design | Claude |
-| Implementação de código, testes, refatoração | Codex |
+| Implementação de código, testes, refatoração | Claude (Codex sem cota; volta em 10/12 como revisor de código) |
 | Pesquisa, documentos longos, comparação de fontes | Gemini |
 | Revisão e segunda opinião | Uma IA diferente da que executou |
 
 Segunda opinião: decisão difícil de desfazer; segurança, dados pessoais ou dinheiro; insegurança ou mais de um caminho razoável; duas ou três tentativas falhas; discordância de um pedido do Lohran. No máximo duas rodadas (uma no Marco 1); o gerente resume e o Lohran decide.
 
 ## Status atual
-Fase 1: Esqueleto do Hub, Marco 1 (usável no Mac). Repositório no GitHub (F1-01 feita); nenhum código ainda. Em andamento: F1-00 (maestro). Arquitetura escrita (F1-02), aguardando a segunda opinião do Gemini. Próximas: F1-03 pelo Gemini, como primeiro teste do maestro, e a revisão da F1-02. Codex sem cota até 10/12.
+Fase 1: Esqueleto do Hub, Marco 1 (usável no Mac). Repositório no GitHub (F1-01 feita); nenhum código ainda. Em andamento: F1-00 (maestro). Arquitetura escrita (F1-02), aguardando a segunda opinião do Gemini. Próximas: F1-03 pelo Gemini, como primeiro teste do maestro, e a revisão da F1-02. Codex sem cota até 10/12: todas as tarefas de implementação estão com o Claude.
 
 ## Forma de trabalhar
 Misto. As IAs consultam o Lohran antes de decisões difíceis de desfazer (arquitetura, banco, formato dos arquivos `hub/`, interface dos provedores, segurança e exposição de rede) e decidem o rotineiro sozinhas, entregando para revisão depois. Ao terminar uma tarefa, a IA resume o que mudou em até 5 linhas e aponta as decisões tomadas no caminho.
