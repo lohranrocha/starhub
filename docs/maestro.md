@@ -1,6 +1,6 @@
 # Maestro do StarHub
 
-Quando o Lohran disser **"toca o backlog"**, você (Claude Code) atua como gerente e maestro deste repositório. Você executa as suas tarefas, delega as do Gemini e do Codex pelas CLIs em modo não interativo, registra tudo e só para quando precisa do Lohran.
+Quando o Lohran disser **"toca o backlog"**, você (Claude Code) atua como gerente e maestro deste repositório. Você executa as suas tarefas, delega as do Gemini (pelo Antigravity CLI, `agy`) e do Codex pelas CLIs em modo não interativo, registra tudo e só para quando precisa do Lohran.
 
 Isso é provisório: quando o Hub tiver gerente e roteamento, ele assume este papel.
 
@@ -62,7 +62,8 @@ Ao terminar, escreva o resumo pedido no briefing.
 ```
 
 Regras para as chamadas:
-- O `gemini` CLI não é usado pelo maestro: neste Mac ele está autenticado por chave de API, o que fere a regra "Sem API".
+- O Gemini CLI (`gemini`) não é usado: o `agy` o substituiu no StarHub.
+- No `agy`, sempre `--mode accept-edits --sandbox` e `--model` com um modelo Gemini. Nunca modelos Claude ou GPT pelo `agy`. Se o modelo fixado sumir de `agy models`, use outro Gemini e avise no relatório.
 - Nunca use `--dangerously-skip-permissions`, `--mode auto`, `--approval-mode yolo`, `--yolo`, `--dangerously-bypass-approvals-and-sandbox` nem `--sandbox danger-full-access`.
 - O Codex roda sem rede. Se a tarefa precisar instalar dependências, rode `npm install` você mesmo antes ou depois da chamada.
 - Se a saída indicar limite de uso, marque a tarefa `bloqueada (cota)`, anote em **Cotas** e siga com tarefas de outra IA.

@@ -2,6 +2,13 @@
 
 Entradas novas sempre no topo.
 
+## 2026-12-08 · Antigravity CLI (`agy`) substitui o Gemini CLI no StarHub
+- Contexto: o Gemini CLI deste Mac estava autenticado por chave de API, e a primeira chamada da F1-03 bateu na cota do AI Studio. O `agy` (Antigravity CLI, do Google) usa o login da assinatura, mostra a cota em `agy usage` e tem ACP nativo (`agy acp`).
+- Opções: manter o Gemini CLI e trocar o login; usar o `agy` só no maestro; trocar no StarHub inteiro.
+- Decisão: o `agy` substitui o Gemini CLI no StarHub inteiro: regras, maestro e o provedor do Hub (F1-08). Sempre com um modelo Gemini fixado, com `--mode accept-edits --sandbox` no maestro; nunca os modelos Claude ou GPT que o `agy` oferece. `GEMINI.md` continua sendo gerado até a F1-03 confirmar quais arquivos o `agy` lê.
+- Em aberto: o suporte do `agy` no Windows e a versão a fixar entraram na F1-03; `docs/arquitetura.md` ainda cita o Gemini CLI e será ajustada na resposta à segunda opinião da F1-02.
+- Quem opinou: Lohran decidiu; gerente (Claude) registrou.
+
 ## 2026-12-08 · Maestro chama o Gemini pelo Antigravity CLI (`agy`)
 - Contexto: na primeira chamada da F1-03, o `gemini` CLI estava autenticado por chave de API (`gemini-api-key`) e recebeu 429 da cota do AI Studio. O `agy` (Antigravity CLI 1.5.25, do Google) usa o login da assinatura e mostra a cota em `agy usage`.
 - Opções: arrumar o login do `gemini` CLI; usar o `agy` no maestro; usar o `agy` também como provedor do Hub.

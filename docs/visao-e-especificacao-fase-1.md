@@ -23,7 +23,7 @@ O StarHub é um app pessoal que reúne Claude, ChatGPT (Codex) e Gemini num só 
 | Tema | Decisão | Por quê |
 | --- | --- | --- |
 | Integração com as IAs | CLIs oficiais via ACP (Agent Client Protocol), com terminal embutido como plano B | Um protocolo só para as três; usa as assinaturas |
-| Gemini | Gemini CLI, que fala ACP nativo | É o que falta no Monocode |
+| Gemini | Antigravity CLI (`agy`), com ACP nativo (`agy acp`) e sempre um modelo Gemini fixado. Substituiu o Gemini CLI em 2026-12-08 | Usa o login da assinatura e mostra a cota (`agy usage`); o Gemini CLI estava preso a chave de API. Gemini é o que falta no Monocode |
 | Claude e Codex | Adaptadores ACP prontos: `claude-agent-acp` e `codex-acp` | Evita reescrever integração |
 | Arquitetura | Cliente e servidor: servidor no PC, interface como PWA | Acessar do Mac e do celular com os mesmos dados |
 | Stack | TypeScript de ponta a ponta: servidor Node, interface React | Você lê e revisa o código que as IAs escreverem |
@@ -105,7 +105,7 @@ A Fase 1 entrega o esqueleto do Hub: projetos organizados e qualquer uma das tr�
 
 1. **Servidor Node em TypeScript** que roda no macOS e no Windows, com login por senha única.
 2. **Projetos:** criar, listar e abrir. Cada projeto é uma pasta com repositório git e a estrutura `hub/` criada automaticamente.
-3. **Detecção das CLIs:** o Hub verifica se `claude`, `codex` e `gemini` estão instaladas e mostra como instalar a que faltar.
+3. **Detecção das CLIs:** o Hub verifica se `claude`, `codex` e `agy` estão instaladas e mostra como instalar a que faltar.
 4. **Terminal embutido:** abre a CLI escolhida na pasta do projeto. A sessão vive no servidor, então dá para sair do Mac e continuar no celular no mesmo ponto.
 5. **Contexto único:** ao salvar `hub/contexto.md`, o Hub gera `CLAUDE.md`, `AGENTS.md` e `GEMINI.md`.
 6. **Salvar sessão:** um botão faz commit e push do projeto.
@@ -138,7 +138,7 @@ starhub/
 **Critérios de aceite**
 
 - [ ] Criar um projeto pela interface gera a pasta, o repositório git e os arquivos `hub/`
-- [ ] Abrir Claude Code, Codex e Gemini CLI na pasta de um projeto, pelo terminal embutido
+- [ ] Abrir Claude Code, Codex e Antigravity CLI na pasta de um projeto, pelo terminal embutido
 - [ ] Começar uma sessão no Mac e continuar no celular, pelo Tailscale, sem perder nada
 - [ ] Editar `contexto.md` atualiza os três arquivos de contexto das CLIs
 - [ ] O botão Salvar sessão faz commit e push no GitHub privado

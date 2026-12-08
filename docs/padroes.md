@@ -1,12 +1,12 @@
 # Padrões do StarHub
 
-O StarHub é um app pessoal (um único usuário) que reúne Claude Code, Codex e Gemini CLI em torno de projetos. Ele roda as CLIs oficiais com o login das assinaturas do usuário. Documento de referência: `docs/visao-e-especificacao-fase-1.md`.
+O StarHub é um app pessoal (um único usuário) que reúne Claude Code, Codex e Antigravity CLI (`agy`, para os modelos Gemini) em torno de projetos. Ele roda as CLIs oficiais com o login das assinaturas do usuário. Documento de referência: `docs/visao-e-especificacao-fase-1.md`.
 
 Antes de qualquer tarefa, confira em qual fase o projeto está (`hub/contexto.md`) e não implemente nada de fases futuras sem pedido explícito.
 
 ## Regras que nunca mudam
 
-1. **Sem API.** Nunca use chaves de API nem SDKs pagos por token das IAs. A integração é sempre pelas CLIs oficiais (`claude`, `codex`, `gemini`), com o login que o usuário já fez.
+1. **Sem API.** Nunca use chaves de API nem SDKs pagos por token das IAs. A integração é sempre pelas CLIs oficiais (`claude`, `codex`, `agy`), com o login que o usuário já fez. O Gemini CLI (`gemini`) não é usado.
 2. **Nada vai para mais de uma IA por padrão.** Enviar a mesma tarefa para várias IAs só acontece na segunda opinião, com os critérios do documento.
 3. **Segredos fora do repositório.** Senhas, tokens e logins das CLIs nunca são commitados nem copiados para backups. Use `.env` local e mantenha `.env` no `.gitignore`.
 4. **Nada exposto na internet.** O servidor escuta só na rede local e no Tailscale, sempre com login. Nunca adicione portas públicas, túneis abertos ou CORS liberado para qualquer origem.
@@ -59,10 +59,12 @@ Cada CLI é um **provedor** com a mesma interface em `server/providers/`:
 
 - `detect()`: verifica se a CLI está instalada e retorna versão ou instrução de instalação.
 - `openTerminal(projectDir)`: abre a CLI interativa num PTY na pasta do projeto (Fase 1).
-- `openAcpSession(projectDir)`: abre sessão ACP (Fase 2). Gemini CLI fala ACP nativo; Claude Code e Codex usam os adaptadores ACP oficiais.
+- `openAcpSession(projectDir)`: abre sessão ACP (Fase 2). O `agy` tem ACP nativo (`agy acp`); Claude Code e Codex usam os adaptadores ACP oficiais.
 - Fixe as versões das CLIs e dos adaptadores que foram testadas, e documente no `README`. Atualizações são feitas de propósito, nunca automáticas.
 
 Um provedor novo não pode exigir mudança na interface: se precisar, discuta antes.
+
+O provedor do Gemini é o `agy`, sempre com um modelo Gemini fixado (`--model gemini-…`). O `agy` também oferece modelos Claude e GPT, mas eles nunca são usados por ele: Claude e GPT entram pelas próprias CLIs.
 
 ## Sessões e terminal
 
@@ -72,7 +74,7 @@ Um provedor novo não pode exigir mudança na interface: se precisar, discuta an
 
 ## Git
 
-- Commits pequenos, mensagem em português, no imperativo (`Adiciona detecção do Gemini CLI`).
+- Commits pequenos, mensagem em português, no imperativo (`Adiciona detecção do Antigravity CLI`).
 - O "Salvar sessão" dos projetos faz commit e push; nunca force push, nunca reescrever histórico.
 
 ## Qualidade
