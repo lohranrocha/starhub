@@ -7,10 +7,10 @@ Status possíveis: `a fazer`, `em andamento`, `bloqueada`, `revisão`, `feita`.
 | ID | Tarefa | IA | Motivo | Aceite | Status |
 | --- | --- | --- | --- | --- | --- |
 | F1-01 | Criar o repositório privado `starhub` no GitHub e fazer o primeiro push | Você | precisa da sua conta | `main` no GitHub com os commits iniciais | feita |
-| F1-02 | Definir a arquitetura da Fase 1: módulos do servidor, interface dos provedores de CLI, contratos WebSocket em `shared/`, formato dos arquivos `hub/` | Claude | arquitetura; difícil de desfazer, pede segunda opinião do Codex | `docs/arquitetura.md` aprovado por você, com a crítica do Codex registrada em `decisoes.md` | em andamento |
+| F1-02 | Definir a arquitetura da Fase 1: módulos do servidor, interface dos provedores de CLI, contratos WebSocket em `shared/`, formato dos arquivos `hub/` | Claude | arquitetura; difícil de desfazer, pede segunda opinião do Gemini (era Codex: sem cota até 10/12) | `docs/arquitetura.md` aprovado por você, com a crítica do Gemini registrada em `decisoes.md` | em andamento |
 | F1-03 | Pesquisar o Windows: node-pty e ferramentas de compilação; Claude Code, Codex e Gemini CLI no Windows nativo e no WSL; versões a fixar | Gemini | pesquisa e comparação de fontes | `docs/pesquisa-windows.md` com recomendação (nativo ou WSL), passos de instalação e versões | em andamento |
-| F1-04 | Montar o monorepo: workspaces `server/`, `web/`, `shared/`; TypeScript strict; lint, typecheck e Vitest; scripts `dev` e `build` | Codex | implementação | `npm run dev` sobe servidor e interface no Mac; lint e typecheck sem erros | a fazer |
-| F1-05 | Configuração do Hub: `rootDir` (padrão `~/StarHub`), configurações em `~/StarHub/config`, aviso se a pasta estiver em iCloud, OneDrive ou Google Drive | Codex | implementação | testes Vitest cobrem caminhos de Mac e Windows e a detecção de pasta sincronizada | a fazer |
+| F1-04 | Montar o monorepo: workspaces `server/`, `web/`, `shared/`; TypeScript strict; lint, typecheck e Vitest; scripts `dev` e `build` | Claude | implementação (era Codex: sem cota até 10/12) | `npm run dev` sobe servidor e interface no Mac; lint e typecheck sem erros | a fazer |
+| F1-05 | Configuração do Hub: `rootDir` (padrão `~/StarHub`), configurações em `~/StarHub/config`, aviso se a pasta estiver em iCloud, OneDrive ou Google Drive | Claude | implementação (era Codex: sem cota até 10/12) | testes Vitest cobrem caminhos de Mac e Windows e a detecção de pasta sincronizada | a fazer |
 | F1-06 | Login por senha única (hash, cookie httpOnly, limite de tentativas); servidor escuta só em localhost e na interface do Tailscale | Codex | implementação; segurança, pede segunda opinião do Claude | sem login, rotas e WebSocket respondem 401; revisão do Claude registrada em `decisoes.md` | a fazer |
 | F1-07 | Projetos: criar, listar e abrir. Criar gera pasta, `git init` e `hub/` com modelos. Índice SQLite reconstruído varrendo `rootDir/projetos` | Codex | implementação | criar pela API gera pasta, repositório e os três arquivos `hub/`; apagar o SQLite e reiniciar reconstrói a lista | a fazer |
 | F1-08 | Detecção das CLIs: provedores `claude`, `codex` e `gemini` com `detect()` que retorna versão ou instrução de instalação | Codex | implementação | a interface mostra o status das três; com uma CLI ausente, mostra como instalar | a fazer |
@@ -25,13 +25,18 @@ Status possíveis: `a fazer`, `em andamento`, `bloqueada`, `revisão`, `feita`.
 
 **Sequência sugerida**
 
-1. F1-01.
-2. F1-02 (Claude) e F1-03 (Gemini) em paralelo: cotas diferentes, nada se cruza.
-3. F1-04, depois F1-05 a F1-11 com o Codex, nessa ordem. A F1-12 (Claude) pode correr junto.
+1. F1-01 (feita).
+2. Até quinta (10/12), sem Codex:
+   - Claude: F1-02, depois F1-12 enquanto o Gemini revisa, depois F1-04 e F1-05 quando a arquitetura for aprovada.
+   - Gemini: F1-03, depois a segunda opinião da F1-02.
+3. A partir de quinta, Codex: F1-06 a F1-11, nessa ordem.
 4. F1-13, F1-14 e F1-15.
 5. F1-16 fecha a fase.
 
-**Cotas:** o Codex concentra 10 tarefas. Se a cota dele apertar, o Claude assume as implementações menores (F1-05, F1-08, F1-10) e a troca fica anotada aqui.
+**Cotas**
+- 2026-12-08: o Codex esgotou o limite semanal (volta em 10/12). Mudaram de IA: segunda opinião da F1-02 (Codex → Gemini), F1-04 e F1-05 (Codex → Claude).
+- Se a cota do Claude apertar, F1-04 e F1-05 esperam o Codex na quinta: são dois dias, não vale forçar.
+- O Codex segue com 6 tarefas. Se apertar de novo, o Claude pode assumir F1-08 e F1-10.
 
 ## Fases 2 a 4
 Serão detalhadas quando a Fase 1 passar no aceite. Já previstos para depois: chat estruturado via ACP; gerente de projeto, roteamento e segunda opinião dentro do Hub; painel de cotas; backup automático das configurações na nuvem.
