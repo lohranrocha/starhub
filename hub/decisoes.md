@@ -2,6 +2,12 @@
 
 Entradas novas sempre no topo.
 
+## 2026-12-08 · Maestro chama o Gemini pelo Antigravity CLI (`agy`)
+- Contexto: na primeira chamada da F1-03, o `gemini` CLI estava autenticado por chave de API (`gemini-api-key`) e recebeu 429 da cota do AI Studio. O `agy` (Antigravity CLI 1.5.25, do Google) usa o login da assinatura e mostra a cota em `agy usage`.
+- Opções: arrumar o login do `gemini` CLI; usar o `agy` no maestro; usar o `agy` também como provedor do Hub.
+- Decisão: o maestro chama o Gemini com `agy -p --mode accept-edits --sandbox --model gemini-4-neon-high`, nunca `--dangerously-skip-permissions` nem modelos Claude ou GPT. O provedor do Hub continua `gemini` até o Lohran decidir; a chave de API do `gemini` CLI fica para ele trocar ou apagar.
+- Quem opinou: gerente (Claude) recomendou; Lohran aprovou.
+
 ## 2026-12-08 · Claude assume todas as tarefas do Codex
 - Contexto: o Codex está sem cota até 10/12 e o Lohran não quer esperar.
 - Opções: esperar o Codex na quinta; passar tudo para o Claude.

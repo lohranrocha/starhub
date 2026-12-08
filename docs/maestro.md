@@ -9,7 +9,7 @@ Isso é provisório: quando o Hub tiver gerente e roteamento, ele assume este pa
 1. `git status`: se houver mudança não commitada que não é sua, pare e pergunte.
 2. `git pull --ff-only`.
 3. Leia `hub/contexto.md`, `hub/backlog.md` (incluindo a seção **Cotas**) e `docs/padroes.md`.
-4. Na primeira vez da sessão, rode `gemini --version`, `codex --version`, `gemini --help` e `codex exec --help` e confirme as opções usadas abaixo. Se mudaram, adapte e avise no relatório final.
+4. Na primeira vez da sessão, rode `agy --version`, `codex --version`, `agy --help`, `agy usage` e `codex exec --help` e confirme as opções usadas abaixo e a cota do Gemini. Se mudaram, adapte e avise no relatório final.
 
 ## 1. Escolher a próxima tarefa
 
@@ -45,8 +45,9 @@ Marque a tarefa como `em andamento` no backlog.
 ```bash
 mkdir -p .maestro/logs
 
-# Gemini: edita arquivos sozinho; comandos de shell continuam bloqueados
-gemini -p "$PROMPT" --approval-mode auto_edit > ".maestro/logs/<ID>-gemini.log" 2>&1
+# Gemini: pelo Antigravity CLI (agy), com o login da assinatura. Edita arquivos sozinho,
+# terminal restrito pelo sandbox e sempre um modelo Gemini (o agy também oferece Claude e GPT)
+agy -p "$PROMPT" --mode accept-edits --sandbox --model gemini-4-neon-high > ".maestro/logs/<ID>-gemini.log" 2>&1
 
 # Codex: só escreve dentro do repositório; sem rede por padrão
 codex exec --sandbox workspace-write "$PROMPT" > ".maestro/logs/<ID>-codex.log" 2>&1
@@ -61,7 +62,8 @@ Ao terminar, escreva o resumo pedido no briefing.
 ```
 
 Regras para as chamadas:
-- Nunca use `--approval-mode yolo`, `--yolo`, `--dangerously-bypass-approvals-and-sandbox` nem `--sandbox danger-full-access`.
+- O `gemini` CLI não é usado pelo maestro: neste Mac ele está autenticado por chave de API, o que fere a regra "Sem API".
+- Nunca use `--dangerously-skip-permissions`, `--mode auto`, `--approval-mode yolo`, `--yolo`, `--dangerously-bypass-approvals-and-sandbox` nem `--sandbox danger-full-access`.
 - O Codex roda sem rede. Se a tarefa precisar instalar dependências, rode `npm install` você mesmo antes ou depois da chamada.
 - Se a saída indicar limite de uso, marque a tarefa `bloqueada (cota)`, anote em **Cotas** e siga com tarefas de outra IA.
 
