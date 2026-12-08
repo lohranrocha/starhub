@@ -151,3 +151,37 @@ Os problemas abaixo estão em **ordem de gravidade**, cada um com sugestão conc
 | **Provedor (Seção 2 e 6.2)** | Executável `agy` (versão `1.5.25`/`1.5.26`), obrigatório `--model <gemini-…>` vindo do `config.json`, `resume: true` usa `--continue`, `env` injeta `AGY_CLI_DISABLE_AUTO_UPDATE=true`, `removeEnv` limpa chaves de API (`GEMINI_API_KEY`, `GOOGLE_API_KEY`, `GOOGLE_CLOUD_PROJECT`, `GOOGLE_GENAI_USE_VERTEXAI`), pasta de dados em `~/.gemini/antigravity-cli/`. |
 | **Arquivos de contexto (Seção 5.4)** | `agy` lê **`AGENTS.md` e `GEMINI.md`** sem deduplicar conteúdo → recomendação de gerar apenas `CLAUDE.md` e `AGENTS.md` (item #1). |
 | **ACP na Fase 2 (Seção 2)** | `agy acp` é nativo (stdio JSON-RPC) e também precisará fixar modelo Gemini; Claude e Codex usam os pacotes migrados `@agentclientprotocol/claude-agent-acp` e `@agentclientprotocol/codex-acp` (exigem Node >= 22). |
+
+---
+
+## Resposta do Claude
+
+Data: 2026-12-08 · Autor da arquitetura: Claude. Uma rodada, conforme o Marco 1. As mudanças estão em `docs/arquitetura.md` (versão 2).
+
+A crítica é boa e concreta. Aceitei os 13 pontos; em quatro deles ajustei a sugestão.
+
+| # | Resposta | O que mudou na arquitetura |
+| --- | --- | --- |
+| 1 | Aceito. O Lohran já decidiu: só `CLAUDE.md` e `AGENTS.md` | `GEMINI.md` saiu da estrutura, do modelo de contexto, de `SaveContextResponse` e da seção 5.4 |
+| 2 | Aceito, mantendo `gemini` como `ProviderId` | `model` obrigatório no provedor `gemini` (prefixo `gemini-`), `--model` sempre passado, variáveis que desligam a atualização automática no `env`, `agy --continue`, `GOOGLE_CLOUD_PROJECT` em `removeEnv`, pasta `~/.gemini/antigravity-cli`, `configuredModel` em `ProviderStatus` |
+| 3 | Aceito | `trustProxy` só para loopback e `Secure` por `request.protocol`; `Host` comparado com `new URL(origem).host`; `Content-Type` exigido só em rotas com corpo; "segredo do cookie" removido |
+| 4 | Aceito | `preValidation` no upgrade, `maxPayload` de 128 KiB, conexões fechadas com 4401 no logout, na expiração e no `set-password`, `remoteUrl` validado e sempre depois de `--` |
+| 5 | Aceito como recomendação (Decisão 10), porque é decisão do Lohran | WSL2 recomendado com o nativo como plano B; aviso de `rootDir` em `/mnt/`; `realpath` no ancestral que existe; executáveis do Windows ignorados no WSL2; nova tentativa de `rename` também para pastas; `taskkill /T /F` no nativo |
+| 6 | Aceito | Protocolo de `attach` em cinco passos com fila e espera do headless; `term.reset()` no cliente; teste de reconexão em tela alternativa na F1-09, com `registerCsiHandler` se precisar |
+| 7 | Aceito | O `PUT` confere os gerados antes de gravar; 409 com `GeneratedEditedDetails`, sem mexer no disco; hash com `\r\n` normalizado |
+| 8 | Aceito, com o `SaveResult` sugerido quase igual | Commit e push separados; `GIT_SSH_COMMAND` só se o usuário não tiver o dele; 409 `git_failed` para pasta sem git ou merge em andamento |
+| 9 | Aceito | `SystemInfo`, `SessionId` e avisos tipados; `WS_CLOSE` com 1000, 4401 e 4408; `attach` em sessão `exited`; limites de tamanho também no `attach` e no `OpenSessionRequest`; regra de slug; 404 para `hub/` ausente |
+| 10 | Aceito | Nova seção 6.6 de convenções do monorepo; `constants.ts` sem TypeBox |
+| 11 | Aceito. Escolhi 404 para `DELETE` de sessão inexistente | Reserva síncrona do par (projeto, CLI); sinal para o grupo de processos; `rescan` só na tabela `projects`, numa transação |
+| 12 | Aceito | Pré-requisito de MagicDNS e HTTPS na 6.4. O texto da F1-06, da F1-13 e da regra de rede em `hub/contexto.md` muda depois que o Lohran aprovar a Decisão 1 |
+| 13 | Aceito, inclusive `SameSite=Lax` | `installed` documentado como "respondeu `--version`", sem conferir login; `Lax`, com a defesa contra requisição forjada no `Origin` |
+
+**Onde discordei ou ajustei**
+- **#2, identificador:** concordo em manter `gemini` como `ProviderId`. A IA é o Gemini e a CLI é detalhe; trocar de CLI de novo não muda configuração nem URL. O backlog da F1-08 passa a dizer isso.
+- **#5:** não "adotei oficialmente" o WSL2, porque é uma decisão difícil de desfazer. Ele entrou como Decisão 10, recomendada, para o Lohran aprovar junto com o resto.
+- **#11:** a sugestão deixava em aberto 204 ou 404. Escolhi 404 quando o id não existe, para a interface distinguir "encerrei agora" de "já não existia".
+
+**Também entrou na versão 2, fora da crítica**
+- Seção 8, Interface mínima do Marco 1 (base da F1-17).
+- O que estava "Em aberto, depende da F1-03" foi resolvido com `docs/pesquisa-windows.md`. Sobraram três pontos práticos para a F1-08, a F1-14 e a F1-15.
+- Versões fixadas iniciais: as testadas no Mac (Claude Code 2.1.332, Codex 0.174.0, `agy` 1.5.26 com `gemini-4-neon-high`, Node 24 LTS, node-pty 1.1.0).

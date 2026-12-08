@@ -2,6 +2,14 @@
 
 Entradas novas sempre no topo.
 
+## 2026-12-08 · Segunda opinião da arquitetura (F1-02): resumo para decisão
+- Contexto: o Gemini (`agy`) criticou `docs/arquitetura.md` em `docs/revisoes/F1-02-gemini.md`, com 13 problemas (4 críticos). O Claude respondeu no mesmo arquivo e publicou a versão 2 da arquitetura.
+- O que fazer: aprovar a versão 2. Ela aceita os 13 pontos: segurança do login e do WebSocket atrás do `tailscale serve` (`trustProxy`, cookie `Secure` e `SameSite=Lax`, `preValidation`, fechar terminais no logout), validação do `remoteUrl`, `SaveResult` com commit e push separados, protocolo de reconexão do terminal sem perder texto, contratos completos em `shared/`, convenções do monorepo para a F1-04, provedor `gemini` abrindo o `agy` com modelo fixado e sem atualização automática, e a interface mínima do Marco 1.
+- Por quê: são falhas que apareceriam na implementação ou no Windows; resolver agora custa só texto.
+- Para o Lohran decidir: as dez Decisões da seção 7, com atenção à **Decisão 1** (só `127.0.0.1` + `tailscale serve`; muda o texto da F1-06, da F1-13 e da regra de rede) e à **Decisão 10** (WSL2 no Windows, com o nativo como plano B).
+- Em aberto: fixar versão pelos instaladores nativos do Claude Code e do `agy`; onde o `agy` guarda o login no WSL2; como manter o WSL2 ligado (F1-08, F1-14, F1-15).
+- Quem opinou: Gemini criticou; Claude respondeu; gerente (Claude) resumiu. Aguarda o Lohran.
+
 ## 2026-12-08 · Só `CLAUDE.md` e `AGENTS.md`; sem `GEMINI.md`
 - Contexto: a F1-03 mostrou que o `agy` lê tanto `GEMINI.md` quanto `AGENTS.md` e deduplica por caminho, não por conteúdo. Com os dois iguais, o contexto entra em dobro no Gemini.
 - Opções: só `CLAUDE.md` e `AGENTS.md`, iguais; base comum em `AGENTS.md` e acréscimos por IA (`GEMINI.md`, `AGENTS.override.md`); tirar o Gemini do Hub e usá-lo por fora.
