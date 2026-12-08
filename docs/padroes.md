@@ -31,7 +31,6 @@ starhub/
   hub/
   CLAUDE.md
   AGENTS.md
-  GEMINI.md
 ```
 
 ## Portabilidade Mac e Windows
@@ -51,7 +50,7 @@ Cada projeto vive em `<rootDir>/projetos/<nome>` e é um repositório git com:
 - `hub/contexto.md`: fonte única de regras, objetivo e status.
 - `hub/backlog.md`: tarefas com a IA recomendada.
 - `hub/decisoes.md`: diário de decisões e resumos de sessão.
-- `CLAUDE.md`, `AGENTS.md`, `GEMINI.md`: **gerados** a partir de `hub/contexto.md`. Nunca edite à mão; o gerador sobrescreve. Coloque um cabeçalho avisando isso nos arquivos gerados.
+- `CLAUDE.md` (Claude Code) e `AGENTS.md` (Codex e `agy`): **gerados** a partir de `hub/contexto.md`, com o mesmo conteúdo. Não gere `GEMINI.md`: o `agy` lê `GEMINI.md` e `AGENTS.md` e duplicaria o contexto. Nunca edite à mão; o gerador sobrescreve. Coloque um cabeçalho avisando isso nos arquivos gerados.
 
 ## Como integrar uma CLI
 

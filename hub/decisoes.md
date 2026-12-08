@@ -2,6 +2,12 @@
 
 Entradas novas sempre no topo.
 
+## 2026-12-08 · Só `CLAUDE.md` e `AGENTS.md`; sem `GEMINI.md`
+- Contexto: a F1-03 mostrou que o `agy` lê tanto `GEMINI.md` quanto `AGENTS.md` e deduplica por caminho, não por conteúdo. Com os dois iguais, o contexto entra em dobro no Gemini.
+- Opções: só `CLAUDE.md` e `AGENTS.md`, iguais; base comum em `AGENTS.md` e acréscimos por IA (`GEMINI.md`, `AGENTS.override.md`); tirar o Gemini do Hub e usá-lo por fora.
+- Decisão: o gerador cria só `CLAUDE.md` e `AGENTS.md`, com o mesmo conteúdo. O Codex e o `agy` leem o mesmo `AGENTS.md`; a função de cada IA vem do briefing de cada tarefa, não do arquivo de contexto. Instruções exclusivas por IA ficam para depois, se surgir necessidade.
+- Quem opinou: gerente (Claude) recomendou o caminho simples, depois de propor a base com acréscimos; Lohran decidiu simplificar.
+
 ## 2026-12-08 · Antigravity CLI (`agy`) substitui o Gemini CLI no StarHub
 - Contexto: o Gemini CLI deste Mac estava autenticado por chave de API, e a primeira chamada da F1-03 bateu na cota do AI Studio. O `agy` (Antigravity CLI, do Google) usa o login da assinatura, mostra a cota em `agy usage` e tem ACP nativo (`agy acp`).
 - Opções: manter o Gemini CLI e trocar o login; usar o `agy` só no maestro; trocar no StarHub inteiro.

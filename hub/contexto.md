@@ -11,7 +11,7 @@ Marco 1 (usável no Mac) cobre os critérios 1, 2, 4 e 5. O Marco 2 cobre o rest
 - [ ] 1. Criar um projeto pela interface gera a pasta, o repositório git e os arquivos `hub/`
 - [ ] 2. Abrir Claude Code, Codex e Antigravity CLI na pasta de um projeto, pelo terminal embutido
 - [ ] 3. Começar uma sessão no Mac e continuar no celular, pelo Tailscale, sem perder nada
-- [ ] 4. Editar `contexto.md` atualiza os três arquivos de contexto das CLIs
+- [ ] 4. Editar `contexto.md` atualiza os arquivos de contexto das CLIs (`CLAUDE.md` e `AGENTS.md`)
 - [ ] 5. O botão Salvar sessão faz commit e push no GitHub privado
 - [ ] 6. O servidor sobe no Windows (nativo ou WSL), num teste rápido
 - [ ] 7. Restaurar um projeto do GitHub numa pasta limpa e abrir no Hub funciona
@@ -28,7 +28,7 @@ Marco 1 (usável no Mac) cobre os critérios 1, 2, 4 e 5. O Marco 2 cobre o rest
 - **Versões fixadas:** CLIs e adaptadores nas versões testadas; atualização só de propósito.
 - **Só o escopo da fase atual:** nada de chat via ACP, painel de cotas ou backup na nuvem sem pedido explícito.
 - **Git:** commits pequenos, em português, no imperativo. Nunca force push nem reescrever histórico.
-- `CLAUDE.md`, `AGENTS.md` e `GEMINI.md` são gerados a partir deste arquivo. Não edite à mão.
+- `CLAUDE.md` (Claude Code) e `AGENTS.md` (Codex e `agy`) são gerados a partir deste arquivo. Não edite à mão. Não existe `GEMINI.md`.
 - Padrões completos de código: `docs/padroes.md`. Especificação: `docs/visao-e-especificacao-fase-1.md`.
 
 ## Roteamento

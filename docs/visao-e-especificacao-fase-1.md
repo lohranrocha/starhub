@@ -79,7 +79,7 @@ Tudo o que importa vira arquivo de texto dentro do repositório do projeto. O ba
 - `hub/contexto.md`: regras, objetivo e status. É a fonte única.
 - `hub/backlog.md`: tarefas, com a IA recomendada para cada uma.
 - `hub/decisoes.md`: diário de decisões e resumos de sessão.
-- `CLAUDE.md`, `AGENTS.md` e `GEMINI.md`: gerados pelo Hub a partir de `contexto.md`. Ninguém edita esses três à mão.
+- `CLAUDE.md` e `AGENTS.md`: gerados pelo Hub a partir de `contexto.md`, com o mesmo conteúdo. O `CLAUDE.md` é lido pelo Claude Code; o `AGENTS.md`, pelo Codex e pelo `agy`. Ninguém edita esses dois à mão. Não há `GEMINI.md`: o `agy` lê os dois e duplicaria o contexto.
 
 **Camadas de backup**
 
@@ -107,7 +107,7 @@ A Fase 1 entrega o esqueleto do Hub: projetos organizados e qualquer uma das tr�
 2. **Projetos:** criar, listar e abrir. Cada projeto é uma pasta com repositório git e a estrutura `hub/` criada automaticamente.
 3. **Detecção das CLIs:** o Hub verifica se `claude`, `codex` e `agy` estão instaladas e mostra como instalar a que faltar.
 4. **Terminal embutido:** abre a CLI escolhida na pasta do projeto. A sessão vive no servidor, então dá para sair do Mac e continuar no celular no mesmo ponto.
-5. **Contexto único:** ao salvar `hub/contexto.md`, o Hub gera `CLAUDE.md`, `AGENTS.md` e `GEMINI.md`.
+5. **Contexto único:** ao salvar `hub/contexto.md`, o Hub gera `CLAUDE.md` e `AGENTS.md`.
 6. **Salvar sessão:** um botão faz commit e push do projeto.
 7. **PWA:** interface instalável, que funciona bem na tela do celular.
 
@@ -132,7 +132,6 @@ starhub/
   docs/        # este documento e decisões do próprio StarHub
   CLAUDE.md
   AGENTS.md
-  GEMINI.md
 ```
 
 **Critérios de aceite**
@@ -140,7 +139,7 @@ starhub/
 - [ ] Criar um projeto pela interface gera a pasta, o repositório git e os arquivos `hub/`
 - [ ] Abrir Claude Code, Codex e Antigravity CLI na pasta de um projeto, pelo terminal embutido
 - [ ] Começar uma sessão no Mac e continuar no celular, pelo Tailscale, sem perder nada
-- [ ] Editar `contexto.md` atualiza os três arquivos de contexto das CLIs
+- [ ] Editar `contexto.md` atualiza os arquivos de contexto das CLIs (`CLAUDE.md` e `AGENTS.md`)
 - [ ] O botão Salvar sessão faz commit e push no GitHub privado
 - [ ] O servidor sobe no Windows (nativo ou WSL), num teste rápido
 - [ ] Restaurar um projeto do GitHub numa pasta limpa e abrir no Hub funciona

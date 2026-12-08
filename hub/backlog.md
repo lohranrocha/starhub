@@ -8,7 +8,7 @@ A Fase 1 está dividida em dois marcos. O objetivo é usar o Hub o quanto antes 
 
 ### Marco 1: usável no Mac
 
-Pronto quando, no navegador do Mac: criar um projeto gera pasta, git e `hub/`; as três CLIs abrem pelo terminal embutido; editar `contexto.md` atualiza os três arquivos de contexto; Salvar sessão faz commit e push.
+Pronto quando, no navegador do Mac: criar um projeto gera pasta, git e `hub/`; as três CLIs abrem pelo terminal embutido; editar `contexto.md` atualiza `CLAUDE.md` e `AGENTS.md`; Salvar sessão faz commit e push.
 
 | ID | Tarefa | IA | Motivo | Aceite | Status |
 | --- | --- | --- | --- | --- | --- |
@@ -22,7 +22,7 @@ Pronto quando, no navegador do Mac: criar um projeto gera pasta, git e `hub/`; a
 | F1-07 | Projetos: criar, listar e abrir. Criar gera pasta, `git init` e `hub/` com modelos. Índice SQLite reconstruído varrendo `rootDir/projetos` | Claude | implementação (era Codex) | criar pela API gera pasta, repositório e os três arquivos `hub/`; apagar o SQLite e reiniciar reconstrói a lista | a fazer |
 | F1-08 | Detecção das CLIs: provedores `claude`, `codex` e `agy` (Antigravity CLI, modelos Gemini) com `detect()` que retorna versão ou instrução de instalação; o provedor `agy` abre sempre com um modelo Gemini fixado | Claude | implementação (era Codex) | a interface mostra o status das três; com uma CLI ausente, mostra como instalar | a fazer |
 | F1-09 | Terminal embutido: `openTerminal(projectDir)` com node-pty e xterm.js por WebSocket; sessão vive no servidor, buffer recente ao reconectar, encerrar só por ação explícita | Claude | implementação (era Codex) | as três CLIs abrem na pasta de um projeto; fechar a aba e reabrir retoma no mesmo ponto | a fazer |
-| F1-10 | Gerador de contexto: salvar `hub/contexto.md` gera `CLAUDE.md`, `AGENTS.md` e `GEMINI.md` com cabeçalho de arquivo gerado | Claude | implementação (era Codex) | teste Vitest passa; editar `contexto.md` pela interface atualiza os três arquivos | a fazer |
+| F1-10 | Gerador de contexto: salvar `hub/contexto.md` gera `CLAUDE.md` e `AGENTS.md` (mesmo conteúdo, sem `GEMINI.md`) com cabeçalho de arquivo gerado | Claude | implementação (era Codex) | teste Vitest passa; editar `contexto.md` pela interface atualiza os dois arquivos | a fazer |
 | F1-11 | Salvar sessão: botão faz commit e push com simple-git, usando as credenciais git do sistema; nunca force push | Claude | implementação (era Codex) | o commit aparece no GitHub privado do projeto; o Hub não guarda nenhum token | a fazer |
 | F1-17 | Interface mínima no computador: login, projetos, projeto com escolha da IA e terminal, editor de contexto, botão Salvar sessão (telas descritas em `docs/arquitetura.md`) | Claude | implementação (era Codex) | o fluxo completo do Marco 1 funciona pelo navegador do Mac | a fazer |
 

@@ -94,10 +94,10 @@ Quando a tarefa pedir, ou num dos casos de `hub/contexto.md`:
 
 1. Atualize o status no backlog (`revisão` se espera o Lohran, `feita` se o aceite passou).
 2. Se houve decisão, registre em `hub/decisoes.md` (entrada nova no topo).
-3. Se mudou o status do projeto, atualize **Status atual** em `hub/contexto.md` e regenere os três arquivos de contexto:
+3. Se mudou o status do projeto, atualize **Status atual** em `hub/contexto.md` e regenere os arquivos de contexto:
 
 ```bash
-for f in CLAUDE AGENTS GEMINI; do
+for f in CLAUDE AGENTS; do
   { echo "<!-- Gerado a partir de hub/contexto.md. Não edite à mão: o gerador do StarHub sobrescreve este arquivo. -->"; echo
     echo "> Leia também: \`hub/backlog.md\` (tarefas), \`hub/decisoes.md\` (decisões) e \`docs/padroes.md\` (padrões de código)."; echo
     cat hub/contexto.md; } > "$f.md"
