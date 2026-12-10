@@ -19,12 +19,13 @@ Em 10/12 a Fase 1 passou a ser um app nativo em Swift, só para Mac (ver `deciso
 | F1-07 | Projetos: criar, listar e abrir, com os modelos `hub/` e `git init` | Claude | implementação | criar pelo app gera pasta, repositório e os três arquivos `hub/` | feita |
 | F1-08 | Detecção das CLIs `claude`, `codex` e `agy` (sempre com modelo Gemini) | Claude | implementação | o app mostra o status das três e como instalar a que falta | feita |
 | F1-09 | Terminal embutido na pasta do projeto | Claude | implementação | as três CLIs abrem; trocar de projeto e voltar mantém a sessão | revisão |
-| F1-10 | Gerador de contexto: `hub/contexto.md` gera `CLAUDE.md` e `AGENTS.md` | Claude | implementação | teste passa; editar pelo app atualiza os dois arquivos | a fazer |
+| F1-10 | Gerador de contexto: `hub/contexto.md` gera `CLAUDE.md` e `AGENTS.md` | Claude | implementação | teste passa; editar pelo app atualiza os dois arquivos | revisão |
 | F1-11 | Salvar sessão: commit e push com o git do sistema, nunca force push | Claude | implementação | o commit aparece no GitHub privado; o app não guarda token | a fazer |
 | F1-17 | Telas do app conforme o protótipo, com atalhos, menu e notificações definidos na F1-19 | Claude | implementação | o fluxo completo funciona no app e você aprova o acabamento | a fazer |
+| F1-21 | No lugar das versões das CLIs, mostrar o limite de uso de cada IA e, quando acabar, o tempo até renovar (as versões continuam nos detalhes) | Claude | pedido do Lohran em 10/12; começa pesquisando o que cada CLI informa, sem API | o rodapé mostra o uso de cada IA que a CLI informar e, esgotado, quando renova; o que não der para obter é dito ao Lohran | a fazer |
 | F1-16 | Aceite da Fase 1, incluindo restaurar um projeto do GitHub numa pasta limpa | Você + gerente | fechamento de fase | os 5 critérios marcados em `contexto.md` | a fazer |
 
-**Sequência sugerida:** F1-19 (aprovada por você), F1-20, F1-05, F1-07 a F1-11, F1-17, F1-16.
+**Sequência sugerida:** F1-19 (aprovada por você), F1-20, F1-05, F1-07 a F1-11, F1-17, F1-21, F1-16.
 
 **Fora da Fase 1** (voltam quando houver port): login (F1-06), telas do celular (F1-12), PWA e Tailscale (F1-13), README do Windows (F1-14), teste no Windows (F1-15).
 

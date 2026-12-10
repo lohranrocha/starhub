@@ -10,10 +10,21 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     func applicationShouldTerminate(_ sender: NSApplication) -> NSApplication.TerminateReply {
-        guard let store = model?.store, !store.running.isEmpty else { return .terminateNow }
+        guard let model else { return .terminateNow }
+        let store = model.store
+        guard !store.running.isEmpty || model.hasUnsavedDrafts else { return .terminateNow }
         // Desligamento e fim de sessão trazem o motivo no evento: não se pergunta, para não travar.
         let systemIsQuitting = NSAppleEventManager.shared().currentAppleEvent?
             .attributeDescriptor(forKeyword: AEKeyword(kAEQuitReason)) != nil
+        if !systemIsQuitting, model.hasUnsavedDrafts {
+            let alert = NSAlert()
+            alert.messageText = "Sair sem salvar o contexto?"
+            alert.informativeText = "O texto não salvo será perdido."
+            alert.addButton(withTitle: "Cancelar")
+            alert.addButton(withTitle: "Sair sem salvar")
+            if alert.runModal() != .alertSecondButtonReturn { return .terminateCancel }
+        }
+        guard !store.running.isEmpty else { return .terminateNow }
         if !systemIsQuitting {
             let count = store.running.count
             let alert = NSAlert()

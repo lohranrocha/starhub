@@ -2,6 +2,12 @@
 
 Entradas novas sempre no topo.
 
+## 2026-12-10 · Limite de uso das IAs no rodapé (F1-21)
+- Contexto: o Lohran quer ver, no lugar das versões, o limite de cada IA e quanto falta para renovar.
+- Decisão: entra como última tarefa antes do aceite da Fase 1. É o pedido explícito que a regra de escopo exigia para um painel de cotas.
+- Em aberto: o que cada CLI informa sem API, e em que janela (nem todo limite é diário).
+- Quem opinou: Lohran pediu.
+
 ## 2026-12-10 · Arquitetura aprovada; marco de integrações e extensões
 - Decisão: o Lohran aprovou `docs/arquitetura.md` (versão 3.1). Pediu um marco futuro para integrações e extensões, ao estilo do VS Code. Fica fora da Fase 1 e será detalhado depois.
 - Quem opinou: Claude recomendou aprovar; Lohran aprovou e pediu o marco.

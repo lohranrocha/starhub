@@ -1,14 +1,20 @@
 import StarHubCore
 import SwiftUI
 
-/// Abas do projeto: a visão geral e uma por sessão.
+enum WorkspaceTab: Hashable {
+    case context
+    case session(ProviderID)
+}
+
+/// Abas do projeto: a visão geral, o contexto e uma por sessão.
 struct WorkspaceView: View {
     let model: AppModel
     let project: ProjectSummary
     @State private var closing: TerminalSession.ID?
 
     private var selected: TerminalSession? {
-        model.tab[project.url].flatMap { model.store.session(.init(project: project.url, provider: $0)) }
+        guard case .session(let provider) = model.tab[project.url] else { return nil }
+        return model.store.session(.init(project: project.url, provider: provider))
     }
 
     var body: some View {
@@ -17,6 +23,9 @@ struct WorkspaceView: View {
             Divider()
             if let selected {
                 sessionView(selected)
+            } else if model.tab[project.url] == .context {
+                ContextEditorView(model: model, project: project)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
             } else {
                 ProjectView(model: model, project: project)
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -41,12 +50,15 @@ struct WorkspaceView: View {
 
     private var tabBar: some View {
         HStack(spacing: 6) {
-            tab(selected: selected == nil) { model.tab[project.url] = nil } label: {
+            tab(selected: selected == nil && model.tab[project.url] != .context) { model.tab[project.url] = nil } label: {
                 Label("Projeto", systemImage: "folder")
+            }
+            tab(selected: model.tab[project.url] == .context) { model.tab[project.url] = .context } label: {
+                Label(model.drafts[project.url]?.isDirty == true ? "Contexto •" : "Contexto", systemImage: "doc.text")
             }
             ForEach(model.store.sessions(of: project.url)) { session in
                 HStack(spacing: 2) {
-                    tab(selected: session === selected) { model.tab[project.url] = session.id.provider } label: {
+                    tab(selected: session === selected) { model.tab[project.url] = .session(session.id.provider) } label: {
                         HStack(spacing: 6) {
                             Circle().fill(Theme.color(of: session.id.provider)).frame(width: 7, height: 7)
                             Text(session.id.provider.displayName)
@@ -81,7 +93,7 @@ struct WorkspaceView: View {
         Menu("Nova sessão", systemImage: "plus") {
             ForEach(ProviderID.allCases, id: \.self) { id in
                 if model.store.session(.init(project: project.url, provider: id))?.isRunning == true {
-                    Button("\(id.displayName): ir para a sessão") { model.tab[project.url] = id }
+                    Button("\(id.displayName): ir para a sessão") { model.tab[project.url] = .session(id) }
                 } else if case .installed = model.clis[id] {
                     Section(id.displayName) {
                         Button("Abrir nova") { model.open(id, in: project, resume: false) }

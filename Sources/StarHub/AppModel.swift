@@ -15,7 +15,8 @@ final class AppModel {
     private var environment: [String: String]?
     let store = SessionStore()
     /// Aba escolhida em cada projeto; sem entrada, a visão geral.
-    var tab: [URL: ProviderID] = [:]
+    var tab: [URL: WorkspaceTab] = [:]
+    var drafts: [URL: ContextDraft] = [:]
     var sessionError: String?
 
     private let home = FileManager.default.homeDirectoryForCurrentUser
@@ -79,7 +80,7 @@ final class AppModel {
             try store.open(.init(project: project.url, provider: id), projectName: project.name, config: config) {
                 try provider.launch(in: project.url, resume: resume)
             }
-            tab[project.url] = id
+            tab[project.url] = .session(id)
         } catch {
             sessionError = error.localizedDescription
         }
@@ -87,7 +88,23 @@ final class AppModel {
 
     func close(_ id: TerminalSession.ID) async {
         await store.close(id)
-        if tab[id.project] == id.provider { tab[id.project] = nil }
+        if tab[id.project] == .session(id.provider) { tab[id.project] = nil }
+    }
+
+    var hasUnsavedDrafts: Bool { drafts.values.contains(where: \.isDirty) }
+
+    /// Texto digitado e não salvo nunca é trocado, a não ser que o usuário peça.
+    func loadDraft(_ project: ProjectSummary, discarding: Bool = false) {
+        if !discarding, drafts[project.url]?.isDirty == true { return }
+        drafts[project.url] = ProjectContext.read(project.url).map { ContextDraft(original: $0, text: $0) }
+    }
+
+    func saveDraft(_ project: ProjectSummary, overwriteEdited: Bool) throws(ContextSaveError) {
+        guard let draft = drafts[project.url] else { return }
+        try ProjectContext.save(draft.text, original: draft.original, in: project.url, overwriteEdited: overwriteEdited)
+        drafts[project.url] = ContextDraft(original: draft.text, text: draft.text)
+        // O título do contexto é o nome do projeto.
+        refreshProjects()
     }
 
     private static func resolveRoot(home: URL) -> RootLocation {
