@@ -13,6 +13,13 @@ enum Theme {
     static let gemini = Color(hex: 0x34D399)
     static let accent = Color(hex: 0x8B7CF6)
 
+    static func color(of kind: SessionKind) -> Color {
+        switch kind {
+        case .ai(let id): color(of: id)
+        case .shell: .secondary
+        }
+    }
+
     static func color(of provider: ProviderID) -> Color {
         switch provider {
         case .claude: claude

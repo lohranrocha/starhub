@@ -4,7 +4,7 @@ import StarHubCore
 
 struct SessionLimitReached: LocalizedError {
     let limit: Int
-    var errorDescription: String? { "Já há \(limit) IAs rodando. Encerre uma antes de abrir outra." }
+    var errorDescription: String? { "Já há \(limit) sessões rodando. Encerre uma antes de abrir outra." }
 }
 
 /// As sessões pertencem ao app: trocar de projeto ou fechar a janela não as mata.
@@ -24,7 +24,7 @@ final class SessionStore {
         sessions.filter { $0.id.project == project }
     }
 
-    /// Uma sessão por projeto e CLI; uma encerrada é substituída no mesmo lugar.
+    /// Uma sessão por projeto e tipo; uma encerrada é substituída no mesmo lugar.
     func open(
         _ id: TerminalSession.ID, projectName: String, config: HubConfig,
         launch: () throws -> TerminalLaunch

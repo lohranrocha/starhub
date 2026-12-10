@@ -81,18 +81,35 @@ final class AppModel {
         guard let environment else { return }
         let provider = CLIProvider(id: id, config: config, environment: environment)
         do {
-            try store.open(.init(project: project.url, provider: id), projectName: project.name, config: config) {
+            try store.open(.init(project: project.url, kind: .ai(id)), projectName: project.name, config: config) {
                 try provider.launch(in: project.url, resume: resume)
             }
-            tab[project.url] = .session(id)
+            tab[project.url] = .session(.ai(id))
         } catch {
             sessionError = error.localizedDescription
         }
     }
 
+    func openShell(in project: ProjectSummary) {
+        guard let environment else { return }
+        do {
+            try store.open(.init(project: project.url, kind: .shell), projectName: project.name, config: config) {
+                SessionKind.shellLaunch(in: project.url, environment: environment)
+            }
+            tab[project.url] = .session(.shell)
+        } catch {
+            sessionError = error.localizedDescription
+        }
+    }
+
+    func createGitHubRepository(for project: ProjectSummary) async throws {
+        let github = environment.map { GitHub(environment: $0) } ?? GitHub()
+        try await github.createPrivateRepository(named: project.slug, for: project.url)
+    }
+
     func close(_ id: TerminalSession.ID) async {
         await store.close(id)
-        if tab[id.project] == .session(id.provider) { tab[id.project] = nil }
+        if tab[id.project] == .session(id.kind) { tab[id.project] = nil }
     }
 
     var hasUnsavedDrafts: Bool { drafts.values.contains(where: \.isDirty) }

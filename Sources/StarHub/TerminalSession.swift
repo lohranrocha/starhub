@@ -8,7 +8,7 @@ import SwiftTerm
 final class TerminalSession: Identifiable {
     struct ID: Hashable {
         let project: URL
-        let provider: ProviderID
+        let kind: SessionKind
     }
 
     let id: ID

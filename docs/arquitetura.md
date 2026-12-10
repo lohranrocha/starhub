@@ -66,6 +66,7 @@ protocol Provider {
 
 - As sessões pertencem ao app, não à tela. Trocar de projeto ou de aba esconde o terminal sem matar o processo nem perder a rolagem.
 - Uma sessão por projeto e CLI, até 6 no total (configurável).
+- **Terminal comum** (pedido em 2026-12-10): uma aba com o shell do usuário na pasta do projeto, uma por projeto, sem as chaves de API. Segue as mesmas regras de encerramento e conta no limite.
 - **Fechar a janela não é sair:** como em outros apps de Mac, o StarHub continua no Dock e as IAs continuam. A janela é única.
 - **Sair (⌘Q) para as IAs:** com sessões rodando, o app pede confirmação ("Sair e encerrar 2 IAs?").
 - **Desligar o Mac ou encerrar a sessão do usuário:** encerra sem perguntar, para não travar o desligamento.
@@ -185,6 +186,7 @@ Os dois têm o mesmo conteúdo. O `CLAUDE.md` é lido pelo Claude Code; o `AGENT
 
 ## 6. Salvar sessão
 
+- Projeto sem repositório no GitHub: o app oferece criar um **privado** com o `gh` (`gh repo create --private`), sem abrir o navegador. O login é o do `gh`; o app não guarda token.
 - Antes do commit, o app mostra os arquivos que vão entrar. Nomes com cara de segredo (`.env`, `*.pem`, `*.key`, `credentials.json`, `.npmrc`) e arquivos acima de 50 MB pedem confirmação separada.
 - `git add -A` → commit com a mensagem digitada ou `Salva sessão de AAAA-MM-DD HH:mm` → `git push` (com `-u origin <branch>` na primeira vez). Sem nada para commitar, mas com commit pendente, faz só o push. Nunca `--force`.
 - Git do sistema, com lista de argumentos e sem pedir senha na tela (`GIT_TERMINAL_PROMPT=0`), limite de 60 s. O app não guarda nem lê token.

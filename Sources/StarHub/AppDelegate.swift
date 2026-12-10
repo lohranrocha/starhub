@@ -28,7 +28,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         if !systemIsQuitting {
             let count = store.running.count
             let alert = NSAlert()
-            alert.messageText = "Sair e encerrar \(count == 1 ? "1 IA" : "\(count) IAs")?"
+            alert.messageText = "Sair e encerrar \(count == 1 ? "1 sessão" : "\(count) sessões")?"
             alert.informativeText = "O trabalho em andamento para. As conversas podem ser retomadas depois."
             alert.addButton(withTitle: "Sair e encerrar")
             alert.addButton(withTitle: "Cancelar")

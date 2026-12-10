@@ -3,7 +3,7 @@ import SwiftUI
 
 enum WorkspaceTab: Hashable {
     case context
-    case session(ProviderID)
+    case session(SessionKind)
 }
 
 /// Abas do projeto: a visão geral, o contexto e uma por sessão.
@@ -14,8 +14,8 @@ struct WorkspaceView: View {
     @State private var saving = false
 
     private var selected: TerminalSession? {
-        guard case .session(let provider) = model.tab[project.url] else { return nil }
-        return model.store.session(.init(project: project.url, provider: provider))
+        guard case .session(let kind) = model.tab[project.url] else { return nil }
+        return model.store.session(.init(project: project.url, kind: kind))
     }
 
     var body: some View {
@@ -34,13 +34,13 @@ struct WorkspaceView: View {
         }
         .sheet(isPresented: $saving) { SaveSessionSheet(model: model, project: project) }
         .confirmationDialog(
-            "Encerrar \(closing?.provider.displayName ?? "")?",
+            "Encerrar \(closing?.kind.displayName ?? "")?",
             isPresented: Binding(get: { closing != nil }, set: { if !$0 { closing = nil } }),
             presenting: closing
         ) { id in
             Button("Encerrar", role: .destructive) { Task { await model.close(id) } }
         } message: { _ in
-            Text("A IA para agora. A conversa pode ser retomada depois com \"Continuar última\".")
+            Text("O que estiver rodando nela para agora. A conversa de uma IA pode ser retomada com \"Continuar última\".")
         }
         .alert(
             "Não foi possível abrir",
@@ -60,10 +60,10 @@ struct WorkspaceView: View {
             }
             ForEach(model.store.sessions(of: project.url)) { session in
                 HStack(spacing: 2) {
-                    tab(selected: session === selected) { model.tab[project.url] = .session(session.id.provider) } label: {
+                    tab(selected: session === selected) { model.tab[project.url] = .session(session.id.kind) } label: {
                         HStack(spacing: 6) {
-                            Circle().fill(Theme.color(of: session.id.provider)).frame(width: 7, height: 7)
-                            Text(session.id.provider.displayName)
+                            Circle().fill(Theme.color(of: session.id.kind)).frame(width: 7, height: 7)
+                            Text(session.id.kind.displayName)
                             if !session.isRunning { Text("encerrada").foregroundStyle(.secondary) }
                         }
                     }
@@ -98,8 +98,8 @@ struct WorkspaceView: View {
     private var newSessionMenu: some View {
         Menu("Nova sessão", systemImage: "plus") {
             ForEach(ProviderID.allCases, id: \.self) { id in
-                if model.store.session(.init(project: project.url, provider: id))?.isRunning == true {
-                    Button("\(id.displayName): ir para a sessão") { model.tab[project.url] = .session(id) }
+                if model.store.session(.init(project: project.url, kind: .ai(id)))?.isRunning == true {
+                    Button("\(id.displayName): ir para a sessão") { model.tab[project.url] = .session(.ai(id)) }
                 } else if case .installed = model.clis[id] {
                     Section(id.displayName) {
                         Button("Abrir nova") { model.open(id, in: project, resume: false) }
@@ -109,6 +109,8 @@ struct WorkspaceView: View {
                     Button("\(id.displayName): ausente") {}.disabled(true)
                 }
             }
+            Divider()
+            Button("Terminal") { model.openShell(in: project) }
         }
         .menuStyle(.borderlessButton)
         .fixedSize()
@@ -123,10 +125,10 @@ struct WorkspaceView: View {
                 Spacer()
                 if session.isRunning {
                     Button("Encerrar", role: .destructive) { closing = session.id }
+                } else if case .ai(let id) = session.id.kind {
+                    Button("Continuar última conversa") { model.open(id, in: project, resume: true) }
                 } else {
-                    Button("Continuar última conversa") {
-                        model.open(session.id.provider, in: project, resume: true)
-                    }
+                    Button("Abrir de novo") { model.openShell(in: project) }
                 }
             }
             .controlSize(.small)

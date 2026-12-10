@@ -74,8 +74,10 @@ struct SaveSessionSheet: View {
             Text("O contexto tem texto não salvo, que não vai entrar.").foregroundStyle(Theme.warning)
         }
         if !preview.hasRemote {
-            TextField("Repositório no GitHub", text: $remote, prompt: Text("https://github.com/voce/projeto.git"))
-            Text("Sem o endereço, a sessão é salva só no Mac.").foregroundStyle(.secondary)
+            Button("Criar repositório privado “\(project.slug)” no GitHub", action: createRepository)
+                .disabled(saving)
+            TextField("Ou use um que já existe", text: $remote, prompt: Text("https://github.com/voce/projeto.git"))
+            Text("Sem repositório, a sessão é salva só no Mac.").foregroundStyle(.secondary)
         }
     }
 
@@ -110,6 +112,20 @@ struct SaveSessionSheet: View {
             preview = try await model.saver.preview(project.url)
         } catch {
             self.error = describe(error)
+        }
+    }
+
+    private func createRepository() {
+        saving = true
+        error = nil
+        Task {
+            do {
+                try await model.createGitHubRepository(for: project)
+                preview = try await model.saver.preview(project.url)
+            } catch {
+                self.error = describe(error)
+            }
+            saving = false
         }
     }
 
