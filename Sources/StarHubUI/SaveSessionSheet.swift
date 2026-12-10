@@ -134,7 +134,9 @@ struct SaveSessionSheet: View {
                     try await model.saver.setRemote(remote, in: project.url)
                 }
                 result = try await model.saveSession(
-                    project, message: message, approvedRisks: includeRisky ? preview.riskyPaths : [])
+                    project, message: message, approvedRisks: includeRisky ? preview.riskyPaths : [],
+                    // O endereço digitado agora passa a ser o destino; senão, tem de ser o que estava na tela.
+                    destination: preview.destination)
                 await model.refreshGit()
             } catch {
                 self.error = describe(error)

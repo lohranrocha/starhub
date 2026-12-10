@@ -20,7 +20,9 @@ public struct Git: Sendable {
 
     public func run(_ arguments: [String], in directory: URL, timeout: Duration = .seconds(60)) async throws -> Command.Output {
         try await Command.run(
-            URL(filePath: "/usr/bin/git"), arguments, in: directory, environment: environment, timeout: timeout)
+            // `core.fsmonitor` de um repositório mandaria o git rodar um programa só por olhar o estado.
+            URL(filePath: "/usr/bin/git"), ["-c", "core.fsmonitor=false"] + arguments, in: directory,
+            environment: environment, timeout: timeout)
     }
 
     /// Roda e devolve a saída sem espaços nas pontas; falha vira `GitError`.

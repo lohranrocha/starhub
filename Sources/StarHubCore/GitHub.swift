@@ -22,6 +22,11 @@ public struct License: Equatable, Sendable, Identifiable {
     public let key: String
     public let name: String
     public var id: String { key }
+
+    public init(key: String, name: String) {
+        self.key = key
+        self.name = name
+    }
 }
 
 /// As listas que o formulário oferece.
@@ -99,6 +104,12 @@ public struct GitHub: Sendable {
     public func createRepository(_ options: RepositoryOptions, for project: URL, author: String, git: Git) async throws {
         if let problem = Self.problem(in: options) { throw Failure(message: problem) }
 
+        let gitignoreFile = project.appending(path: ".gitignore").path(percentEncoded: false)
+        if options.gitignore != nil, FileManager.default.fileExists(atPath: gitignoreFile),
+           ProjectFiles.read(".gitignore", in: project) == nil {
+            throw Failure(message: "O .gitignore do projeto não pôde ser lido; ele não será substituído.")
+        }
+
         // Os textos vêm antes: se a busca falhar, nada foi criado.
         var license: String?
         if let key = options.license {
@@ -147,7 +158,7 @@ public struct GitHub: Sendable {
         if let gitignore, let name = options.gitignore {
             // O .gitignore do modelo já protege os segredos; o do GitHub entra depois dele.
             let url = project.appending(path: ".gitignore")
-            let current = (try? String(contentsOf: url, encoding: .utf8)) ?? ""
+            let current = ProjectFiles.read(".gitignore", in: project) ?? ""
             try Data("\(current)\n# \(name) (modelo do GitHub)\n\(gitignore)".utf8).write(to: url, options: .atomic)
             added.append(".gitignore")
         }

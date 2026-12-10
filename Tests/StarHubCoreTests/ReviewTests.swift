@@ -128,3 +128,93 @@ private func repository() async throws -> (root: URL, project: URL, remote: URL,
     try ProjectContext.save("# Novo\n", original: original, in: project)
     #expect(ProjectContext.read(project) == "# Novo\n")
 }
+
+// Segunda revisão (F1-23).
+
+@Test func variosDestinosDePushSaoRecusados() async throws {
+    let (root, project, remote, git) = try await repository()
+    defer { try? FileManager.default.removeItem(at: root) }
+    let path = remote.path(percentEncoded: false)
+    try await git.check(["remote", "set-url", "--add", "--push", "origin", path], in: project)
+    try await git.check(["remote", "set-url", "--add", "--push", "origin", "https://example.com/outro.git"], in: project)
+
+    await #expect(throws: SessionSaver.Refusal.severalDestinations) { try await SessionSaver(git: git).save(project, message: "") }
+}
+
+@Test func destinoQueMudouDepoisDaListaNaoRecebeNada() async throws {
+    let (root, project, remote, git) = try await repository()
+    defer { try? FileManager.default.removeItem(at: root) }
+
+    await #expect(throws: SessionSaver.Refusal.destinationChanged) {
+        try await SessionSaver(git: git).save(project, message: "", destination: "https://github.com/eu/outro.git")
+    }
+    #expect(try await git.run(["rev-parse", "--verify", "-q", "main"], in: remote).status != 0)
+}
+
+@Test func upstreamEnganosoNaoEscondeSegredo() async throws {
+    let (root, project, _, git) = try await repository()
+    defer { try? FileManager.default.removeItem(at: root) }
+    try Data("token".utf8).write(to: project.appending(path: ".npmrc"))
+    try await git.check(["add", "-A"], in: project)
+    try await git.check(["commit", "-m", "com token"], in: project)
+    // O upstream aponta para uma branch local que já tem o commit: pareceria não haver nada novo.
+    try await git.check(["branch", "espelho"], in: project)
+    try await git.check(["branch", "--set-upstream-to=espelho"], in: project)
+    try await git.check(["config", "branch.main.remote", "origin"], in: project)
+    try await git.check(["config", "branch.main.merge", "refs/heads/main"], in: project)
+    try await git.check(["rm", "-q", ".npmrc"], in: project)
+    try await git.check(["commit", "-m", "sem token"], in: project)
+
+    #expect(try await SessionSaver(git: git).preview(project).riskyPaths == [".npmrc"])
+}
+
+@Test func monitorDeArquivosDoRepositorioNaoRoda() async throws {
+    let (root, project, _, git) = try await repository()
+    defer { try? FileManager.default.removeItem(at: root) }
+    let mark = root.appending(path: "rodou")
+    let script = root.appending(path: "monitor.sh")
+    try Data("#!/bin/sh\ntouch '\(mark.path(percentEncoded: false))'\n".utf8).write(to: script)
+    try FileManager.default.setAttributes([.posixPermissions: 0o755], ofItemAtPath: script.path(percentEncoded: false))
+    try await git.check(["config", "core.fsmonitor", script.path(percentEncoded: false)], in: project)
+
+    _ = try await SessionSaver(git: git).preview(project)
+    #expect(!FileManager.default.fileExists(atPath: mark.path(percentEncoded: false)))
+}
+
+@Test func gitignoreIlegivelImpedeAplicarModelo() async throws {
+    let (root, project, _, git) = try await repository()
+    defer { try? FileManager.default.removeItem(at: root) }
+    let rules = Data([0xFF, 0xFE, 0x00])
+    try rules.write(to: project.appending(path: ".gitignore"))
+    var options = RepositoryOptions()
+    options.owner = "alguem"
+    options.name = "um"
+    options.gitignore = "Swift"
+
+    await #expect(throws: GitHub.Failure.self) {
+        try await GitHub(environment: ["PATH": ""]).createRepository(options, for: project, author: "T", git: git)
+    }
+    #expect(try Data(contentsOf: project.appending(path: ".gitignore")) == rules)
+}
+
+@Test func catalogoDoGitHubTemContaOrganizacoesELicencas() async throws {
+    let folder = try temporaryFolder()
+    defer { try? FileManager.default.removeItem(at: folder) }
+    let gh = folder.appending(path: "gh")
+    let script = #"""
+        #!/bin/sh
+        case "$2" in
+          user) echo eu ;;
+          user/orgs) echo minha-org ;;
+          gitignore/templates) printf 'Swift\nNode\n' ;;
+          licenses) printf 'mit\tMIT License\n' ;;
+        esac
+        """#
+    try Data(script.utf8).write(to: gh)
+    try FileManager.default.setAttributes([.posixPermissions: 0o755], ofItemAtPath: gh.path(percentEncoded: false))
+
+    let catalog = try await GitHub(environment: ["PATH": folder.path(percentEncoded: false)]).catalog()
+    #expect(catalog.owners == ["eu", "minha-org"])
+    #expect(catalog.gitignores == ["Swift", "Node"])
+    #expect(catalog.licenses == [License(key: "mit", name: "MIT License")])
+}

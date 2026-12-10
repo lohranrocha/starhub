@@ -22,6 +22,7 @@ package final class AppModel {
     private(set) var clis: [ProviderID: DetectResult] = [:]
     private(set) var usage: [ProviderID: Result<Usage, UsageReader.Unavailable>] = [:]
     private(set) var usageReadAt: Date?
+    private var readingUsage = false
     private var shell: Task<ShellEnvironment, Never>?
     private var environment: [String: String]?
     let store = SessionStore()
@@ -86,10 +87,13 @@ package final class AppModel {
         await refreshUsage()
     }
 
-    func saveSession(_ project: ProjectSummary, message: String, approvedRisks: Set<String>) async throws -> SessionSaver.Result {
+    func saveSession(
+        _ project: ProjectSummary, message: String, approvedRisks: Set<String>, destination: String? = nil
+    ) async throws -> SessionSaver.Result {
         pendingWork += 1
         defer { pendingWork -= 1 }
-        return try await saver.save(project.url, message: message, approvedRisks: approvedRisks)
+        return try await saver.save(
+            project.url, message: message, approvedRisks: approvedRisks, destination: destination)
     }
 
     var saver: SessionSaver {
@@ -98,7 +102,9 @@ package final class AppModel {
 
     /// Consulta o limite de cada CLI instalada. Não gasta cota.
     func refreshUsage() async {
-        guard let environment else { return }
+        guard let environment, !readingUsage else { return }
+        readingUsage = true
+        defer { readingUsage = false }
         let installed = clis.compactMap { id, result -> (ProviderID, URL)? in
             if case .installed(let installation) = result { return (id, installation.executable) }
             return nil
@@ -278,7 +284,7 @@ package final class AppModel {
 
     func readHub() {
         func read(_ file: String) -> String? {
-            project.flatMap { try? String(contentsOf: $0.url.appending(path: "hub/\(file).md"), encoding: .utf8) }
+            project.flatMap { ProjectFiles.read("hub/\(file).md", in: $0.url) }
         }
         // Só publica o que mudou, para a tela não se redesenhar à toa.
         let backlog = read("backlog")
@@ -302,6 +308,12 @@ package final class AppModel {
     }
 
     var hasUnsavedDrafts: Bool { drafts.values.contains(where: \.isDirty) }
+
+    var sessionState: SessionState {
+        SessionState(
+            running: store.running.count, sessions: store.sessions.count, unsavedText: hasUnsavedDrafts,
+            pendingWork: pendingWork > 0)
+    }
 
     /// Texto digitado e não salvo nunca é trocado, a não ser que o usuário peça.
     func loadDraft(_ project: ProjectSummary, discarding: Bool = false) {

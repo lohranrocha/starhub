@@ -1,0 +1,169 @@
+import AppKit
+import StarHubCore
+import Testing
+
+@testable import StarHubUI
+
+/// Um modelo com um projeto criado.
+@MainActor
+private func ready(config: String? = nil) async throws -> (Sandbox, AppModel, ProjectSummary) {
+    let sandbox = try Sandbox()
+    if let config {
+        let folder = sandbox.folder.appending(path: "raiz/config", directoryHint: .isDirectory)
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        try Data(config.utf8).write(to: folder.appending(path: "config.json"))
+    }
+    let model = await sandbox.model()
+    try await model.createProject(name: "Um", slug: "um", remote: "")
+    return (sandbox, model, try #require(model.project))
+}
+
+@MainActor
+private func finish(_ sandbox: Sandbox, _ model: AppModel) async {
+    await model.store.terminateAll()
+    sandbox.remove()
+}
+
+@MainActor
+@Test func umaSessaoPorProjetoETipo() async throws {
+    let (sandbox, model, project) = try await ready()
+    model.open(.claude, in: project, resume: false)
+    let first = try #require(model.store.sessions.first)
+    model.open(.claude, in: project, resume: true)
+
+    #expect(model.store.sessions.count == 1)
+    #expect(model.store.sessions.first === first)
+    #expect(model.selectedKind == .ai(.claude))
+    await finish(sandbox, model)
+}
+
+@MainActor
+@Test func limiteDeSessoesAvisaEmVezDeAbrir() async throws {
+    let (sandbox, model, project) = try await ready(config: #"{"terminal": {"maxSessions": 1}}"#)
+    model.open(.claude, in: project, resume: false)
+    model.open(.codex, in: project, resume: false)
+
+    #expect(model.store.sessions.count == 1)
+    #expect(model.sessionError?.contains("1 sessões") == true)
+    await finish(sandbox, model)
+}
+
+@MainActor
+@Test func abasTelaDivididaEFechamento() async throws {
+    let (sandbox, model, project) = try await ready()
+    model.toggleSplit()
+    #expect(model.splitSession == nil)
+
+    model.open(.claude, in: project, resume: false)
+    model.open(.codex, in: project, resume: false)
+    model.selectTab(0)
+    #expect(model.selectedKind == nil)
+    model.selectTab(2)
+    #expect(model.selectedKind == .ai(.codex))
+    model.selectTab(9)
+    #expect(model.selectedKind == .ai(.codex))
+
+    model.toggleSplit()
+    #expect(model.splitSession?.id.kind == .ai(.claude))
+
+    // Rodando, fechar pede confirmação; nada é encerrado ainda.
+    let codex = try #require(model.store.session(.init(project: project.url, kind: .ai(.codex))))
+    model.requestClose(codex)
+    #expect(model.closing == codex.id)
+    #expect(codex.isRunning)
+
+    await model.close(codex.id)
+    #expect(model.selectedKind == nil)
+    #expect(model.splitSession == nil)
+    #expect(model.store.sessions.count == 1)
+    await finish(sandbox, model)
+}
+
+@MainActor
+@Test func sessaoEncerradaEhSubstituida() async throws {
+    let (sandbox, model, project) = try await ready()
+    model.openShell(in: project)
+    let first = try #require(model.store.sessions.first)
+    first.view.send(data: ArraySlice(Array("exit\r".utf8)))
+    for _ in 0..<100 where first.isRunning { try await Task.sleep(for: .milliseconds(100)) }
+    #expect(!first.isRunning)
+    #expect(model.sessionState.running == 0)
+    #expect(model.sessionState.sessions == 1)
+
+    model.openShell(in: project)
+    #expect(model.store.sessions.count == 1)
+    #expect(model.store.sessions.first !== first)
+    #expect(model.store.sessions.first?.isRunning == true)
+    await finish(sandbox, model)
+}
+
+@MainActor
+@Test func rascunhoNaoSePerdeNemEhSobrescrito() async throws {
+    let (sandbox, model, project) = try await ready()
+    model.loadDraft(project)
+    model.drafts[project.url]?.text += "meu texto"
+    let typed = model.drafts[project.url]?.text
+
+    // Uma IA muda o arquivo enquanto o usuário digita; o app acompanha sem apagar o digitado.
+    let file = project.url.appending(path: "hub/contexto.md")
+    try Data("# Mudado por fora\n".utf8).write(to: file)
+    model.selectedProject = nil
+    model.selectedProject = project.id
+    await model.refresh()
+    #expect(model.drafts[project.url]?.text == typed)
+    #expect(model.sessionState.unsavedText)
+
+    #expect(throws: ContextSaveError.conflict) { try model.saveDraft(project, overwriteEdited: false) }
+    #expect(try String(contentsOf: file, encoding: .utf8) == "# Mudado por fora\n")
+
+    model.loadDraft(project, discarding: true)
+    #expect(model.drafts[project.url]?.text == "# Mudado por fora\n")
+    #expect(!model.hasUnsavedDrafts)
+    await finish(sandbox, model)
+}
+
+@MainActor
+@Test func quadroAcompanhaOArquivo() async throws {
+    let (sandbox, model, project) = try await ready()
+    let table = "| ID | Tarefa | Status |\n|---|---|---|\n| 1 | Nova | feita |\n"
+    try Data(table.utf8).write(to: project.url.appending(path: "hub/backlog.md"))
+    model.readHub()
+    #expect(model.tasks.map(\.title) == ["Nova"])
+    await finish(sandbox, model)
+}
+
+@MainActor
+@Test func configInvalidoAvisaEMantemOArquivo() async throws {
+    let (sandbox, model, _) = try await ready(config: "{ quebrado")
+    #expect(model.warnings.contains { $0.contains("config.json") })
+    #expect(model.config == HubConfig())
+    let file = sandbox.folder.appending(path: "raiz/config/config.json")
+    #expect(try String(contentsOf: file, encoding: .utf8) == "{ quebrado")
+    await finish(sandbox, model)
+}
+
+@MainActor
+@Test func salvarPeloAppContaComoTrabalhoPendente() async throws {
+    let (sandbox, model, project) = try await ready()
+    let result = try await model.saveSession(project, message: "x", approvedRisks: [])
+    #expect(result.push == .noRemote)
+    #expect(model.pendingWork == 0)
+    await finish(sandbox, model)
+}
+
+@MainActor
+@Test(arguments: [(ProviderID.claude, "--continue"), (.codex, "resume --last"), (.gemini, "--continue")])
+func continuarUltimaConversaChegaNaCLI(id: ProviderID, expected: String) async throws {
+    let (sandbox, model, project) = try await ready()
+    model.open(id, in: project, resume: true)
+    let session = try #require(model.store.sessions.first)
+    var text = ""
+    for _ in 0..<100 where !text.contains("]") {
+        try await Task.sleep(for: .milliseconds(100))
+        session.view.selectAll(nil)
+        // A linha pode quebrar na largura do terminal.
+        text = (session.view.getSelection() ?? "").replacingOccurrences(of: "\n", with: "")
+    }
+    #expect(text.contains(expected), "\(text)")
+    await finish(sandbox, model)
+}

@@ -52,7 +52,7 @@ public struct Projects: Sendable {
         func exists(_ path: String) -> Bool {
             FileManager.default.fileExists(atPath: url.appending(path: path).path(percentEncoded: false))
         }
-        let context = try? String(contentsOf: url.appending(path: "hub/contexto.md"), encoding: .utf8)
+        let context = ProjectFiles.read("hub/contexto.md", in: url)
         let title = context?
             .split(whereSeparator: \.isNewline)
             .first { $0.hasPrefix("# ") }

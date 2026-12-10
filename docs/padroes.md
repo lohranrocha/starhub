@@ -63,7 +63,7 @@ O provedor do Gemini é o `agy`, sempre com um modelo Gemini fixado (`--model ge
 
 - Testes automatizados para as regras de negócio (geração dos arquivos de contexto, detecção de CLIs, caminhos).
 - Compilação sem avisos antes de considerar uma tarefa pronta.
-- Os testes rodam também no modo do app: `swift test -c release -Xswiftc -enable-testing`. Já houve erro que só aparecia ali.
+- Os testes rodam também no modo do app: `scripts/testar.sh` roda os dois. Já houve erro que só aparecia ali.
 - O que puder ser verificado por teste não é pedido ao Lohran. Teste manual fica para aparência e cliques.
 - Toda tarefa termina conferindo os critérios de aceite da fase correspondente no documento.
 

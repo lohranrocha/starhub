@@ -28,7 +28,7 @@ public enum ProjectContext {
 
     /// `nil` se o arquivo não existe ou não é texto UTF-8.
     public static func read(_ project: URL) -> String? {
-        (try? String(contentsOf: url(project), encoding: .utf8)).map(normalized)
+        ProjectFiles.read("hub/contexto.md", in: project).map(normalized)
     }
 
     /// `original` é o texto lido antes de editar; confere tudo antes de gravar qualquer coisa.
@@ -39,7 +39,7 @@ public enum ProjectContext {
                 let file = project.appending(path: name)
                 guard FileManager.default.fileExists(atPath: file.path(percentEncoded: false)) else { return nil }
                 // Ilegível também conta como editado: não se apaga o que não dá para mostrar.
-                let content = (try? String(contentsOf: file, encoding: .utf8)) ?? ""
+                let content = ProjectFiles.read(name, in: project) ?? ""
                 return ContextFiles.isUntouched(content) ? nil : EditedFile(name: name, content: content)
             }
             if !edited.isEmpty { throw .generatedEdited(edited) }

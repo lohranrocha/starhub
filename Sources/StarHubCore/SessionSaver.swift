@@ -41,7 +41,7 @@ public struct SessionSaver: Sendable {
     }
 
     public enum Refusal: Error, Equatable, LocalizedError {
-        case notRepository, detachedHead
+        case notRepository, detachedHead, severalDestinations, destinationChanged
         case inProgress(String)
         case riskyFiles([String])
 
@@ -49,6 +49,8 @@ public struct SessionSaver: Sendable {
             switch self {
             case .notRepository: "Esta pasta não é um repositório git."
             case .detachedHead: "O repositório não está em nenhuma branch."
+            case .severalDestinations: "O git está configurado para enviar a mais de um endereço. Deixe um só antes de salvar."
+            case .destinationChanged: "O destino do envio mudou desde que a lista foi mostrada. Confira e salve de novo."
             case .inProgress(let operation): "Há um \(operation) pela metade. Termine ou desfaça antes de salvar."
             case .riskyFiles(let paths): "Estes arquivos pedem confirmação: \(paths.joined(separator: ", "))."
             }
@@ -89,11 +91,12 @@ public struct SessionSaver: Sendable {
 
         let name = branch.stdout.trimmingCharacters(in: .whitespacesAndNewlines)
         let target = try await target(project, branch: name)
-        let count = try await git.run(["rev-list", "--count"] + unsent(target), in: project)
+        let range = try await unsent(project, target)
+        let count = try await git.run(["rev-list", "--count"] + range, in: project)
 
         var files = Self.paths(fromStatus: status.stdout).map { ChangedFile(path: $0, risk: risk(of: $0, in: project)) }
         // Um segredo apagado depois continua no histórico que vai ser enviado.
-        for path in try await secretsInHistory(project, target: target) {
+        for path in try await secretsInHistory(project, range: range) {
             files.removeAll { $0.path == path && $0.risk == nil }
             if !files.contains(where: { $0.path == path }) {
                 files.append(ChangedFile(path: path, risk: "senha ou chave num commit ainda não enviado"))
@@ -125,24 +128,29 @@ public struct SessionSaver: Sendable {
         let remote = try await config("branch.\(branch).remote")
         let merge = try await config("branch.\(branch).merge")
         let name = remote ?? "origin"
-        let url = try await git.run(["remote", "get-url", "--push", name], in: project)
+        let url = try await git.run(["remote", "get-url", "--push", "--all", name], in: project)
         guard url.status == 0 else { return nil }
+        guard !url.stdout.trimmingCharacters(in: .whitespacesAndNewlines).contains("\n") else {
+            throw Refusal.severalDestinations
+        }
         return Target(
             remote: name, ref: merge ?? "refs/heads/\(branch)",
             url: url.stdout.trimmingCharacters(in: .whitespacesAndNewlines), hasUpstream: remote != nil && merge != nil)
     }
 
-    /// Os commits que o destino ainda não tem.
-    private func unsent(_ target: Target?) -> [String] {
+    /// Os commits que o destino ainda não tem, pelo que o Mac sabe dele (sem usar a rede).
+    private func unsent(_ project: URL, _ target: Target?) async throws -> [String] {
         guard let target else { return ["HEAD", "--not", "--remotes"] }
-        return target.hasUpstream ? ["@{upstream}..HEAD"] : ["HEAD", "--not", "--remotes=\(target.remote)"]
+        let tracking = "refs/remotes/\(target.remote)/\(target.ref.replacingOccurrences(of: "refs/heads/", with: ""))"
+        let known = try await git.run(["rev-parse", "--verify", "-q", tracking], in: project).status == 0
+        return known ? ["HEAD", "--not", tracking] : ["HEAD"]
     }
 
-    private func secretsInHistory(_ project: URL, target: Target?) async throws -> [String] {
+    private func secretsInHistory(_ project: URL, range: [String]) async throws -> [String] {
         // Sem commit nenhum, não há histórico.
         guard try await git.run(["rev-parse", "--verify", "-q", "HEAD"], in: project).status == 0 else { return [] }
         let log = try await git.run(
-            ["log", "--format=", "--name-only", "-z", "--no-renames", "--diff-filter=ACMT", "-m"] + unsent(target),
+            ["log", "--format=", "--name-only", "-z", "--no-renames", "--diff-filter=ACMT", "-m"] + range,
             in: project)
         guard log.status == 0 else { throw GitError(message: "git log falhou: \(log.stderr)") }
         let paths = log.stdout.split(separator: "\0").map { $0.trimmingCharacters(in: .newlines) }
@@ -180,9 +188,13 @@ public struct SessionSaver: Sendable {
     // MARK: Salvar
 
     /// `approvedRisks` são os caminhos que o usuário viu e confirmou.
-    public func save(_ project: URL, message: String, approvedRisks: Set<String> = [], date: Date = .now) async throws -> Result {
+    /// `destination` é o endereço que o usuário viu; se mudou, nada é feito.
+    public func save(
+        _ project: URL, message: String, approvedRisks: Set<String> = [], destination: String? = nil, date: Date = .now
+    ) async throws -> Result {
         // Relido agora: uma IA pode ter criado arquivos desde que a lista foi mostrada.
         let current = try await preview(project)
+        if let destination, current.destination != destination { throw Refusal.destinationChanged }
         let unapproved = current.riskyPaths.subtracting(approvedRisks)
         guard unapproved.isEmpty else { throw Refusal.riskyFiles(unapproved.sorted()) }
 
@@ -193,6 +205,9 @@ public struct SessionSaver: Sendable {
             formatter.locale = Locale(identifier: "en_US_POSIX")
             formatter.dateFormat = "yyyy-MM-dd HH:mm"
             let text = message.trimmingCharacters(in: .whitespacesAndNewlines)
+            let index = URL(filePath: try await git.check(["rev-parse", "--absolute-git-dir"], in: project))
+                .appending(path: "index")
+            let previous = try? Data(contentsOf: index)
             try await git.check(["add", "-A"], in: project)
             // Confere o que de fato vai no commit: uma IA pode ter criado um arquivo agora há pouco.
             let staged = try await git.run(
@@ -200,7 +215,7 @@ public struct SessionSaver: Sendable {
             let late = staged.stdout.split(separator: "\0").map(String.init)
                 .filter { !approvedRisks.contains($0) && risk(of: $0, in: project) != nil }
             if !late.isEmpty {
-                try await git.check(["reset", "-q"], in: project)
+                if let previous { try previous.write(to: index) }
                 throw Refusal.riskyFiles(late.sorted())
             }
             try await git.check(["commit", "-m", text.isEmpty ? "Salva sessão de \(formatter.string(from: date))" : text], in: project)
@@ -216,7 +231,15 @@ public struct SessionSaver: Sendable {
         if target.hasUpstream, try await git.check(["rev-list", "--count", "@{upstream}..\(head)"], in: project) == "0" {
             return .nothingToPush
         }
-        let secrets = try await secretsInHistory(project, target: target).filter { !approvedRisks.contains($0) }
+        // Pergunta ao destino o que ele tem; se não der para saber, confere o histórico inteiro.
+        let remote = try await git.run(["ls-remote", target.url, target.ref], in: project)
+        guard remote.status == 0 else { return .failed(Self.explain(remote)) }
+        var range = [head]
+        if let known = remote.stdout.split(whereSeparator: \.isWhitespace).first.map(String.init),
+           try await git.run(["cat-file", "-e", "\(known)^{commit}"], in: project).status == 0 {
+            range += ["--not", known]
+        }
+        let secrets = try await secretsInHistory(project, range: range).filter { !approvedRisks.contains($0) }
         guard secrets.isEmpty else { throw Refusal.riskyFiles(secrets) }
 
         let output = try await git.run(

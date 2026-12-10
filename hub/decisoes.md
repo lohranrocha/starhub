@@ -2,6 +2,12 @@
 
 Entradas novas sempre no topo.
 
+## 2026-12-10 · Testes de cada funcionalidade e segunda rodada de segurança (F1-23)
+- Contexto: erros que os testes não pegaram; um deles só existia na compilação do app.
+- O que se fez: mapa em `docs/testes.md`, testes nos dois modos (`scripts/testar.sh`). Corrigido um vazamento (arquivo do projeto apontando para fora iria para o GitHub) e quatro pontos da revisão do Codex.
+- Em aberto: não há teste que clique na tela; riscos que ficam estão em `docs/testes.md`.
+- Quem opinou: Lohran pediu; Claude escreveu; Codex revisou.
+
 ## 2026-12-10 · Revisão de código antes do aceite da Fase 1 (F1-16)
 - Contexto: o Claude escreveu todo o código; o Codex revisou (`docs/revisoes/F1-16-codex.md`).
 - O que se fez: os 8 problemas foram corrigidos. Os mais graves: um segredo já commitado e apagado ainda seria enviado, e o `git push` podia publicar outras branches conforme a configuração do git.

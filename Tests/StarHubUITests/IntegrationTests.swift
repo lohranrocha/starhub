@@ -52,7 +52,7 @@ struct Sandbox {
                   auth|login) exit ;;
                   \(usage)
                 esac
-                echo "FALSA \(name) em $(basename "$PWD")"
+                echo "FALSA \(name) em $(basename "$PWD") [$*]"
                 while read line; do echo "\(name) recebeu: $line"; done
                 """
             let url = bin.appending(path: name)
