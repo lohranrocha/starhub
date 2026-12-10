@@ -1,22 +1,51 @@
+import AppKit
+import StarHubCore
 import SwiftUI
 
-/// Casca da janela; as telas do protótipo entram na F1-17.
+/// Janela principal; o visual do protótipo entra na F1-17.
 struct ContentView: View {
     let model: AppModel
 
     var body: some View {
+        @Bindable var model = model
         NavigationSplitView {
-            List {
-                Section("Projetos") {}
+            List(selection: $model.selectedProject) {
+                Section("Projetos") {
+                    ForEach(model.projects) { project in
+                        Label(project.name, systemImage: project.hasHub && project.isGitRepo ? "folder" : "exclamationmark.triangle")
+                            .tag(project.id)
+                    }
+                }
             }
             .navigationSplitViewColumnWidth(232)
+            .toolbar {
+                Button("Novo projeto", systemImage: "plus") { model.showingNewProject = true }
+            }
         } detail: {
-            ContentUnavailableView("Nenhum projeto ainda", systemImage: "sparkle")
+            detail
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
                 .background(Theme.background)
                 .safeAreaInset(edge: .top, spacing: 0) { warningBanner }
         }
         .tint(Theme.accent)
+        .sheet(isPresented: $model.showingNewProject) { NewProjectSheet(model: model) }
+        // Pastas podem ter mudado enquanto o app estava em segundo plano.
+        .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in
+            model.refreshProjects()
+        }
+    }
+
+    @ViewBuilder
+    private var detail: some View {
+        if let project = model.projects.first(where: { $0.id == model.selectedProject }) {
+            ProjectView(model: model, project: project)
+        } else {
+            ContentUnavailableView {
+                Label(model.projects.isEmpty ? "Nenhum projeto ainda" : "Escolha um projeto", systemImage: "sparkle")
+            } actions: {
+                Button("Novo projeto") { model.showingNewProject = true }
+            }
+        }
     }
 
     /// Avisos fixos: ficam até a causa ser resolvida.

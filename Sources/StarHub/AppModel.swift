@@ -7,6 +7,9 @@ final class AppModel {
     private(set) var root: RootLocation
     private(set) var config = HubConfig()
     private(set) var warnings: [String] = []
+    private(set) var projects: [ProjectSummary] = []
+    var selectedProject: ProjectSummary.ID?
+    var showingNewProject = false
 
     private let home = FileManager.default.homeDirectoryForCurrentUser
 
@@ -22,6 +25,23 @@ final class AppModel {
         reload()
     }
 
+    private var store: Projects { Projects(root: root.url) }
+
+    func refreshProjects() {
+        projects = store.list()
+        if !projects.contains(where: { $0.id == selectedProject }) { selectedProject = nil }
+    }
+
+    func createProject(name: String, slug: String, remote: String) async throws {
+        let project = try await store.create(name: name, slug: slug, remote: remote)
+        refreshProjects()
+        selectedProject = project.id
+    }
+
+    func branch(of project: ProjectSummary) async -> String? {
+        await store.branch(of: project)
+    }
+
     private static func resolveRoot(home: URL) -> RootLocation {
         RootLocation.resolve(
             environment: ProcessInfo.processInfo.environment,
@@ -31,6 +51,7 @@ final class AppModel {
     }
 
     private func reload() {
+        refreshProjects()
         warnings = []
         if let service = SyncedFolder.service(containing: root.url, home: home) {
             warnings.append("A pasta do StarHub está em \(service). Escolha outra nos Ajustes (⌘,): quem sincroniza é o GitHub.")

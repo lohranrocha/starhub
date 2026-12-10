@@ -8,7 +8,7 @@ let package = Package(
         .executable(name: "StarHub", targets: ["StarHub"])
     ],
     targets: [
-        .target(name: "StarHubCore"),
+        .target(name: "StarHubCore", resources: [.copy("Templates")]),
         .executableTarget(name: "StarHub", dependencies: ["StarHubCore"]),
         .testTarget(name: "StarHubCoreTests", dependencies: ["StarHubCore"]),
     ],

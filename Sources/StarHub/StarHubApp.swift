@@ -14,11 +14,28 @@ struct StarHubApp: App {
                 .frame(minWidth: 960, minHeight: 600)
         }
         .defaultSize(width: 1440, height: 900)
+        .commands {
+            CommandGroup(replacing: .newItem) { NewProjectCommand(model: model) }
+        }
 
         Settings {
             SettingsView(model: model)
                 .preferredColorScheme(.dark)
         }
+    }
+}
+
+/// ⌘N também funciona com a janela fechada.
+private struct NewProjectCommand: View {
+    let model: AppModel
+    @Environment(\.openWindow) private var openWindow
+
+    var body: some View {
+        Button("Novo projeto…") {
+            openWindow(id: "principal")
+            model.showingNewProject = true
+        }
+        .keyboardShortcut("n")
     }
 }
 
