@@ -2,6 +2,12 @@
 
 Entradas novas sempre no topo.
 
+## 2026-12-10 · Fase 1 aceita
+- Contexto: os 5 critérios de `contexto.md` passam, cobertos por testes.
+- Decisão: o Lohran deu o aceite. Próximo passo planejado: gerente e roteamento dentro do app, a detalhar.
+- Em aberto: o envio ao GitHub reescrito nas revisões só foi testado com repositório local.
+- Quem opinou: Claude recomendou; Lohran aceitou.
+
 ## 2026-12-10 · Testes de cada funcionalidade e segunda rodada de segurança (F1-23)
 - Contexto: erros que os testes não pegaram; um deles só existia na compilação do app.
 - O que se fez: mapa em `docs/testes.md`, testes nos dois modos (`scripts/testar.sh`). Corrigido um vazamento (arquivo do projeto apontando para fora iria para o GitHub) e quatro pontos da revisão do Codex.
