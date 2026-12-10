@@ -2,6 +2,12 @@
 
 Entradas novas sempre no topo.
 
+## 2026-12-10 · Arquitetura do app em Swift: segunda opinião (F1-19), aguarda aprovação
+- Contexto: `docs/arquitetura.md` reescrita. O Lohran decidiu que sair do app encerra as IAs. Codex sem cota; o Gemini revisou.
+- O que fazer: aprovar a versão 3.1. Aceita os 8 pontos (um em parte): revisão de arquivos antes do commit, encerramento de todos os processos filhos, desligamento sem pergunta, certificado local para assinar, janela única.
+- Em aberto: avisos das CLIs para notificação (F1-09).
+- Quem opinou: Claude escreveu, Gemini criticou (`docs/revisoes/F1-19-gemini.md`); falta o Lohran.
+
 ## 2026-12-10 · App nativo em Swift, só para Mac na primeira versão
 - Contexto: o Lohran quer um app de verdade, leve e com sensação premium no Mac antes de portar para outros aparelhos.
 - Opções: Electron; Tauri (janela nativa com a interface web, Windows quase pronto); Swift com SwiftUI.
