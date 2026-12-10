@@ -53,6 +53,10 @@ final class AppModel {
         }
     }
 
+    var saver: SessionSaver {
+        SessionSaver(git: environment.map { Git(environment: $0) } ?? Git())
+    }
+
     private var catalog: Projects {
         Projects(root: root.url, git: environment.map { Git(environment: $0) } ?? Git())
     }

@@ -11,6 +11,7 @@ struct WorkspaceView: View {
     let model: AppModel
     let project: ProjectSummary
     @State private var closing: TerminalSession.ID?
+    @State private var saving = false
 
     private var selected: TerminalSession? {
         guard case .session(let provider) = model.tab[project.url] else { return nil }
@@ -31,6 +32,7 @@ struct WorkspaceView: View {
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
             }
         }
+        .sheet(isPresented: $saving) { SaveSessionSheet(model: model, project: project) }
         .confirmationDialog(
             "Encerrar \(closing?.provider.displayName ?? "")?",
             isPresented: Binding(get: { closing != nil }, set: { if !$0 { closing = nil } }),
@@ -72,6 +74,10 @@ struct WorkspaceView: View {
             }
             newSessionMenu
             Spacer()
+            Button("Salvar sessão", systemImage: "square.and.arrow.up") { saving = true }
+                .keyboardShortcut("s", modifiers: [.command, .shift])
+                .buttonStyle(.borderedProminent)
+                .disabled(!project.isGitRepo)
         }
         .padding(.horizontal, 10)
         .padding(.vertical, 7)
