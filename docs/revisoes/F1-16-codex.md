@@ -1,0 +1,23 @@
+# F1-16 · revisão de código (Codex, 2026-12-10)
+
+**F1-16 · Revisão de código.** Eu adiaria o aceite até corrigir os riscos de publicação de segredos e de envio a referências fora da branch revisada. A revisão foi estática. Testes e restauração real do GitHub ficaram sem execução, conforme o briefing.
+
+1. **Segredos removidos ainda podem ir para o GitHub.** Se uma CLI commitar `.npmrc` com um token e removê-lo em outro commit, a árvore de trabalho fica limpa. O app mostra apenas a contagem de commits pendentes e envia os dois, incluindo o token no histórico. Antes do push, inspecione todos os commits que serão introduzidos no destino, mesmo quando a prévia de arquivos estiver vazia. [SessionSaver.swift:142](Sources/StarHubCore/SessionSaver.swift:142)
+
+2. **Um arquivo criado depois da verificação pode entrar no commit sem confirmação.** O `git status` roda antes de várias consultas assíncronas. Se uma CLI criar um `.npmrc` nesse intervalo, o `git add -A` o inclui e o commit segue sem outra checagem. Prepare o commit em um índice isolado, valide a árvore exata a gravar e peça nova confirmação se ela diferir da prévia aprovada. [SessionSaver.swift:138](Sources/StarHubCore/SessionSaver.swift:138)
+
+3. **O push pode publicar outras branches ou reescrever referências.** Com upstream, o app chama `git push` sem fixar destino ou referência. Configurações como `push.default=matching` podem enviar outras branches, e `remote.<nome>.mirror=true` permite sobrescrever ou apagar referências remotas. Mostre o destino na prévia e envie apenas o commit revisado para uma referência explícita, com espelhamento desabilitado e atualização somente por fast-forward. [SessionSaver.swift:151](Sources/StarHubCore/SessionSaver.swift:151)
+
+4. **Uma CLI pode abrir na pasta errada.** Se o projeto for movido ou ficar inacessível depois de listado, o SwiftTerm 1.99.6 ignora a falha de `chdir` e executa a CLI no diretório herdado. Comandos podem então agir sobre arquivos fora do projeto selecionado. Faça a inicialização falhar se a troca de diretório falhar e mostre o erro antes de iniciar a CLI. [TerminalSession.swift:34](Sources/StarHubUI/TerminalSession.swift:34), [Pty.swift:135](.build/checkouts/SwiftTerm/Sources/SwiftTerm/Pty.swift:135)
+
+5. **Fechar a janela durante uma consulta pode derrubar o app.** O fechamento cancela a tarefa de monitoramento. O `AsyncStream` pode encerrar a espera com o subprocesso ainda ativo, e consultar `terminationStatus` nesse estado lança uma exceção do Foundation. No cancelamento, encerre o subprocesso e aguarde a confirmação de saída antes de ler o status. [Command.swift:46](Sources/StarHubCore/Command.swift:46)
+
+6. **Processos de uma sessão podem sobreviver ao app.** Se um shell ou uma CLI iniciar um processo em segundo plano que ignore `SIGHUP` e depois sair, a sessão fica marcada como encerrada. O fluxo de saída considera apenas sessões ainda em execução, quando o descendente já pode ter sido adotado por outro processo. Rastreie os descendentes enquanto a sessão estiver ativa e mantenha a limpeza pendente mesmo após a saída do processo principal. [TerminalSession.swift:53](Sources/StarHubUI/TerminalSession.swift:53), [SessionStore.swift:57](Sources/StarHubUI/SessionStore.swift:57)
+
+7. **Um envio pode continuar depois de ⌘Q.** Se o usuário sair durante um push, sem terminais ativos nem rascunhos, o app encerra imediatamente. O Git e seus auxiliares ficam fora do fluxo de encerramento e podem concluir o envio depois que a interface sumiu. Registre as operações em andamento e aguarde sua conclusão ou encerre a árvore de processos antes de sair. [AppDelegate.swift:15](Sources/StarHubUI/AppDelegate.swift:15)
+
+8. **Uma falha ao gravar os arquivos gerados deixa o contexto parcialmente salvo.** Se `contexto.md` for gravado e a escrita de `AGENTS.md` falhar, a próxima tentativa acusa conflito porque o rascunho ainda guarda a versão anterior como base. Recarregar pode deixar os arquivos gerados desatualizados com o editor indicando que está sincronizado. Prepare as três escritas antes de aplicá-las e permita recuperar ou concluir uma gravação parcial. [ProjectContext.swift:52](Sources/StarHubCore/ProjectContext.swift:52), [AppModel.swift:288](Sources/StarHubUI/AppModel.swift:288)
+
+## Resposta do Claude
+
+Os 8 pontos foram aceitos e corrigidos; há teste para os de número 1, 3, 4, 5, 6 e 8 (`Tests/StarHubCoreTests/ReviewTests.swift`). O 2 confere o que está preparado antes do commit e de novo antes do envio; o 7 faz o ⌘Q esperar o envio. Limites que ficam: um processo que cria a própria sessão (um daemon) escapa do encerramento, e segredos são reconhecidos pelo nome do arquivo, não pelo conteúdo.

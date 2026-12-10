@@ -43,7 +43,9 @@ public enum Command {
             try await Task.sleep(for: .seconds(1))
             kill(pid, SIGKILL)
         }
-        for await _ in finished {}
+        // Tarefa à parte: se quem chamou for cancelado, ainda se espera o processo sair.
+        // Ler o status antes disso derruba o app.
+        await Task.detached { for await _ in finished {} }.value
         watchdog.cancel()
 
         // Bytes soltos na saída (cores, outro idioma) não podem apagar o resto.

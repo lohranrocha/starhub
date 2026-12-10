@@ -29,6 +29,22 @@ public struct TerminalLaunch: Equatable, Sendable {
     public let arguments: [String]
     public let environment: [String: String]
     public let directory: URL
+
+    public init(executable: URL, arguments: [String], environment: [String: String], directory: URL) {
+        self.executable = executable
+        self.arguments = arguments
+        self.environment = environment
+        self.directory = directory
+    }
+
+    /// Entrada na pasta e só então a CLI. O SwiftTerm ignora uma pasta que não abre.
+    /// Caminho e argumentos vão como parâmetros do shell, nunca dentro do texto do comando.
+    public var guarded: (executable: String, arguments: [String]) {
+        ("/bin/sh", [
+            "-c", #"cd -- "$1" || { echo "StarHub: a pasta do projeto não abriu."; exit 1; }; shift; exec "$@""#, "sh",
+            directory.path(percentEncoded: false), executable.path(percentEncoded: false),
+        ] + arguments)
+    }
 }
 
 public protocol Provider: Sendable {

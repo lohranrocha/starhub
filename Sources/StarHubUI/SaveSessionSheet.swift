@@ -58,6 +58,9 @@ struct SaveSessionSheet: View {
     @ViewBuilder
     private func form(_ preview: SessionSaver.Preview) -> some View {
         Text(summary(preview)).foregroundStyle(.secondary)
+        if let destination = preview.destination {
+            Text("Vai para \(destination)").font(Theme.mono).foregroundStyle(.secondary).textSelection(.enabled)
+        }
         if !preview.files.isEmpty {
             ScrollView {
                 LazyVStack(alignment: .leading, spacing: 3) {
@@ -130,8 +133,8 @@ struct SaveSessionSheet: View {
                 if !preview.hasRemote, !remote.isEmpty {
                     try await model.saver.setRemote(remote, in: project.url)
                 }
-                result = try await model.saver.save(
-                    project.url, message: message, approvedRisks: includeRisky ? preview.riskyPaths : [])
+                result = try await model.saveSession(
+                    project, message: message, approvedRisks: includeRisky ? preview.riskyPaths : [])
                 await model.refreshGit()
             } catch {
                 self.error = describe(error)

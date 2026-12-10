@@ -26,12 +26,13 @@ public enum ProcessTree {
         return result
     }
 
+    /// Os descendentes e todos da sessão aberta pelo terminal, mesmo que o pai já tenha saído.
     static func members(of root: pid_t) -> Set<Member> {
         let all = snapshot()
-        guard let first = all[root] else { return [] }
         let children = Dictionary(grouping: all.values, by: \.parent)
-        var found: Set<Member> = [first]
-        var pending = [root]
+        var found = Set(all.values.filter { $0.pid == root || getsid($0.pid) == root })
+        found = found.filter { $0.pid != getpid() }
+        var pending = found.map(\.pid)
         while let pid = pending.popLast() {
             for child in children[pid] ?? [] where found.insert(child).inserted {
                 pending.append(child.pid)
@@ -51,9 +52,8 @@ public enum ProcessTree {
         guard root > 1, root != getpid() else { return }
         // Anotados antes: quando o pai morre, o filho deixa de ser descendente.
         var targets = members(of: root)
+        guard !targets.isEmpty else { return }
         for target in targets { kill(target.pid, SIGHUP) }
-        // O terminal cria a CLI como líder do próprio grupo.
-        kill(-root, SIGHUP)
 
         let deadline = ContinuousClock.now + grace
         while !alive(targets).isEmpty, ContinuousClock.now < deadline {

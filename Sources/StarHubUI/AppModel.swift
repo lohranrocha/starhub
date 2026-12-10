@@ -39,6 +39,8 @@ package final class AppModel {
     private(set) var decisionsText: String?
     var drafts: [URL: ContextDraft] = [:]
     var sessionError: String?
+    /// Envios ao GitHub em andamento; sair espera por eles.
+    private(set) var pendingWork = 0
 
     private let home = FileManager.default.homeDirectoryForCurrentUser
     private let processEnvironment: [String: String]
@@ -81,6 +83,12 @@ package final class AppModel {
             for await (id, result) in group { clis[id] = result }
         }
         await refreshUsage()
+    }
+
+    func saveSession(_ project: ProjectSummary, message: String, approvedRisks: Set<String>) async throws -> SessionSaver.Result {
+        pendingWork += 1
+        defer { pendingWork -= 1 }
+        return try await saver.save(project.url, message: message, approvedRisks: approvedRisks)
     }
 
     var saver: SessionSaver {
@@ -158,6 +166,8 @@ package final class AppModel {
     }
 
     func createRepository(_ options: RepositoryOptions, for project: ProjectSummary) async throws {
+        pendingWork += 1
+        defer { pendingWork -= 1 }
         let git = environment.map { Git(environment: $0) } ?? Git()
         let author = (try? await git.check(["config", "user.name"], in: project.url)) ?? ""
         try await github.createRepository(options, for: project.url, author: author, git: git)

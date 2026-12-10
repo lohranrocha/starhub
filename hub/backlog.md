@@ -22,9 +22,9 @@ Em 10/12 a Fase 1 passou a ser um app nativo em Swift, só para Mac (ver `deciso
 | F1-10 | Gerador de contexto: `hub/contexto.md` gera `CLAUDE.md` e `AGENTS.md` | Claude | implementação | teste passa; editar pelo app atualiza os dois arquivos | feita |
 | F1-11 | Salvar sessão: commit e push com o git do sistema, nunca force push | Claude | implementação | o commit aparece no GitHub privado; o app não guarda token | feita |
 | F1-17 | Telas do app conforme o protótipo, com atalhos, menu e notificações definidos na F1-19 | Claude | implementação | o fluxo completo funciona no app e você aprova o acabamento | feita |
-| F1-21 | No lugar das versões das CLIs, mostrar o limite de uso de cada IA e, quando acabar, o tempo até renovar (as versões continuam nos detalhes) | Claude | pedido do Lohran em 10/12; começa pesquisando o que cada CLI informa, sem API | o rodapé mostra o uso de cada IA que a CLI informar e, esgotado, quando renova; o que não der para obter é dito ao Lohran | revisão |
-| F1-22 | Teste de integração: o ciclo completo (criar projeto, abrir as três CLIs, editar o contexto, Salvar sessão, restaurar do GitHub e reabrir) | Claude + você | pedido do Lohran em 10/12; confere que as partes funcionam juntas | o que der é um teste automático pela linha de comando; o resto é um roteiro curto que você segue no app, sem falhas | em andamento |
-| F1-16 | Aceite da Fase 1, incluindo restaurar um projeto do GitHub numa pasta limpa | Você + gerente | fechamento de fase | os 5 critérios marcados em `contexto.md` | a fazer |
+| F1-21 | No lugar das versões das CLIs, mostrar o limite de uso de cada IA e, quando acabar, o tempo até renovar (as versões continuam nos detalhes) | Claude | pedido do Lohran em 10/12; começa pesquisando o que cada CLI informa, sem API | o rodapé mostra o uso de cada IA que a CLI informar e, esgotado, quando renova; o que não der para obter é dito ao Lohran | feita |
+| F1-22 | Teste de integração: o ciclo completo (criar projeto, abrir as três CLIs, editar o contexto, Salvar sessão, restaurar do GitHub e reabrir) | Claude + você | pedido do Lohran em 10/12; confere que as partes funcionam juntas | o que der é um teste automático pela linha de comando; o resto é um roteiro curto que você segue no app, sem falhas | revisão |
+| F1-16 | Aceite da Fase 1, incluindo restaurar um projeto do GitHub numa pasta limpa | Você + gerente | fechamento de fase | os 5 critérios marcados em `contexto.md` | revisão |
 
 **Sequência sugerida:** F1-19 (aprovada por você), F1-20, F1-05, F1-07 a F1-11, F1-17, F1-21, F1-22, F1-16.
 

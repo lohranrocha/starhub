@@ -14,6 +14,8 @@ public struct SessionSaver: Sendable {
         public let files: [ChangedFile]
         public let pendingCommits: Int
         public let hasRemote: Bool
+        /// Endereço para onde o envio vai.
+        public let destination: String?
 
         public var riskyPaths: Set<String> { Set(files.filter { $0.risk != nil }.map(\.path)) }
     }
@@ -85,15 +87,72 @@ public struct SessionSaver: Sendable {
         let status = try await git.run(["status", "--porcelain=v1", "-z", "--untracked-files=all"], in: project)
         guard status.status == 0 else { throw GitError(message: "git status falhou: \(status.stderr)") }
 
-        let upstream = try await git.run(["rev-parse", "--abbrev-ref", "@{upstream}"], in: project).status == 0
-        let count = try await git.run(["rev-list", "--count", upstream ? "@{upstream}..HEAD" : "HEAD"], in: project)
-        let hasOrigin = try await git.run(["remote", "get-url", "origin"], in: project).status == 0
+        let name = branch.stdout.trimmingCharacters(in: .whitespacesAndNewlines)
+        let target = try await target(project, branch: name)
+        let count = try await git.run(["rev-list", "--count"] + unsent(target), in: project)
+
+        var files = Self.paths(fromStatus: status.stdout).map { ChangedFile(path: $0, risk: risk(of: $0, in: project)) }
+        // Um segredo apagado depois continua no histórico que vai ser enviado.
+        for path in try await secretsInHistory(project, target: target) {
+            files.removeAll { $0.path == path && $0.risk == nil }
+            if !files.contains(where: { $0.path == path }) {
+                files.append(ChangedFile(path: path, risk: "senha ou chave num commit ainda não enviado"))
+            }
+        }
 
         return Preview(
-            branch: branch.stdout.trimmingCharacters(in: .whitespacesAndNewlines),
-            files: Self.paths(fromStatus: status.stdout).map { ChangedFile(path: $0, risk: risk(of: $0, in: project)) },
+            branch: name,
+            files: files,
             pendingCommits: Int(count.stdout.trimmingCharacters(in: .whitespacesAndNewlines)) ?? 0,
-            hasRemote: upstream || hasOrigin)
+            hasRemote: target != nil,
+            destination: target?.url)
+    }
+
+    /// Para onde a branch atual é enviada: o upstream dela ou o `origin`.
+    private struct Target {
+        let remote: String
+        let ref: String
+        let url: String
+        let hasUpstream: Bool
+    }
+
+    private func target(_ project: URL, branch: String) async throws -> Target? {
+        func config(_ key: String) async throws -> String? {
+            let output = try await git.run(["config", "--get", key], in: project)
+            let value = output.stdout.trimmingCharacters(in: .whitespacesAndNewlines)
+            return output.status == 0 && !value.isEmpty ? value : nil
+        }
+        let remote = try await config("branch.\(branch).remote")
+        let merge = try await config("branch.\(branch).merge")
+        let name = remote ?? "origin"
+        let url = try await git.run(["remote", "get-url", "--push", name], in: project)
+        guard url.status == 0 else { return nil }
+        return Target(
+            remote: name, ref: merge ?? "refs/heads/\(branch)",
+            url: url.stdout.trimmingCharacters(in: .whitespacesAndNewlines), hasUpstream: remote != nil && merge != nil)
+    }
+
+    /// Os commits que o destino ainda não tem.
+    private func unsent(_ target: Target?) -> [String] {
+        guard let target else { return ["HEAD", "--not", "--remotes"] }
+        return target.hasUpstream ? ["@{upstream}..HEAD"] : ["HEAD", "--not", "--remotes=\(target.remote)"]
+    }
+
+    private func secretsInHistory(_ project: URL, target: Target?) async throws -> [String] {
+        // Sem commit nenhum, não há histórico.
+        guard try await git.run(["rev-parse", "--verify", "-q", "HEAD"], in: project).status == 0 else { return [] }
+        let log = try await git.run(
+            ["log", "--format=", "--name-only", "-z", "--no-renames", "--diff-filter=ACMT", "-m"] + unsent(target),
+            in: project)
+        guard log.status == 0 else { throw GitError(message: "git log falhou: \(log.stderr)") }
+        let paths = log.stdout.split(separator: "\0").map { $0.trimmingCharacters(in: .newlines) }
+        return Set(paths.filter(Self.looksSecret)).sorted()
+    }
+
+    static func looksSecret(_ path: String) -> Bool {
+        let name = (path as NSString).lastPathComponent.lowercased()
+        return name == ".env" || (name.hasPrefix(".env.") && name != ".env.example")
+            || name.hasSuffix(".pem") || name.hasSuffix(".key") || name == "credentials.json" || name == ".npmrc"
     }
 
     static func paths(fromStatus output: String) -> [String] {
@@ -109,9 +168,7 @@ public struct SessionSaver: Sendable {
     }
 
     private func risk(of path: String, in project: URL) -> String? {
-        let name = (path as NSString).lastPathComponent.lowercased()
-        let secret = name == ".env" || (name.hasPrefix(".env.") && name != ".env.example")
-            || name.hasSuffix(".pem") || name.hasSuffix(".key") || name == "credentials.json" || name == ".npmrc"
+        let secret = Self.looksSecret(path)
         // Apagar um segredo do repositório não precisa de confirmação.
         guard let size = try? project.appending(path: path).resourceValues(forKeys: [.fileSizeKey]).fileSize else {
             return nil
@@ -130,26 +187,50 @@ public struct SessionSaver: Sendable {
         guard unapproved.isEmpty else { throw Refusal.riskyFiles(unapproved.sorted()) }
 
         var commit = Commit.nothingToCommit
-        if !current.files.isEmpty {
+        let status = try await git.run(["status", "--porcelain"], in: project)
+        if !status.stdout.isEmpty {
             let formatter = DateFormatter()
             formatter.locale = Locale(identifier: "en_US_POSIX")
             formatter.dateFormat = "yyyy-MM-dd HH:mm"
             let text = message.trimmingCharacters(in: .whitespacesAndNewlines)
             try await git.check(["add", "-A"], in: project)
+            // Confere o que de fato vai no commit: uma IA pode ter criado um arquivo agora há pouco.
+            let staged = try await git.run(
+                ["diff", "--cached", "--name-only", "-z", "--no-renames", "--diff-filter=ACMT"], in: project)
+            let late = staged.stdout.split(separator: "\0").map(String.init)
+                .filter { !approvedRisks.contains($0) && risk(of: $0, in: project) != nil }
+            if !late.isEmpty {
+                try await git.check(["reset", "-q"], in: project)
+                throw Refusal.riskyFiles(late.sorted())
+            }
             try await git.check(["commit", "-m", text.isEmpty ? "Salva sessão de \(formatter.string(from: date))" : text], in: project)
             commit = .committed(hash: try await git.check(["rev-parse", "--short", "HEAD"], in: project))
         }
-        return Result(commit: commit, push: try await push(project, branch: current.branch, hasRemote: current.hasRemote))
+        return Result(commit: commit, push: try await push(project, branch: current.branch, approvedRisks: approvedRisks))
     }
 
-    private func push(_ project: URL, branch: String, hasRemote: Bool) async throws -> Push {
-        guard hasRemote else { return .noRemote }
-        let upstream = try await git.run(["rev-parse", "--abbrev-ref", "@{upstream}"], in: project).status == 0
-        if upstream, try await git.check(["rev-list", "--count", "@{upstream}..HEAD"], in: project) == "0" {
+    /// Envia exatamente o commit conferido, para a branch dele e só para ela.
+    private func push(_ project: URL, branch: String, approvedRisks: Set<String>) async throws -> Push {
+        guard let target = try await target(project, branch: branch) else { return .noRemote }
+        let head = try await git.check(["rev-parse", "HEAD"], in: project)
+        if target.hasUpstream, try await git.check(["rev-list", "--count", "@{upstream}..\(head)"], in: project) == "0" {
             return .nothingToPush
         }
-        let output = try await git.run(upstream ? ["push"] : ["push", "-u", "origin", branch], in: project)
-        return output.status == 0 ? .pushed : .failed(Self.explain(output))
+        let secrets = try await secretsInHistory(project, target: target).filter { !approvedRisks.contains($0) }
+        guard secrets.isEmpty else { throw Refusal.riskyFiles(secrets) }
+
+        let output = try await git.run(
+            [
+                // Anula configurações que enviariam outras branches ou reescreveriam o destino.
+                "-c", "remote.\(target.remote).mirror=false", "push", "--no-follow-tags", target.remote,
+                "\(head):\(target.ref)",
+            ], in: project)
+        guard output.status == 0 else { return .failed(Self.explain(output)) }
+        if !target.hasUpstream {
+            let name = target.ref.replacingOccurrences(of: "refs/heads/", with: "")
+            _ = try await git.run(["branch", "--set-upstream-to=\(target.remote)/\(name)", branch], in: project)
+        }
+        return .pushed
     }
 
     static func explain(_ output: Command.Output) -> String {

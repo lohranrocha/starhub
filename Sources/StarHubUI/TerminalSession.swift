@@ -17,6 +17,7 @@ final class TerminalSession: Identifiable {
     private(set) var failure: String?
     @ObservationIgnored let view: LocalProcessTerminalView
     @ObservationIgnored private var listener: Listener?
+    @ObservationIgnored private var pid: pid_t = 0
     @ObservationIgnored var onExit: () -> Void = {}
 
     init(id: ID, projectName: String, launch: TerminalLaunch, scrollbackLines: Int) {
@@ -31,17 +32,19 @@ final class TerminalSession: Identifiable {
         let listener = Listener(session: self)
         self.listener = listener
         view.processDelegate = listener
+        let command = launch.guarded
         view.startProcess(
-            executable: launch.executable.path(percentEncoded: false),
-            args: launch.arguments,
+            executable: command.executable,
+            args: command.arguments,
             environment: launch.environment.map { "\($0.key)=\($0.value)" },
             currentDirectory: launch.directory.path(percentEncoded: false))
+        pid = view.process.shellPid
     }
 
     /// Encerramento nosso, não o `terminate()` do SwiftTerm: leva os filhos junto.
     func terminate() async {
-        guard isRunning else { return }
-        await ProcessTree.terminate(view.process.shellPid)
+        // O PID fica guardado: depois que a CLI sai, ainda pode haver filho dela rodando.
+        await ProcessTree.terminate(pid)
     }
 
     private func askedForAttention(_ message: String) {

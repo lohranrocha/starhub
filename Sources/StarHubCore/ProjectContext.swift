@@ -49,10 +49,11 @@ public enum ProjectContext {
         func write(_ content: String, _ file: URL, _ name: String) throws(ContextSaveError) {
             do { try Data(content.utf8).write(to: file, options: .atomic) } catch { throw .writeFailed(name) }
         }
-        try write(context, url(project), "hub/contexto.md")
+        // O contexto por último: se um gerado falhar, ele não muda e salvar de novo resolve.
         for (name, content) in ContextFiles.generate(from: context).sorted(by: { $0.key < $1.key }) {
             try write(content, project.appending(path: name), name)
         }
+        try write(context, url(project), "hub/contexto.md")
     }
 }
 

@@ -187,3 +187,38 @@ func clisDeVerdadeMostramTexto() async throws {
         #expect((try? usage.get())?.windows.isEmpty == false, "\(id.executableName)")
     }
 }
+
+/// Restaura um projeto de verdade numa pasta limpa, com o login do Mac. Só lê o repositório:
+/// `STARHUB_RESTORE=https://github.com/voce/projeto.git swift test --filter restauraDoGitHub`
+@MainActor
+@Test(.enabled(if: ProcessInfo.processInfo.environment["STARHUB_RESTORE"] != nil))
+func restauraDoGitHub() async throws {
+    let url = ProcessInfo.processInfo.environment["STARHUB_RESTORE"]!
+    #expect(Projects.isValid(remote: url))
+    let sandbox = try Sandbox()
+    defer { sandbox.remove() }
+    let projects = sandbox.folder.appending(path: "raiz/projetos", directoryHint: .isDirectory)
+    try FileManager.default.createDirectory(at: projects, withIntermediateDirectories: true)
+
+    let shell = await ShellEnvironment.load()
+    try await Git(environment: shell.variables).check(["clone", "--", url, "restaurado"], in: projects)
+
+    var process = ProcessInfo.processInfo.environment
+    process["STARHUB_ROOT"] = sandbox.environment["STARHUB_ROOT"]
+    let model = AppModel(processEnvironment: process) { shell }
+    await model.detectCLIs()
+    let project = try #require(model.projects.first)
+    #expect(project.hasHub && project.isGitRepo)
+
+    model.selectedProject = project.id
+    await model.refresh()
+    #expect(model.git?.branch == "main")
+    #expect(model.git?.files.isEmpty == true)
+    #expect(model.drafts[project.url]?.text.hasPrefix("# ") == true)
+    #expect(!model.tasks.isEmpty)
+    for file in ContextFiles.names {
+        let content = try String(contentsOf: project.url.appending(path: file), encoding: .utf8)
+        #expect(ContextFiles.isUntouched(content), "\(file) não bate com o contexto")
+    }
+    print("restaurado:", project.name, "·", model.tasks.count, "tarefa(s)")
+}

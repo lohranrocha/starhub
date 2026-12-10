@@ -72,6 +72,8 @@ protocol Provider {
 - **Sair (⌘Q) para as IAs:** com sessões rodando, o app pede confirmação ("Sair e encerrar 2 IAs?").
 - **Desligar o Mac ou encerrar a sessão do usuário:** encerra sem perguntar, para não travar o desligamento.
 - **Encerrar:** `SIGHUP` na CLI e em todos os descendentes (anotados antes, porque alguns criam grupo próprio), espera de até 3 s, em paralelo para todas as sessões, e `SIGKILL` só no que ainda estiver vivo. O encerramento é nosso, não o `terminate()` do SwiftTerm. Fora do ⌘Q e do desligamento, sempre por ação explícita, com confirmação.
+- Quem ficou na mesma sessão do terminal é encerrado também, mesmo depois que a CLI sai. Um processo que crie a própria sessão (daemon) escapa.
+- A CLI só roda se a entrada na pasta do projeto der certo.
 - **Se o app travar:** o terminal fecha e o sistema avisa as CLIs para sair. A F1-09 testa se sobra processo órfão.
 - Cada terminal mantém o seu tamanho quando está escondido, para as telas das CLIs não quebrarem.
 - CLI que sai sozinha: a sessão fica visível, com a última tela, e oferece "Continuar última conversa".
@@ -195,6 +197,8 @@ O rodapé mostra o uso de cada assinatura, lido na abertura e a cada 5 minutos, 
 - Antes do commit, o app mostra os arquivos que vão entrar. Nomes com cara de segredo (`.env`, `*.pem`, `*.key`, `credentials.json`, `.npmrc`) e arquivos acima de 50 MB pedem confirmação separada.
 - `git add -A` → commit com a mensagem digitada ou `Salva sessão de AAAA-MM-DD HH:mm` → `git push` (com `-u origin <branch>` na primeira vez). Sem nada para commitar, mas com commit pendente, faz só o push. Nunca `--force`.
 - Git do sistema, com lista de argumentos e sem pedir senha na tela (`GIT_TERMINAL_PROMPT=0`), limite de 60 s. O app não guarda nem lê token.
+- Antes de enviar, os commits que o destino ainda não tem são conferidos: um segredo commitado e apagado depois continua no histórico e pede confirmação.
+- O envio é do commit conferido, para a branch atual e só ela (`<hash>:refs/heads/<branch>`), sem tags e com `mirror` desligado. O destino aparece antes de salvar.
 - Commit e push aparecem separados. Se o push falhar, o commit fica no Mac e o próximo Salvar sessão tenta de novo.
 - Recusa antes de começar se a pasta não for repositório, se houver merge, rebase, cherry-pick ou revert pela metade, ou se não houver branch atual (`HEAD` solto).
 

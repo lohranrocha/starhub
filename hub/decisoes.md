@@ -2,6 +2,12 @@
 
 Entradas novas sempre no topo.
 
+## 2026-12-10 · Revisão de código antes do aceite da Fase 1 (F1-16)
+- Contexto: o Claude escreveu todo o código; o Codex revisou (`docs/revisoes/F1-16-codex.md`).
+- O que se fez: os 8 problemas foram corrigidos. Os mais graves: um segredo já commitado e apagado ainda seria enviado, e o `git push` podia publicar outras branches conforme a configuração do git.
+- Em aberto: segredos são reconhecidos pelo nome do arquivo, não pelo conteúdo.
+- Quem opinou: Codex revisou, Claude corrigiu; uma rodada.
+
 ## 2026-12-10 · Repositório no GitHub criado pelo app, e terminal comum
 - Contexto: o Lohran não quer abrir o navegador para criar repositórios.
 - Decisão: formulário no app com as opções do GitHub, executado pelo `gh`, privado por padrão e público só com confirmação. Entra também uma aba Terminal comum. Modelos de repositório (template) e times ficaram de fora.

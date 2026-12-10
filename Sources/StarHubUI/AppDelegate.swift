@@ -12,7 +12,8 @@ package final class AppDelegate: NSObject, NSApplicationDelegate {
     package func applicationShouldTerminate(_ sender: NSApplication) -> NSApplication.TerminateReply {
         guard let model else { return .terminateNow }
         let store = model.store
-        guard !store.running.isEmpty || model.hasUnsavedDrafts else { return .terminateNow }
+        // Sessão já encerrada ainda pode ter deixado processo: também passa pela limpeza.
+        guard !store.sessions.isEmpty || model.hasUnsavedDrafts || model.pendingWork > 0 else { return .terminateNow }
         // Desligamento e fim de sessão trazem o motivo no evento: não se pergunta, para não travar.
         let systemIsQuitting = NSAppleEventManager.shared().currentAppleEvent?
             .attributeDescriptor(forKeyword: AEKeyword(kAEQuitReason)) != nil
@@ -24,8 +25,7 @@ package final class AppDelegate: NSObject, NSApplicationDelegate {
             alert.addButton(withTitle: "Sair sem salvar")
             if alert.runModal() != .alertSecondButtonReturn { return .terminateCancel }
         }
-        guard !store.running.isEmpty else { return .terminateNow }
-        if !systemIsQuitting {
+        if !systemIsQuitting, !store.running.isEmpty {
             let count = store.running.count
             let alert = NSAlert()
             alert.messageText = "Sair e encerrar \(count == 1 ? "1 sessão" : "\(count) sessões")?"
@@ -35,6 +35,8 @@ package final class AppDelegate: NSObject, NSApplicationDelegate {
             if alert.runModal() != .alertFirstButtonReturn { return .terminateCancel }
         }
         Task {
+            // Cada comando do git tem limite de tempo, então isto termina.
+            while model.pendingWork > 0 { try? await Task.sleep(for: .milliseconds(200)) }
             await store.terminateAll()
             sender.reply(toApplicationShouldTerminate: true)
         }

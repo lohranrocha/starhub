@@ -56,7 +56,7 @@ final class SessionStore {
     /// Em paralelo: sair não pode levar três segundos por sessão.
     func terminateAll() async {
         await withTaskGroup(of: Void.self) { group in
-            for session in running {
+            for session in sessions {
                 group.addTask { await session.terminate() }
             }
         }
