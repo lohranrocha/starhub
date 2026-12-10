@@ -38,12 +38,19 @@ struct Sandbox {
         let bin = folder.appending(path: "bin", directoryHint: .isDirectory)
         try FileManager.default.createDirectory(at: bin, withIntermediateDirectories: true)
         for name in ["claude", "codex", "agy"] {
-            // Responde a versão; aberta, apresenta-se e repete o que recebe.
+            // Responde a versão e o limite; aberta, apresenta-se e repete o que recebe.
+            let usage = [
+                "claude": #"-p) printf '%s' '{"local_command":"usage","result":"Current session: 41% used\nCurrent week (all models): 83% used"}'; exit ;;"#,
+                "codex": #"app-server) echo '{"id":2,"result":{"rateLimits":{"primary":{"usedPercent":12,"windowDurationMins":300}}}}'; exit ;;"#,
+                // Esgotado, renovando daqui a duas horas.
+                "agy": "usage) printf 'Gemini Models\\tWeekly Limit Remaining\\t0%%\\t\(Date(timeIntervalSinceNow: 7500).ISO8601Format())\\n'; exit ;;",
+            ][name]!
             let script = """
                 #!/bin/sh
                 case "$1" in
                   --version) echo '9.9.9'; exit ;;
                   auth|login) exit ;;
+                  \(usage)
                 esac
                 echo "FALSA \(name) em $(basename "$PWD")"
                 while read line; do echo "\(name) recebeu: $line"; done
@@ -133,6 +140,11 @@ struct Sandbox {
     restored.loadDraft(again)
     #expect(restored.drafts[again.url]?.text.contains("Linha do teste.") == true)
 
+    // Os limites aparecem para as três, e a esgotada diz quando volta.
+    #expect((try? model.usage[.claude]?.get())?.tightest?.usedPercent == 83)
+    #expect((try? model.usage[.codex]?.get())?.tightest?.usedPercent == 12)
+    #expect((try? model.usage[.gemini]?.get())?.blockedUntil != nil)
+
     // Encerrar não deixa processo.
     let pids = model.store.sessions.map(\.view.process.shellPid)
     await model.store.terminateAll()
@@ -167,4 +179,11 @@ func clisDeVerdadeMostramTexto() async throws {
         print(screen(session).split(separator: "\n").map(String.init).filter { !$0.isEmpty }.prefix(12).joined(separator: "\n"))
     }
     await model.store.terminateAll()
+
+    // Os limites de uso, pelos comandos de cada CLI.
+    for id in ProviderID.allCases {
+        let usage = try #require(model.usage[id], "\(id.executableName) sem consulta")
+        print("limite \(id.executableName):", usage)
+        #expect((try? usage.get())?.windows.isEmpty == false, "\(id.executableName)")
+    }
 }

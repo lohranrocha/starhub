@@ -2,21 +2,31 @@ import AppKit
 import StarHubCore
 import SwiftUI
 
-/// Rodapé "CLIs no Mac" da barra lateral.
+/// Rodapé da barra lateral: quanto de cada assinatura já foi usado.
 struct CLIStatusView: View {
     let model: AppModel
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 6) {
+        VStack(alignment: .leading, spacing: 4) {
             HStack {
-                Text("CLIs no Mac").font(.caption.weight(.semibold)).foregroundStyle(.secondary)
+                Text("Limites de uso").font(.system(size: 11, weight: .semibold)).foregroundStyle(Theme.muted)
                 Spacer()
-                Button("Verificar de novo", systemImage: "arrow.clockwise") { Task { await model.detectCLIs() } }
-                    .labelStyle(.iconOnly)
-                    .buttonStyle(.borderless)
+                Button {
+                    Task { await model.detectCLIs() }
+                } label: {
+                    Image(systemName: "arrow.clockwise").font(.system(size: 11))
+                }
+                .buttonStyle(.plain)
+                .foregroundStyle(Theme.muted)
+                .help("Verificar de novo")
             }
-            ForEach(ProviderID.allCases, id: \.self) { id in
-                CLIRow(id: id, result: model.clis[id])
+            // O tempo até renovar anda sozinho.
+            TimelineView(.periodic(from: .now, by: 60)) { context in
+                VStack(spacing: 7) {
+                    ForEach(ProviderID.allCases, id: \.self) { id in
+                        CLIRow(id: id, result: model.clis[id], usage: model.usage[id], now: context.date)
+                    }
+                }
             }
         }
         .padding(12)
@@ -26,17 +36,30 @@ struct CLIStatusView: View {
 private struct CLIRow: View {
     let id: ProviderID
     let result: DetectResult?
+    let usage: Result<Usage, UsageReader.Unavailable>?
+    let now: Date
     @State private var showingDetails = false
+
+    private var known: Usage? { try? usage?.get() }
 
     var body: some View {
         Button { showingDetails = true } label: {
-            HStack(spacing: 8) {
-                Circle().fill(dot).frame(width: 7, height: 7)
-                Text(id.executableName)
-                Spacer()
-                Text(summary).foregroundStyle(needsAttention ? Theme.warning : .secondary)
+            VStack(spacing: 3) {
+                HStack(spacing: 7) {
+                    Circle().fill(Theme.color(of: id)).frame(width: 7, height: 7)
+                    Text(id.executableName).font(.custom("Menlo", size: 11.5))
+                    if needsAttention {
+                        Image(systemName: "exclamationmark.triangle.fill").font(.system(size: 9)).foregroundStyle(Theme.warning)
+                    }
+                    Spacer()
+                    Text(summary)
+                        .font(.system(size: 11).monospacedDigit())
+                        .foregroundStyle(known?.blockedUntil == nil ? Theme.muted : Theme.warning)
+                }
+                if let used = known?.tightest?.usedPercent {
+                    bar(used)
+                }
             }
-            .font(.system(.callout, design: .monospaced))
             .contentShape(.rect)
         }
         .buttonStyle(.plain)
@@ -44,7 +67,17 @@ private struct CLIRow: View {
         .popover(isPresented: $showingDetails, arrowEdge: .trailing) { details }
     }
 
-    private var dot: Color { Theme.color(of: id) }
+    private func bar(_ used: Int) -> some View {
+        GeometryReader { area in
+            ZStack(alignment: .leading) {
+                Capsule().fill(Theme.elevated)
+                Capsule()
+                    .fill(used >= 90 ? Theme.danger : used >= 70 ? Theme.warning : Theme.color(of: id))
+                    .frame(width: area.size.width * CGFloat(min(used, 100)) / 100)
+            }
+        }
+        .frame(height: 3)
+    }
 
     private var needsAttention: Bool {
         switch result {
@@ -56,16 +89,39 @@ private struct CLIRow: View {
 
     private var summary: String {
         switch result {
-        case .installed(let installation): installation.version
-        case .missing: "ausente"
-        case .failed: "erro"
-        case nil: "…"
+        case .missing: return "ausente"
+        case .failed: return "erro"
+        case nil: return "…"
+        case .installed:
+            if let until = known?.blockedUntil {
+                // Passada a hora, a próxima consulta traz o número novo.
+                return until > now ? "renova em \(Usage.remaining(until: until, from: now))" : "renovando…"
+            }
+            if let window = known?.tightest { return "\(window.usedPercent)% usado" }
+            return usage == nil ? "…" : "sem dado"
         }
     }
 
     private var details: some View {
         VStack(alignment: .leading, spacing: 8) {
             Text(id.displayName).font(.headline)
+            if let known {
+                ForEach(known.windows, id: \.label) { window in
+                    HStack {
+                        Text(window.label)
+                        Spacer()
+                        Text("\(window.usedPercent)% usado").monospacedDigit()
+                    }
+                    if let reset = window.resetsAt {
+                        Text("Renova em \(Usage.remaining(until: reset, from: now)), \(reset.formatted(date: .abbreviated, time: .shortened))")
+                            .font(.callout)
+                            .foregroundStyle(.secondary)
+                    }
+                }
+            } else if case .failure(let problem) = usage {
+                Text(problem.message).foregroundStyle(Theme.warning)
+            }
+            Divider()
             switch result {
             case .installed(let installation):
                 Text(installation.executable.path(percentEncoded: false)).font(.system(.callout, design: .monospaced))

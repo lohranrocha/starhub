@@ -185,6 +185,10 @@ Os dois têm o mesmo conteúdo. O `CLAUDE.md` é lido pelo Claude Code; o `AGENT
 - O gerador é uma função pura, com testes. A escrita é atômica.
 - Se uma CLI alterar o `contexto.md` depois que o app o leu (comparação pelo hash do conteúdo, na hora de salvar), salvar não sobrescreve: o app avisa, mantém o texto digitado e oferece recarregar. Se a gravação de um dos gerados falhar, o app diz qual.
 
+### Limites de uso (F1-21)
+
+O rodapé mostra o uso de cada assinatura, lido na abertura e a cada 5 minutos, sem gastar cota: `claude -p /usage` (só a resposta do comando local é aceita; sem salvar sessão e sem MCP), `agy usage` (só os modelos Gemini) e `account/rateLimits/read` do `codex app-server`, que é experimental e vive apenas durante a consulta. São janelas de 5 horas e de 1 semana; esgotado, aparece o tempo até renovar.
+
 ## 6. Salvar sessão
 
 - Projeto sem repositório no GitHub: o app tem um formulário com as opções da página "novo repositório" (dono, nome, descrição, site, visibilidade, README, `.gitignore`, licença, issues e wiki) e cria tudo com o `gh`, sem abrir o navegador. Privado é o padrão; público exige confirmação. README, licença e `.gitignore` são criados na pasta do projeto, num commit só deles. O login é o do `gh`; o app não guarda token.

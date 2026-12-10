@@ -20,6 +20,7 @@ package final class AppModel {
     }
     package var showingNewProject = false
     private(set) var clis: [ProviderID: DetectResult] = [:]
+    private(set) var usage: [ProviderID: Result<Usage, UsageReader.Unavailable>] = [:]
     private var shell: Task<ShellEnvironment, Never>?
     private var environment: [String: String]?
     let store = SessionStore()
@@ -79,10 +80,32 @@ package final class AppModel {
             }
             for await (id, result) in group { clis[id] = result }
         }
+        await refreshUsage()
     }
 
     var saver: SessionSaver {
         SessionSaver(git: environment.map { Git(environment: $0) } ?? Git())
+    }
+
+    /// Consulta o limite de cada CLI instalada. Não gasta cota.
+    func refreshUsage() async {
+        guard let environment else { return }
+        let installed = clis.compactMap { id, result -> (ProviderID, URL)? in
+            if case .installed(let installation) = result { return (id, installation.executable) }
+            return nil
+        }
+        await withTaskGroup(of: (ProviderID, Result<Usage, UsageReader.Unavailable>).self) { group in
+            for (id, executable) in installed {
+                group.addTask {
+                    do throws(UsageReader.Unavailable) {
+                        return (id, .success(try await UsageReader.read(id, executable: executable, environment: environment)))
+                    } catch {
+                        return (id, .failure(error))
+                    }
+                }
+            }
+            for await (id, result) in group { usage[id] = result }
+        }
     }
 
     private var catalog: Projects {
@@ -213,6 +236,8 @@ package final class AppModel {
         while !Task.isCancelled {
             readHub()
             if tick % 3 == 0 { await refreshGit() }
+            // A cada 5 minutos. A primeira consulta é a da detecção.
+            if tick > 0, tick % 150 == 0 { await refreshUsage() }
             tick += 1
             try? await Task.sleep(for: .seconds(2))
         }
