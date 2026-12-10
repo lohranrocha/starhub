@@ -2,6 +2,10 @@
 
 Entradas novas sempre no topo.
 
+## 2026-12-10 · Arquitetura aprovada; marco de integrações e extensões
+- Decisão: o Lohran aprovou `docs/arquitetura.md` (versão 3.1). Pediu um marco futuro para integrações e extensões, ao estilo do VS Code. Fica fora da Fase 1 e será detalhado depois.
+- Quem opinou: Claude recomendou aprovar; Lohran aprovou e pediu o marco.
+
 ## 2026-12-10 · Arquitetura do app em Swift: segunda opinião (F1-19), aguarda aprovação
 - Contexto: `docs/arquitetura.md` reescrita. O Lohran decidiu que sair do app encerra as IAs. Codex sem cota; o Gemini revisou.
 - O que fazer: aprovar a versão 3.1. Aceita os 8 pontos (um em parte): revisão de arquivos antes do commit, encerramento de todos os processos filhos, desligamento sem pergunta, certificado local para assinar, janela única.

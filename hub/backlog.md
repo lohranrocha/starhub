@@ -13,7 +13,7 @@ Em 10/12 a Fase 1 passou a ser um app nativo em Swift, só para Mac (ver `deciso
 | F1-02 | Definir a arquitetura da Fase 1: módulos, interface dos provedores, contratos WebSocket, formato dos arquivos `hub/` e interface mínima do Marco 1 (versão 2, depois da crítica do Gemini) | Claude | arquitetura; difícil de desfazer, pede segunda opinião do Gemini (era Codex) | `docs/arquitetura.md` aprovado por você, com a crítica do Gemini resumida em `decisoes.md` | feita |
 | F1-03 | Pesquisar o Windows: node-pty e ferramentas de compilação; Claude Code, Codex e Gemini CLI no Windows nativo e no WSL; versões a fixar | Gemini | pesquisa; também alimenta a arquitetura e é o primeiro teste do maestro | `docs/pesquisa-windows.md` com recomendação (nativo ou WSL), passos de instalação e versões | feita |
 | F1-18 | Protótipo das telas do Marco 1 no Starpoint (começou no Paper), via MCP, a partir da seção 8 de `docs/arquitetura.md`: componentes, todas as telas e o fluxo completo. Sempre 3 direções visuais; cada ajuste mostra o antes e o depois | Gemini | design pelo `agy` com o MCP do Paper, por decisão sua (a tabela indicaria Claude); se o Paper não funcionar no `agy`, volta para o Claude | uma direção escolhida por você, com componentes e telas no Starpoint; resumo e decisões em `docs/` | feita |
-| F1-19 | Reescrever a arquitetura para o app em Swift: módulos, terminal embutido, o que acontece com as sessões ao fechar o app, onde guardar o índice, assinatura do app | Claude | arquitetura; difícil de desfazer, pede segunda opinião (Gemini; o Codex estava sem cota) | `docs/arquitetura.md` aprovado por você | revisão |
+| F1-19 | Reescrever a arquitetura para o app em Swift: módulos, terminal embutido, o que acontece com as sessões ao fechar o app, onde guardar o índice, assinatura do app | Claude | arquitetura; difícil de desfazer, pede segunda opinião (Gemini; o Codex estava sem cota) | `docs/arquitetura.md` aprovado por você | feita |
 | F1-20 | Criar o projeto Swift e remover o monorepo TypeScript; atualizar README e `.gitignore` | Claude | implementação | o app abre uma janela no Mac e os testes passam pela linha de comando | a fazer |
 | F1-05 | Configuração: pasta raiz (padrão `~/StarHub`) e aviso se estiver sincronizada | Claude | implementação | testes cobrem a detecção de pasta sincronizada | a fazer |
 | F1-07 | Projetos: criar, listar e abrir, com os modelos `hub/` e `git init` | Claude | implementação | criar pelo app gera pasta, repositório e os três arquivos `hub/` | a fazer |
@@ -37,6 +37,10 @@ Em 10/12 a Fase 1 passou a ser um app nativo em Swift, só para Mac (ver `deciso
 ## Depois da Fase 1: gerente e roteamento no Hub
 
 Prioridade logo após a Fase 1, antes de qualquer port: levar o maestro para dentro do Hub, com a tabela de roteamento, os briefings, a segunda opinião e as paradas para decisão na interface. Será detalhado quando a Fase 1 fechar.
+
+## Marco futuro: integrações e extensões
+
+Pedido do Lohran em 10/12: poder ligar integrações e instalar extensões no StarHub, ao estilo do VS Code. Fora da Fase 1. A ordem em relação ao gerente no Hub e às demais fases será decidida quando a Fase 1 fechar, junto com o que uma extensão pode fazer e como isso afeta a segurança.
 
 ## Fases 2 a 4
 Serão detalhadas quando a fase anterior passar no aceite. Já previstos para depois: chat estruturado via ACP; painel de cotas; backup automático das configurações na nuvem.

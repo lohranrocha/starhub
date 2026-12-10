@@ -1,6 +1,6 @@
 # Arquitetura do StarHub (Fase 1, app para Mac)
 
-Versão 3.1, de 2026-12-10, depois da crítica do Gemini (`docs/revisoes/F1-19-gemini.md`). Substitui a versão web (no histórico do git). Aguarda a aprovação do Lohran.
+Versão 3.1, de 2026-12-10, depois da crítica do Gemini (`docs/revisoes/F1-19-gemini.md`). Substitui a versão web (no histórico do git). Aprovada pelo Lohran em 2026-12-10.
 
 ## Visão geral
 
@@ -205,7 +205,7 @@ O visual segue `docs/prototipo-marco-1.md`. Mudam em relação a ele: não há l
 - `StarHubCore`: pasta sincronizada, slug, criação de projeto, gerador e detecção de edição, leitura do backlog, montagem do ambiente, Salvar sessão contra um repositório local de teste.
 - Interface e terminal: conferência manual, com as três CLIs.
 
-## Para você aprovar
+## Decisões aprovadas
 
 1. **Fechar a janela mantém as IAs; ⌘Q encerra, com confirmação.**
 2. **Pacote Swift em texto, sem projeto do Xcode.** Mais simples para as IAs editarem; trocar depois é fácil.
