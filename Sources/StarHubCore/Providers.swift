@@ -126,7 +126,8 @@ public struct CLIProvider: Provider {
         guard let executable else { throw ProviderMissing(id: id) }
         let arguments: [String] = switch id {
         case .claude: resume ? ["--continue"] : []
-        case .codex: resume ? ["resume", "--last"] : []
+        // Sem o servidor compartilhado, que sobreviveria ao app e se atualiza sozinho.
+        case .codex: (resume ? ["resume", "--last"] : []) + ["--no-daemon"]
         // O config.json já recusa modelo que não seja Gemini.
         case .gemini: ["--model", settings.model ?? "gemini-4-neon-high"] + (resume ? ["--continue"] : [])
         }

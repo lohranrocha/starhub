@@ -59,6 +59,7 @@ protocol Provider {
 - **Sem API:** antes de abrir uma CLI, saem do ambiente as variáveis que fariam cobrar por token (`ANTHROPIC_API_KEY`, `ANTHROPIC_AUTH_TOKEN`, `OPENAI_API_KEY`, `CODEX_API_KEY`, `GEMINI_API_KEY`, `GOOGLE_API_KEY`, `GOOGLE_GENAI_USE_VERTEXAI`, `GOOGLE_CLOUD_PROJECT`, `ANTHROPIC_BASE_URL`, `OPENAI_BASE_URL`). A lista é confirmada na F1-08, que também avisa se a própria configuração de uma CLI usa chave de API.
 - **Versões:** atualização automática desligada (`DISABLE_AUTOUPDATER=1`, `AGY_CLI_DISABLE_AUTO_UPDATE=true`). Versão diferente da fixada gera aviso, não bloqueia.
 - **Gemini:** sempre `agy --model gemini-…`; modelo que não comece com `gemini-` é recusado.
+- **Codex sem servidor compartilhado:** sempre `--no-daemon`. Sem isso, o Codex deixa um processo em segundo plano, que sobrevive ao app e se atualiza sozinho (visto na F1-09).
 - **Retomar:** `claude --continue`, `codex resume --last`, `agy --continue`. Os três comandos existem nas versões testadas; se o `--continue` do `agy` retoma a conversa da pasta certa fica para a F1-09.
 
 ## 4. Sessões e terminal
@@ -197,7 +198,7 @@ O visual segue `docs/prototipo-marco-1.md`. Mudam em relação a ele: não há l
 - Janela única em três colunas: projetos e sessões; Quadro ou terminais (abas ou dois lado a lado); painel recolhível com contexto, backlog, decisões e git. Ajustes na janela padrão do macOS (⌘,).
 - Componentes do sistema onde existirem (barra lateral, barra de ferramentas, menus, diálogos), com as cores do protótipo. Só tema escuro na Fase 1.
 - Atalhos: ⌘N novo projeto, ⌘T nova sessão, ⌘1 a ⌘9 trocar de aba, ⌘D dividir, ⌘S salvar contexto, ⇧⌘S Salvar sessão, ⌥⌘I painel. Com o terminal em foco, ⌘C, ⌘V, ⌘A e ⌘K agem nele.
-- Notificação do macOS quando uma CLI chama atenção (sino do terminal ou aviso da própria CLI, a conferir na F1-09) com o app fora de foco.
+- Notificação do macOS quando uma CLI chama atenção (sino do terminal ou aviso da própria CLI; o SwiftTerm entrega os dois, e falta conferir na F1-17 o que cada CLI manda) com o app fora de foco.
 - Quadro, backlog e decisões são só leitura e se atualizam quando os arquivos mudam (o app observa a pasta `hub/`, não cada arquivo).
 
 ## 8. Testes

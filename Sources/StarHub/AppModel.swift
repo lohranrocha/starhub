@@ -13,6 +13,10 @@ final class AppModel {
     private(set) var clis: [ProviderID: DetectResult] = [:]
     private var shell: Task<ShellEnvironment, Never>?
     private var environment: [String: String]?
+    let store = SessionStore()
+    /// Aba escolhida em cada projeto; sem entrada, a visão geral.
+    var tab: [URL: ProviderID] = [:]
+    var sessionError: String?
 
     private let home = FileManager.default.homeDirectoryForCurrentUser
 
@@ -48,23 +52,42 @@ final class AppModel {
         }
     }
 
-    private var store: Projects {
+    private var catalog: Projects {
         Projects(root: root.url, git: environment.map { Git(environment: $0) } ?? Git())
     }
 
     func refreshProjects() {
-        projects = store.list()
+        projects = catalog.list()
         if !projects.contains(where: { $0.id == selectedProject }) { selectedProject = nil }
     }
 
     func createProject(name: String, slug: String, remote: String) async throws {
-        let project = try await store.create(name: name, slug: slug, remote: remote)
+        let project = try await catalog.create(name: name, slug: slug, remote: remote)
         refreshProjects()
         selectedProject = project.id
     }
 
     func branch(of project: ProjectSummary) async -> String? {
-        await store.branch(of: project)
+        await catalog.branch(of: project)
+    }
+
+    func open(_ id: ProviderID, in project: ProjectSummary, resume: Bool) {
+        // Sem o ambiente do shell as CLIs ainda não foram detectadas, e o menu não as oferece.
+        guard let environment else { return }
+        let provider = CLIProvider(id: id, config: config, environment: environment)
+        do {
+            try store.open(.init(project: project.url, provider: id), projectName: project.name, config: config) {
+                try provider.launch(in: project.url, resume: resume)
+            }
+            tab[project.url] = id
+        } catch {
+            sessionError = error.localizedDescription
+        }
+    }
+
+    func close(_ id: TerminalSession.ID) async {
+        await store.close(id)
+        if tab[id.project] == id.provider { tab[id.project] = nil }
     }
 
     private static func resolveRoot(home: URL) -> RootLocation {

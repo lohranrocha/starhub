@@ -86,7 +86,7 @@ func avisaQuandoOClaudeNaoUsaAAssinatura(status: String, warns: Bool) async thro
     #expect(gemini.environment["STARHUB_ROOT"] == nil)
     #expect(gemini.environment["AGY_CLI_DISABLE_AUTO_UPDATE"] == "true")
 
-    #expect(try clis.provider(.codex).launch(in: project, resume: true).arguments == ["resume", "--last"])
+    #expect(try clis.provider(.codex).launch(in: project, resume: true).arguments == ["resume", "--last", "--no-daemon"])
     #expect(try clis.provider(.claude).launch(in: project, resume: false).arguments == [])
 }
 

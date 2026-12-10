@@ -44,13 +44,7 @@ private struct CLIRow: View {
         .popover(isPresented: $showingDetails, arrowEdge: .trailing) { details }
     }
 
-    private var dot: Color {
-        switch id {
-        case .claude: Theme.claude
-        case .codex: Theme.codex
-        case .gemini: Theme.gemini
-        }
-    }
+    private var dot: Color { Theme.color(of: id) }
 
     private var needsAttention: Bool {
         switch result {

@@ -10,6 +10,7 @@ struct StarHubApp: App {
         // Janela única (docs/arquitetura.md, seção 4).
         Window("StarHub", id: "principal") {
             ContentView(model: model)
+                .onAppear { delegate.model = model }
                 .preferredColorScheme(.dark)
                 .frame(minWidth: 960, minHeight: 600)
         }
@@ -36,12 +37,5 @@ private struct NewProjectCommand: View {
             model.showingNewProject = true
         }
         .keyboardShortcut("n")
-    }
-}
-
-final class AppDelegate: NSObject, NSApplicationDelegate {
-    /// Fechar a janela não é sair: o app continua no Dock.
-    func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool {
-        false
     }
 }

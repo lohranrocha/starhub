@@ -13,6 +13,7 @@ struct ContentView: View {
                 Section("Projetos") {
                     ForEach(model.projects) { project in
                         Label(project.name, systemImage: project.hasHub && project.isGitRepo ? "folder" : "exclamationmark.triangle")
+                            .badge(model.store.sessions(of: project.url).filter(\.isRunning).count)
                             .tag(project.id)
                     }
                 }
@@ -39,7 +40,7 @@ struct ContentView: View {
     @ViewBuilder
     private var detail: some View {
         if let project = model.projects.first(where: { $0.id == model.selectedProject }) {
-            ProjectView(model: model, project: project)
+            WorkspaceView(model: model, project: project)
         } else {
             ContentUnavailableView {
                 Label(model.projects.isEmpty ? "Nenhum projeto ainda" : "Escolha um projeto", systemImage: "sparkle")
