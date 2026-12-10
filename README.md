@@ -12,3 +12,14 @@ App pessoal que reúne Claude Code, Codex e Gemini CLI em torno de projetos, usa
 - `docs/visao-e-especificacao-fase-1.md`: visão e especificação da Fase 1.
 - `docs/padroes.md`: padrões de código, segurança e portabilidade.
 - `CLAUDE.md`, `AGENTS.md`, `GEMINI.md`: gerados a partir de `hub/contexto.md`. Não edite à mão.
+
+## Desenvolvimento
+
+Requer Node 24 (`.nvmrc`).
+
+```bash
+npm install
+npm run dev        # servidor em 127.0.0.1:4310 e interface em http://localhost:5173
+npm run lint && npm run typecheck && npm test
+npm run build && npm start   # produção: tudo em http://127.0.0.1:4310
+```
