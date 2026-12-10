@@ -16,7 +16,7 @@ Em 10/12 a Fase 1 passou a ser um app nativo em Swift, só para Mac (ver `deciso
 | F1-19 | Reescrever a arquitetura para o app em Swift: módulos, terminal embutido, o que acontece com as sessões ao fechar o app, onde guardar o índice, assinatura do app | Claude | arquitetura; difícil de desfazer, pede segunda opinião (Gemini; o Codex estava sem cota) | `docs/arquitetura.md` aprovado por você | feita |
 | F1-20 | Criar o projeto Swift e remover o monorepo TypeScript; atualizar README e `.gitignore` | Claude | implementação | o app abre uma janela no Mac e os testes passam pela linha de comando | feita |
 | F1-05 | Configuração: pasta raiz (padrão `~/StarHub`) e aviso se estiver sincronizada | Claude | implementação | testes cobrem a detecção de pasta sincronizada | feita |
-| F1-07 | Projetos: criar, listar e abrir, com os modelos `hub/` e `git init` | Claude | implementação | criar pelo app gera pasta, repositório e os três arquivos `hub/` | revisão |
+| F1-07 | Projetos: criar, listar e abrir, com os modelos `hub/` e `git init` | Claude | implementação | criar pelo app gera pasta, repositório e os três arquivos `hub/` | feita |
 | F1-08 | Detecção das CLIs `claude`, `codex` e `agy` (sempre com modelo Gemini) | Claude | implementação | o app mostra o status das três e como instalar a que falta | a fazer |
 | F1-09 | Terminal embutido na pasta do projeto | Claude | implementação | as três CLIs abrem; trocar de projeto e voltar mantém a sessão | a fazer |
 | F1-10 | Gerador de contexto: `hub/contexto.md` gera `CLAUDE.md` e `AGENTS.md` | Claude | implementação | teste passa; editar pelo app atualiza os dois arquivos | a fazer |
