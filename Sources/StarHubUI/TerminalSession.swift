@@ -44,6 +44,12 @@ final class TerminalSession: Identifiable {
         await ProcessTree.terminate(view.process.shellPid)
     }
 
+    private func askedForAttention(_ message: String) {
+        Notifier.attention(
+            from: "\(id.project.path)-\(id.kind.displayName)",
+            title: "\(id.kind.displayName) · \(projectName)", body: message)
+    }
+
     private func finished(failure: String?) {
         guard isRunning else { return }
         isRunning = false
@@ -61,6 +67,14 @@ final class TerminalSession: Identifiable {
 
         func processFailedToStart(source: TerminalView, error: LocalProcessError) {
             session?.finished(failure: "Não foi possível abrir a CLI: \(error)")
+        }
+
+        func bellRang(source: LocalProcessTerminalView, style: BellStyle) {
+            session?.askedForAttention("Pediu a sua atenção.")
+        }
+
+        func notificationPosted(source: LocalProcessTerminalView, title: String, body: String) {
+            session?.askedForAttention(body.isEmpty ? title : body)
         }
 
         func sizeChanged(source: LocalProcessTerminalView, newCols: Int, newRows: Int) {}

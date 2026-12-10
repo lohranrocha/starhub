@@ -199,10 +199,10 @@ Os dois têm o mesmo conteúdo. O `CLAUDE.md` é lido pelo Claude Code; o `AGENT
 O visual segue `docs/prototipo-marco-1.md`. Mudam em relação a ele: não há login, `Sair` da barra, nem os estados de rede do terminal ("outro aparelho", "reconectando").
 
 - Janela única em três colunas: projetos e sessões; Quadro ou terminais (abas ou dois lado a lado); painel recolhível com contexto, backlog, decisões e git. Ajustes na janela padrão do macOS (⌘,).
-- Componentes do sistema onde existirem (barra lateral, barra de ferramentas, menus, diálogos), com as cores do protótipo. Só tema escuro na Fase 1.
+- Barra superior e barra lateral são desenhadas pelo app, para seguir o protótipo (barra única, sessões dentro dos projetos). Menus, diálogos, formulários e atalhos são os do sistema. Só tema escuro na Fase 1. Ficaram de fora os números de linha no editor.
 - Atalhos: ⌘N novo projeto, ⌘T nova sessão, ⌘1 a ⌘9 trocar de aba, ⌘D dividir, ⌘S salvar contexto, ⇧⌘S Salvar sessão, ⌥⌘I painel. Com o terminal em foco, ⌘C, ⌘V, ⌘A e ⌘K agem nele.
 - Notificação do macOS quando uma CLI chama atenção (sino do terminal ou aviso da própria CLI; o SwiftTerm entrega os dois, e falta conferir na F1-17 o que cada CLI manda) com o app fora de foco.
-- Quadro, backlog e decisões são só leitura e se atualizam quando os arquivos mudam (o app observa a pasta `hub/`, não cada arquivo).
+- Quadro, backlog e decisões são só leitura e se atualizam quando os arquivos mudam (o app relê os arquivos do projeto aberto a cada 2 s, o que pega tanto gravação no lugar quanto troca de arquivo).
 
 ## 8. Testes
 

@@ -19,13 +19,10 @@ struct ContextEditorView: View {
             if let draft = model.drafts[project.url] {
                 editor(draft)
             } else {
-                ContentUnavailableView("Sem hub/contexto.md", systemImage: "doc.questionmark")
+                Text("Sem hub/contexto.md").foregroundStyle(Theme.muted).frame(maxWidth: .infinity, maxHeight: .infinity)
             }
         }
         .task(id: project.url) { model.loadDraft(project) }
-        .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in
-            model.loadDraft(project)
-        }
         .alert(
             title, isPresented: Binding(get: { problem != nil }, set: { if !$0 { problem = nil } }), presenting: problem
         ) { problem in
@@ -48,24 +45,28 @@ struct ContextEditorView: View {
     private func editor(_ draft: ContextDraft) -> some View {
         VStack(spacing: 0) {
             HStack {
-                Text("hub/contexto.md").font(.system(.callout, design: .monospaced))
-                Text(draft.isDirty ? "Não salvo" : "Salvo")
-                    .foregroundStyle(draft.isDirty ? Theme.warning : .secondary)
+                Text("hub/contexto.md").font(Theme.mono)
                 Spacer()
-                Text("Atualiza CLAUDE.md e AGENTS.md").foregroundStyle(.secondary)
-                Button("Salvar") { save() }
-                    .keyboardShortcut("s")
-                    .disabled(!draft.isDirty)
+                Circle().fill(draft.isDirty ? Theme.warning : Theme.success).frame(width: 6, height: 6)
+                Text(draft.isDirty ? "Não salvo" : "Sincronizado")
+                    .font(Theme.small)
+                    .foregroundStyle(draft.isDirty ? Theme.warning : Theme.success)
             }
-            .controlSize(.small)
-            .padding(.horizontal, 12)
-            .padding(.vertical, 5)
+            .padding(10)
             MarkdownEditor(text: Binding(
                 get: { model.drafts[project.url]?.text ?? "" },
                 set: { model.drafts[project.url]?.text = $0 }))
                 .id(project.url)
+            HStack {
+                Text("Atualiza CLAUDE.md e AGENTS.md").font(Theme.small).foregroundStyle(Theme.subtle)
+                Spacer()
+                Button("Salvar") { save() }
+                    .keyboardShortcut("s")
+                    .buttonStyle(HubButtonStyle())
+                    .disabled(!draft.isDirty)
+            }
+            .padding(10)
         }
-        .background(Theme.background)
     }
 
     private func save(overwriteEdited: Bool = false) {

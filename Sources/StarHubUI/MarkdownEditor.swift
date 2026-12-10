@@ -23,6 +23,7 @@ struct MarkdownEditor: NSViewRepresentable {
         view.textColor = NSColor(Theme.text)
         view.insertionPointColor = NSColor(Theme.text)
         view.backgroundColor = NSColor(Theme.background)
+        scroll.backgroundColor = NSColor(Theme.background)
         view.textContainerInset = NSSize(width: 12, height: 12)
         view.string = text
         return scroll

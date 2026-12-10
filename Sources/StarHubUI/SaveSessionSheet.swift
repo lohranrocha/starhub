@@ -132,6 +132,7 @@ struct SaveSessionSheet: View {
                 }
                 result = try await model.saver.save(
                     project.url, message: message, approvedRisks: includeRisky ? preview.riskyPaths : [])
+                await model.refreshGit()
             } catch {
                 self.error = describe(error)
                 // A situação pode ter mudado; mostra a lista atual.

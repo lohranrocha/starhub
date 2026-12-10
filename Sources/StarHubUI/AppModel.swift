@@ -1,6 +1,8 @@
 import Foundation
 import Observation
+import AppKit
 import StarHubCore
+import SwiftTerm
 
 @MainActor @Observable
 package final class AppModel {
@@ -8,14 +10,32 @@ package final class AppModel {
     private(set) var config = HubConfig()
     private(set) var warnings: [String] = []
     private(set) var projects: [ProjectSummary] = []
-    var selectedProject: ProjectSummary.ID?
+    var selectedProject: ProjectSummary.ID? {
+        didSet {
+            guard selectedProject != oldValue else { return }
+            git = nil
+            readHub()
+            Task { await refreshGit() }
+        }
+    }
     package var showingNewProject = false
     private(set) var clis: [ProviderID: DetectResult] = [:]
     private var shell: Task<ShellEnvironment, Never>?
     private var environment: [String: String]?
     let store = SessionStore()
     /// Aba escolhida em cada projeto; sem entrada, a visão geral.
-    var tab: [URL: WorkspaceTab] = [:]
+    /// Sessão escolhida em cada projeto; sem entrada, o Quadro.
+    private var tab: [URL: SessionKind] = [:]
+    private var split: Set<URL> = []
+    package var showingPanel = true
+    var panelSection = PanelSection.context
+    package var showingNewSession = false
+    package var showingSave = false
+    var closing: TerminalSession.ID?
+    private(set) var git: SessionSaver.Preview?
+    private(set) var tasks: [BacklogTask] = []
+    private(set) var backlogText: String?
+    private(set) var decisionsText: String?
     var drafts: [URL: ContextDraft] = [:]
     var sessionError: String?
 
@@ -92,7 +112,7 @@ package final class AppModel {
             try store.open(.init(project: project.url, kind: .ai(id)), projectName: project.name, config: config) {
                 try provider.launch(in: project.url, resume: resume)
             }
-            tab[project.url] = .session(.ai(id))
+            tab[project.url] = .ai(id)
         } catch {
             sessionError = error.localizedDescription
         }
@@ -104,7 +124,7 @@ package final class AppModel {
             try store.open(.init(project: project.url, kind: .shell), projectName: project.name, config: config) {
                 SessionKind.shellLaunch(in: project.url, environment: environment)
             }
-            tab[project.url] = .session(.shell)
+            tab[project.url] = .shell
         } catch {
             sessionError = error.localizedDescription
         }
@@ -122,7 +142,111 @@ package final class AppModel {
 
     func close(_ id: TerminalSession.ID) async {
         await store.close(id)
-        if tab[id.project] == .session(id.kind) { tab[id.project] = nil }
+        if tab[id.project] == id.kind { tab[id.project] = nil }
+        if store.sessions(of: id.project).count < 2 { split.remove(id.project) }
+    }
+
+    // MARK: O que está na tela
+
+    package var project: ProjectSummary? { projects.first { $0.id == selectedProject } }
+
+    /// `nil` é o Quadro.
+    var selectedKind: SessionKind? { project.flatMap { tab[$0.url] } }
+
+    func select(_ kind: SessionKind?) {
+        if let project { tab[project.url] = kind }
+    }
+
+    /// ⌘1 é o Quadro; os seguintes, as sessões na ordem das abas.
+    package func selectTab(_ index: Int) {
+        guard let project else { return }
+        let sessions = store.sessions(of: project.url)
+        if index == 0 {
+            select(nil)
+        } else if index <= sessions.count {
+            select(sessions[index - 1].id.kind)
+        }
+    }
+
+    /// A segunda sessão da tela dividida.
+    var splitSession: TerminalSession? {
+        guard let project, split.contains(project.url), let selectedKind else { return nil }
+        return store.sessions(of: project.url).first { $0.id.kind != selectedKind }
+    }
+
+    package func toggleSplit() {
+        guard let project else { return }
+        let sessions = store.sessions(of: project.url)
+        if splitSession != nil {
+            split.remove(project.url)
+        } else if sessions.count > 1 {
+            split.insert(project.url)
+            if selectedKind == nil { select(sessions[0].id.kind) }
+        }
+    }
+
+    /// ⌘K: apaga a tela e a rolagem do terminal em foco.
+    package func clearFocusedTerminal() {
+        guard let view = NSApp.keyWindow?.firstResponder as? LocalProcessTerminalView else { return }
+        view.feed(text: "\u{1b}[H\u{1b}[2J\u{1b}[3J")
+        // Ctrl-L: a CLI redesenha a própria tela.
+        view.send(data: [0x0C][...])
+    }
+
+    func isRunning(_ kind: SessionKind) -> Bool {
+        project.map { store.session(.init(project: $0.url, kind: kind))?.isRunning == true } ?? false
+    }
+
+    func requestClose(_ session: TerminalSession) {
+        if session.isRunning {
+            closing = session.id
+        } else {
+            Task { await close(session.id) }
+        }
+    }
+
+    // MARK: Acompanhar os arquivos
+
+    /// As IAs mudam os arquivos por fora; a tela acompanha enquanto a janela existir.
+    func watch() async {
+        var tick = 0
+        while !Task.isCancelled {
+            readHub()
+            if tick % 3 == 0 { await refreshGit() }
+            tick += 1
+            try? await Task.sleep(for: .seconds(2))
+        }
+    }
+
+    func refresh() async {
+        refreshProjects()
+        readHub()
+        await refreshGit()
+    }
+
+    func readHub() {
+        func read(_ file: String) -> String? {
+            project.flatMap { try? String(contentsOf: $0.url.appending(path: "hub/\(file).md"), encoding: .utf8) }
+        }
+        // Só publica o que mudou, para a tela não se redesenhar à toa.
+        let backlog = read("backlog")
+        if backlog != backlogText {
+            backlogText = backlog
+            tasks = Backlog.parse(backlog ?? "")
+        }
+        let decisions = read("decisoes")
+        if decisions != decisionsText { decisionsText = decisions }
+        if let project { loadDraft(project) }
+    }
+
+    func refreshGit() async {
+        guard let project, project.isGitRepo else {
+            git = nil
+            return
+        }
+        let preview = try? await saver.preview(project.url)
+        // O projeto pode ter mudado enquanto o git rodava.
+        if self.project?.id == project.id, preview != git { git = preview }
     }
 
     var hasUnsavedDrafts: Bool { drafts.values.contains(where: \.isDirty) }
@@ -130,7 +254,8 @@ package final class AppModel {
     /// Texto digitado e não salvo nunca é trocado, a não ser que o usuário peça.
     func loadDraft(_ project: ProjectSummary, discarding: Bool = false) {
         if !discarding, drafts[project.url]?.isDirty == true { return }
-        drafts[project.url] = ProjectContext.read(project.url).map { ContextDraft(original: $0, text: $0) }
+        let draft = ProjectContext.read(project.url).map { ContextDraft(original: $0, text: $0) }
+        if draft != drafts[project.url] { drafts[project.url] = draft }
     }
 
     func saveDraft(_ project: ProjectSummary, overwriteEdited: Bool) throws(ContextSaveError) {

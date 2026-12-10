@@ -1,0 +1,68 @@
+import AppKit
+import StarHubCore
+import SwiftUI
+import Testing
+
+@testable import StarHubUI
+
+/// Imagens das telas, para comparar com o protótipo:
+/// `STARHUB_SNAPSHOTS=/pasta swift test --filter imagensDasTelas`
+@MainActor
+@Test(.enabled(if: ProcessInfo.processInfo.environment["STARHUB_SNAPSHOTS"] != nil))
+func imagensDasTelas() async throws {
+    let output = URL(filePath: ProcessInfo.processInfo.environment["STARHUB_SNAPSHOTS"]!, directoryHint: .isDirectory)
+    let sandbox = try Sandbox()
+    defer { sandbox.remove() }
+    let model = await sandbox.model()
+
+    let window = NSWindow(
+        contentRect: NSRect(x: 0, y: 0, width: 1440, height: 900), styleMask: [.titled, .fullSizeContentView],
+        backing: .buffered, defer: false)
+    window.appearance = NSAppearance(named: .darkAqua)
+    let host = NSHostingView(rootView: ContentView(model: model).frame(width: 1440, height: 900))
+    window.contentView = host
+
+    func shoot(_ name: String) async throws {
+        try await Task.sleep(for: .milliseconds(900))
+        host.layoutSubtreeIfNeeded()
+        let bitmap = try #require(host.bitmapImageRepForCachingDisplay(in: host.bounds))
+        host.cacheDisplay(in: host.bounds, to: bitmap)
+        try bitmap.representation(using: .png, properties: [:])?.write(to: output.appending(path: "\(name).png"))
+    }
+
+    try await shoot("0-vazio")
+    try await model.createProject(name: "StarHub", slug: "starhub", remote: "")
+    try await model.createProject(name: "financas-pessoais", slug: "financas-pessoais", remote: "")
+    model.selectedProject = "starhub"
+    let project = try #require(model.project)
+    let backlog = """
+        ## Fase 1
+
+        | ID | Tarefa | IA | Motivo | Aceite | Status |
+        | --- | --- | --- | --- | --- | --- |
+        | F1-01 | Criar repositório privado no GitHub | Você | conta | feito | feita |
+        | F1-02 | Definir arquitetura da Fase 1 | Claude | desenho | aprovada | feita |
+        | F1-03 | Pesquisar Windows (WSL2 vs nativo) | Gemini | pesquisa | documento | feita |
+        | F1-09 | Terminal embutido nas pastas dos projetos | Claude | código | abre | em andamento |
+        | F1-10 | Gerador de contexto | Codex | código | teste | revisão |
+        | F1-11 | Salvar sessão: commit e push | Claude | código | no GitHub | a fazer |
+        | F1-17 | Telas conforme o protótipo | Claude | código | aprovado | a fazer |
+        """
+    try Data(backlog.utf8).write(to: project.url.appending(path: "hub/backlog.md"))
+    await model.refresh()
+    try await shoot("1-quadro")
+
+    model.open(.claude, in: project, resume: false)
+    model.open(.codex, in: project, resume: false)
+    model.select(.ai(.claude))
+    try await shoot("2-terminal")
+    model.toggleSplit()
+    try await shoot("3-dividida")
+    model.toggleSplit()
+    model.showingPanel = false
+    model.select(nil)
+    try await shoot("4-foco")
+    model.selectedProject = nil
+    try await shoot("5-projetos")
+    await model.store.terminateAll()
+}

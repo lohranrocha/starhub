@@ -2,7 +2,7 @@ import AppKit
 import StarHubCore
 import SwiftUI
 
-/// Janela principal; o visual do protótipo entra na F1-17.
+/// A janela: barra superior, projetos, centro e painel (docs/prototipo-marco-1.md, seção 2).
 package struct ContentView: View {
     let model: AppModel
 
@@ -10,58 +10,81 @@ package struct ContentView: View {
 
     package var body: some View {
         @Bindable var model = model
-        NavigationSplitView {
-            List(selection: $model.selectedProject) {
-                Section("Projetos") {
-                    ForEach(model.projects) { project in
-                        Label(project.name, systemImage: project.hasHub && project.isGitRepo ? "folder" : "exclamationmark.triangle")
-                            .badge(model.store.sessions(of: project.url).filter(\.isRunning).count)
-                            .tag(project.id)
-                    }
+        VStack(spacing: 0) {
+            TopBar(model: model)
+            Hairline()
+            HStack(spacing: 0) {
+                Sidebar(model: model).frame(width: 232)
+                Hairline(vertical: true)
+                center.frame(maxWidth: .infinity, maxHeight: .infinity)
+                if let project = model.project, model.showingPanel {
+                    Hairline(vertical: true)
+                    RightPanel(model: model, project: project).frame(width: 332)
                 }
             }
-            .navigationSplitViewColumnWidth(232)
-            .safeAreaInset(edge: .bottom, spacing: 0) { CLIStatusView(model: model) }
-            .toolbar {
-                Button("Novo projeto", systemImage: "plus") { model.showingNewProject = true }
-            }
-        } detail: {
-            detail
-                .frame(maxWidth: .infinity, maxHeight: .infinity)
-                .background(Theme.background)
-                .safeAreaInset(edge: .top, spacing: 0) { warningBanner }
         }
+        .background(Theme.background)
+        .foregroundStyle(Theme.text)
+        .font(Theme.ui)
         .tint(Theme.accent)
+        .ignoresSafeArea(.container, edges: .top)
         .sheet(isPresented: $model.showingNewProject) { NewProjectSheet(model: model) }
-        // Pastas podem ter mudado enquanto o app estava em segundo plano.
+        .sheet(isPresented: $model.showingSave) {
+            if let project = model.project { SaveSessionSheet(model: model, project: project) }
+        }
+        .confirmationDialog(
+            "Encerrar \(model.closing?.kind.displayName ?? "")?",
+            isPresented: Binding(get: { model.closing != nil }, set: { if !$0 { model.closing = nil } }),
+            presenting: model.closing
+        ) { id in
+            Button("Encerrar", role: .destructive) { Task { await model.close(id) } }
+        } message: { _ in
+            Text("O que estiver rodando nela para agora. A conversa de uma IA pode ser retomada com \"Continuar última\".")
+        }
+        .alert(
+            "Não foi possível abrir",
+            isPresented: Binding(get: { model.sessionError != nil }, set: { if !$0 { model.sessionError = nil } })
+        ) {} message: {
+            Text(model.sessionError ?? "")
+        }
+        .task { await model.watch() }
         .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in
-            model.refreshProjects()
+            Task { await model.refresh() }
         }
     }
 
-    @ViewBuilder
-    private var detail: some View {
-        if let project = model.projects.first(where: { $0.id == model.selectedProject }) {
-            WorkspaceView(model: model, project: project)
-        } else {
-            ContentUnavailableView {
-                Label(model.projects.isEmpty ? "Nenhum projeto ainda" : "Escolha um projeto", systemImage: "sparkle")
-            } actions: {
-                Button("Novo projeto") { model.showingNewProject = true }
+    private var center: some View {
+        VStack(spacing: 0) {
+            ForEach(model.warnings, id: \.self) { warning in
+                banner(warning)
+            }
+            if let project = model.project {
+                if !project.hasHub { banner("Este projeto não tem a pasta hub/ completa.") }
+                if !project.isGitRepo { banner("Este projeto não é um repositório git.") }
+                if let kind = model.selectedKind, let session = model.store.session(.init(project: project.url, kind: kind)) {
+                    HStack(spacing: 0) {
+                        TerminalPane(model: model, project: project, session: session, focused: true)
+                        if let other = model.splitSession {
+                            Hairline(vertical: true)
+                            TerminalPane(model: model, project: project, session: other, focused: false)
+                        }
+                    }
+                } else {
+                    BoardView(tasks: model.tasks).id(project.url)
+                }
+            } else {
+                ProjectsHome(model: model)
             }
         }
     }
 
     /// Avisos fixos: ficam até a causa ser resolvida.
-    private var warningBanner: some View {
-        VStack(spacing: 0) {
-            ForEach(model.warnings, id: \.self) { warning in
-                Label(warning, systemImage: "exclamationmark.triangle")
-                    .foregroundStyle(Theme.warning)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .padding(10)
-                    .background(Theme.chrome)
-            }
-        }
+    private func banner(_ text: String) -> some View {
+        Label(text, systemImage: "exclamationmark.triangle")
+            .foregroundStyle(Theme.warning)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.horizontal, 14)
+            .padding(.vertical, 8)
+            .background(Theme.warning.opacity(0.08))
     }
 }

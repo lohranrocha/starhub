@@ -29,7 +29,7 @@ private func wait(_ seconds: Double = 15, until condition: () -> Bool) async -> 
 }
 
 /// Pasta raiz, git e CLIs falsas só deste teste.
-private struct Sandbox {
+struct Sandbox {
     let folder: URL
     let environment: [String: String]
 
