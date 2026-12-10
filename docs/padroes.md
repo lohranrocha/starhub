@@ -9,39 +9,23 @@ Antes de qualquer tarefa, confira em qual fase o projeto está (`hub/contexto.md
 1. **Sem API.** Nunca use chaves de API nem SDKs pagos por token das IAs. A integração é sempre pelas CLIs oficiais (`claude`, `codex`, `agy`), com o login que o usuário já fez. O Gemini CLI (`gemini`) não é usado.
 2. **Nada vai para mais de uma IA por padrão.** Enviar a mesma tarefa para várias IAs só acontece na segunda opinião, com os critérios do documento.
 3. **Segredos fora do repositório.** Senhas, tokens e logins das CLIs nunca são commitados nem copiados para backups. Use `.env` local e mantenha `.env` no `.gitignore`.
-4. **Nada exposto na internet.** O servidor escuta só em `127.0.0.1`; o acesso de outros aparelhos é pelo `tailscale serve`, sempre com login. Nunca adicione portas públicas, túneis abertos ou CORS liberado para qualquer origem.
-5. **Os arquivos são a fonte da verdade.** Tudo o que importa de um projeto fica em Markdown dentro do repositório. O SQLite é só índice e precisa poder ser reconstruído a partir dos arquivos.
+4. **Nada exposto na internet.** O app não abre porta de rede. Qualquer acesso remoto é decisão do Lohran, em fase futura.
+5. **Os arquivos são a fonte da verdade.** Tudo o que importa de um projeto fica em Markdown dentro do repositório. Qualquer índice precisa poder ser reconstruído a partir dos arquivos.
 
 ## Stack
 
-- TypeScript em modo `strict` de ponta a ponta. Nada de `any` sem comentário justificando.
-- **server/**: Node LTS, Fastify, WebSocket, node-pty (terminal), better-sqlite3 (índice), simple-git.
-- **web/**: React + Vite, PWA instalável, layout que funciona na tela do celular.
-- **shared/**: tipos usados pelo servidor e pela interface. Contratos de mensagens WebSocket ficam aqui.
-- Novas dependências precisam de justificativa curta no PR ou no commit. Prefira poucas e mantidas.
+- App nativo de macOS em Swift 6, com SwiftUI (AppKit onde for preciso). Sem Electron nem interface web.
+- Estrutura de pastas, terminal embutido e índice são definidos em `docs/arquitetura.md` (F1-19).
+- Regras de negócio separadas da interface, com testes que rodam pela linha de comando.
+- Novas dependências precisam de justificativa curta no commit e versão fixada. Prefira poucas e mantidas.
 
-## Estrutura do repositório
+## Mac primeiro
 
-```
-starhub/
-  server/
-  web/
-  shared/
-  docs/
-  hub/
-  CLAUDE.md
-  AGENTS.md
-```
-
-## Portabilidade Mac e Windows
-
-O desenvolvimento acontece no Mac; o servidor definitivo roda no Windows (nativo ou WSL).
-
-- Nunca escreva caminhos fixos. Use `path.join`, `os.homedir()` e a configuração `rootDir` do StarHub (padrão: `~/StarHub`).
-- Nunca assuma shell Unix. Para abrir processos, use `node-pty` ou `child_process.spawn` com argumentos em array, sem montar string de comando.
-- Trate fim de linha (`\r\n` e `\n`) ao ler saídas e arquivos.
-- Toda feature que mexe com processos ou arquivos precisa ser pensada para os dois sistemas; registre no PR se só foi testada em um.
-- A pasta raiz nunca pode ficar dentro de iCloud, OneDrive ou Google Drive. O código deve avisar se detectar isso.
+- Nunca escreva caminhos fixos: use as APIs do sistema e a configuração `rootDir` (padrão `~/StarHub`).
+- Processos são abertos com lista de argumentos, sem montar string de comando.
+- A pasta raiz nunca pode ficar dentro de iCloud, OneDrive ou Google Drive. O app avisa se detectar isso.
+- O visual segue `docs/prototipo-marco-1.md` e as convenções do macOS (menus, atalhos, janelas).
+- Windows e celular ficam fora da primeira versão.
 
 ## Projetos gerenciados pelo StarHub
 
@@ -54,11 +38,11 @@ Cada projeto vive em `<rootDir>/projetos/<nome>` e é um repositório git com:
 
 ## Como integrar uma CLI
 
-Cada CLI é um **provedor** com a mesma interface em `server/providers/`:
+Cada CLI é um **provedor** com a mesma interface:
 
 - `detect()`: verifica se a CLI está instalada e retorna versão ou instrução de instalação.
-- `openTerminal(projectDir)`: abre a CLI interativa num PTY na pasta do projeto (Fase 1).
-- `openAcpSession(projectDir)`: abre sessão ACP (Fase 2). O `agy` tem ACP nativo (`agy acp`); Claude Code e Codex usam os adaptadores ACP oficiais.
+- `openTerminal(projectDir)`: devolve o que o terminal embutido precisa para abrir a CLI na pasta do projeto.
+- Chat via ACP fica para uma fase futura.
 - Fixe as versões das CLIs e dos adaptadores que foram testadas, e documente no `README`. Atualizações são feitas de propósito, nunca automáticas.
 
 Um provedor novo não pode exigir mudança na interface: se precisar, discuta antes.
@@ -67,8 +51,7 @@ O provedor do Gemini é o `agy`, sempre com um modelo Gemini fixado (`--model ge
 
 ## Sessões e terminal
 
-- A sessão vive no servidor, não no navegador. Fechar a aba ou trocar de aparelho não pode matar o processo.
-- Ao reconectar, a interface recebe o buffer recente e continua a sessão do ponto em que estava.
+- Trocar de projeto ou de aba nunca mata o processo. O que acontece ao fechar o app é decidido na F1-19.
 - Encerrar uma sessão é sempre uma ação explícita do usuário.
 
 ## Git
@@ -78,8 +61,8 @@ O provedor do Gemini é o `agy`, sempre com um modelo Gemini fixado (`--model ge
 
 ## Qualidade
 
-- Testes com Vitest para regras de negócio do servidor (geração dos arquivos de contexto, detecção de CLIs, caminhos).
-- Lint e typecheck sem erros antes de considerar uma tarefa pronta.
+- Testes automatizados para as regras de negócio (geração dos arquivos de contexto, detecção de CLIs, caminhos).
+- Compilação sem avisos antes de considerar uma tarefa pronta.
 - Toda tarefa termina conferindo os critérios de aceite da fase correspondente no documento.
 
 ## Quando parar e perguntar

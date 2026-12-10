@@ -2,6 +2,13 @@
 
 Entradas novas sempre no topo.
 
+## 2026-12-10 · App nativo em Swift, só para Mac na primeira versão
+- Contexto: o Lohran quer um app de verdade, leve e com sensação premium no Mac antes de portar para outros aparelhos.
+- Opções: Electron; Tauri (janela nativa com a interface web, Windows quase pronto); Swift com SwiftUI.
+- Decisão: Swift. Celular e Windows saem da primeira versão. Substitui as decisões de 2026-12-08 sobre cliente e servidor com PWA em TypeScript e sobre o acesso remoto (que volta a ser discutido quando houver celular).
+- Custo aceito: o port para Windows será praticamente um app novo; o monorepo da F1-04 é descartado.
+- Quem opinou: gerente (Claude) recomendou Tauri; Lohran decidiu Swift.
+
 ## 2026-12-09 · Protótipo aprovado: Clean & Premium, no Starpoint (F1-18)
 - Contexto: o plano grátis do Paper atingiu o limite semanal durante a prototipagem. O Lohran passou para o Starpoint, app próprio, via MCP.
 - Decisão: direção Clean & Premium (macOS). Tela do projeto em 3 colunas (projetos e sessões, terminais em abas ou divididos, contexto e git recolhível), sem cartões por IA. Aba fixa `Quadro`, só leitura, montada de `hub/backlog.md`. Detalhes em `docs/prototipo-marco-1.md`; seção 8 de `docs/arquitetura.md` ajustada. Contratos da API não mudam.

@@ -1,5 +1,7 @@
 # Arquitetura da Fase 1
 
+> **Desatualizada desde 2026-12-10.** Descreve o app web. O StarHub passou a ser um app nativo em Swift; a nova versão é a F1-19. Seguem valendo os arquivos `hub/` (seção 5) e as regras sobre as CLIs.
+
 Documento de decisão da tarefa F1-02. Define o que as tarefas F1-04 a F1-13 vão implementar. Os tipos aparecem só esboçados; o código de verdade nasce em `shared/` na F1-04.
 
 **Estado:** versão 2, aprovada pelo Lohran em 2026-12-08, depois da segunda opinião do Gemini (`docs/revisoes/F1-02-gemini.md`, com a resposta do Claude no fim). As recomendações da seção 7 valem como decididas.
