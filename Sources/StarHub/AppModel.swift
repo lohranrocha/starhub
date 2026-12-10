@@ -10,12 +10,16 @@ final class AppModel {
     private(set) var projects: [ProjectSummary] = []
     var selectedProject: ProjectSummary.ID?
     var showingNewProject = false
+    private(set) var clis: [ProviderID: DetectResult] = [:]
+    private var shell: Task<ShellEnvironment, Never>?
+    private var environment: [String: String]?
 
     private let home = FileManager.default.homeDirectoryForCurrentUser
 
     init() {
         root = Self.resolveRoot(home: home)
         reload()
+        Task { await detectCLIs() }
     }
 
     /// `nil` volta para a pasta padrão.
@@ -23,9 +27,30 @@ final class AppModel {
         UserDefaults.standard.set(url?.path(percentEncoded: false), forKey: RootLocation.preferencesKey)
         root = Self.resolveRoot(home: home)
         reload()
+        Task { await detectCLIs() }
     }
 
-    private var store: Projects { Projects(root: root.url) }
+    func detectCLIs() async {
+        // O ambiente do shell é lido uma vez e reaproveitado, inclusive pelo git.
+        let loading = shell ?? Task { await ShellEnvironment.load() }
+        shell = loading
+        let loaded = await loading.value
+        environment = loaded.variables
+        if let warning = loaded.warning, !warnings.contains(warning) { warnings.append(warning) }
+
+        clis = [:]
+        let providers = ProviderID.allCases.map { CLIProvider(id: $0, config: config, environment: loaded.variables) }
+        await withTaskGroup(of: (ProviderID, DetectResult).self) { group in
+            for provider in providers {
+                group.addTask { (provider.id, await provider.detect()) }
+            }
+            for await (id, result) in group { clis[id] = result }
+        }
+    }
+
+    private var store: Projects {
+        Projects(root: root.url, git: environment.map { Git(environment: $0) } ?? Git())
+    }
 
     func refreshProjects() {
         projects = store.list()

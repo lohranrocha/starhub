@@ -16,49 +16,9 @@ public struct Git: Sendable {
         self.environment = environment
     }
 
-    public struct Output: Sendable {
-        public let status: Int32
-        public let stdout: String
-        public let stderr: String
-    }
-
-    public func run(_ arguments: [String], in directory: URL, timeout: Duration = .seconds(60)) async throws -> Output {
-        let files = FileManager.default
-        // Saída em arquivo: um pipe cheio travaria o git.
-        let scratch = files.temporaryDirectory.appending(path: "starhub-git-\(UUID().uuidString)")
-        try files.createDirectory(at: scratch, withIntermediateDirectories: false)
-        defer { try? files.removeItem(at: scratch) }
-        let out = scratch.appending(path: "out")
-        let err = scratch.appending(path: "err")
-        _ = files.createFile(atPath: out.path(percentEncoded: false), contents: nil)
-        _ = files.createFile(atPath: err.path(percentEncoded: false), contents: nil)
-
-        let process = Process()
-        process.executableURL = URL(filePath: "/usr/bin/git")
-        process.arguments = arguments
-        process.currentDirectoryURL = directory
-        process.environment = environment
-        process.standardInput = FileHandle.nullDevice
-        process.standardOutput = try FileHandle(forWritingTo: out)
-        process.standardError = try FileHandle(forWritingTo: err)
-
-        let finished = AsyncStream<Void> { continuation in
-            process.terminationHandler = { _ in continuation.finish() }
-        }
-        try process.run()
-        let pid = process.processIdentifier
-        let watchdog = Task {
-            try await Task.sleep(for: timeout)
-            kill(pid, SIGTERM)
-        }
-        for await _ in finished {}
-        watchdog.cancel()
-
-        return Output(
-            status: process.terminationStatus,
-            stdout: (try? String(contentsOf: out, encoding: .utf8)) ?? "",
-            stderr: (try? String(contentsOf: err, encoding: .utf8)) ?? ""
-        )
+    public func run(_ arguments: [String], in directory: URL, timeout: Duration = .seconds(60)) async throws -> Command.Output {
+        try await Command.run(
+            URL(filePath: "/usr/bin/git"), arguments, in: directory, environment: environment, timeout: timeout)
     }
 
     /// Roda e devolve a saída sem espaços nas pontas; falha vira `GitError`.

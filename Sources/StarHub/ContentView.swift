@@ -18,6 +18,7 @@ struct ContentView: View {
                 }
             }
             .navigationSplitViewColumnWidth(232)
+            .safeAreaInset(edge: .bottom, spacing: 0) { CLIStatusView(model: model) }
             .toolbar {
                 Button("Novo projeto", systemImage: "plus") { model.showingNewProject = true }
             }

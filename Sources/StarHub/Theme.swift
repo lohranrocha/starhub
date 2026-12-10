@@ -5,6 +5,9 @@ enum Theme {
     static let background = Color(hex: 0x0E0F12)
     static let chrome = Color(hex: 0x131418)
     static let warning = Color(hex: 0xFBBF24)
+    static let claude = Color(hex: 0xE07A5F)
+    static let codex = Color(hex: 0x60A5FA)
+    static let gemini = Color(hex: 0x34D399)
     static let accent = Color(hex: 0x8B7CF6)
 }
 
