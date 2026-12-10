@@ -222,3 +222,39 @@ func restauraDoGitHub() async throws {
     }
     print("restaurado:", project.name, "·", model.tasks.count, "tarefa(s)")
 }
+
+/// Envia de verdade: **cria um commit** no repositório indicado. Use um de teste.
+/// `STARHUB_PUSH=https://github.com/voce/teste.git swift test --filter enviaAoGitHub`
+@MainActor
+@Test(.enabled(if: ProcessInfo.processInfo.environment["STARHUB_PUSH"] != nil))
+func enviaAoGitHub() async throws {
+    let url = ProcessInfo.processInfo.environment["STARHUB_PUSH"]!
+    #expect(Projects.isValid(remote: url))
+    let sandbox = try Sandbox()
+    defer { sandbox.remove() }
+    let projects = sandbox.folder.appending(path: "raiz/projetos", directoryHint: .isDirectory)
+    try FileManager.default.createDirectory(at: projects, withIntermediateDirectories: true)
+    let shell = await ShellEnvironment.load()
+    let git = Git(environment: shell.variables)
+    try await git.check(["clone", "--", url, "envio"], in: projects)
+
+    var process = ProcessInfo.processInfo.environment
+    process["STARHUB_ROOT"] = sandbox.environment["STARHUB_ROOT"]
+    let model = AppModel(processEnvironment: process) { shell }
+    await model.detectCLIs()
+    let project = try #require(model.projects.first)
+    model.selectedProject = project.id
+    model.loadDraft(project)
+    model.drafts[project.url]?.text += "\nEnvio testado em \(Date.now.ISO8601Format()).\n"
+    try model.saveDraft(project, overwriteEdited: false)
+
+    let preview = try await model.saver.preview(project.url)
+    #expect(preview.riskyPaths.isEmpty)
+    let result = try await model.saveSession(
+        project, message: "Testa o envio pelo StarHub", approvedRisks: [], destination: preview.destination)
+    #expect(result.push == .pushed)
+
+    let head = try await git.check(["rev-parse", "HEAD"], in: project.url)
+    #expect(try await git.check(["ls-remote", "origin", "refs/heads/main"], in: project.url).hasPrefix(head))
+    print("enviado para", preview.destination ?? "-", "·", head.prefix(7))
+}

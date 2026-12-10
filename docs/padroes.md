@@ -57,6 +57,7 @@ O provedor do Gemini é o `agy`, sempre com um modelo Gemini fixado (`--model ge
 ## Git
 
 - Commits pequenos, mensagem em português, no imperativo (`Adiciona detecção do Antigravity CLI`).
+- No aceite de cada fase, uma tag anotada (`fase-1`, `fase-2`…) enviada ao GitHub.
 - O "Salvar sessão" dos projetos faz commit e push; nunca force push, nunca reescrever histórico.
 
 ## Qualidade

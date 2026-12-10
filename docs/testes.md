@@ -5,6 +5,7 @@
 | Testes opcionais | Comando |
 | --- | --- |
 | CLIs instaladas de verdade, sem enviar nada | `STARHUB_REAL=1 swift test --filter clisDeVerdade` |
+| Enviar ao GitHub de verdade (**cria um commit**; use um repositório de teste) | `STARHUB_PUSH=<url> swift test --filter enviaAoGitHub` |
 | Restaurar um projeto do GitHub (só leitura) | `STARHUB_RESTORE=<url> swift test --filter restauraDoGitHub` |
 | Imagens das telas | `STARHUB_SNAPSHOTS=<pasta> swift test --filter imagensDasTelas` |
 

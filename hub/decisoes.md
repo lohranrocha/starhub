@@ -2,10 +2,15 @@
 
 Entradas novas sempre no topo.
 
+## 2026-12-10 · Versionamento por fase
+- Contexto: o Lohran quer versionamento do projeto como um todo, fase a fase.
+- Decisão: commits e push durante a fase; no aceite, uma tag anotada (`fase-1`, `fase-2`…) enviada ao GitHub.
+- Quem opinou: Lohran pediu; Claude propôs a tag.
+
 ## 2026-12-10 · Fase 1 aceita
 - Contexto: os 5 critérios de `contexto.md` passam, cobertos por testes.
 - Decisão: o Lohran deu o aceite. Próximo passo planejado: gerente e roteamento dentro do app, a detalhar.
-- Em aberto: o envio ao GitHub reescrito nas revisões só foi testado com repositório local.
+- Envio ao GitHub: testado de verdade no `starhub-teste` depois do aceite, pelo código do app.
 - Quem opinou: Claude recomendou; Lohran aceitou.
 
 ## 2026-12-10 · Testes de cada funcionalidade e segunda rodada de segurança (F1-23)
