@@ -2,6 +2,11 @@
 
 Entradas novas sempre no topo.
 
+## 2026-12-10 · Chave de API na versão distribuída: não esconder, avisar
+- Contexto: o StarHub remove as chaves de API antes de abrir as IAs. A Anthropic não permite que um produto restrinja a forma de login da pessoa.
+- Decisão: na versão distribuída, o app se comporta como o Terminal e avisa com destaque quando houver chave, porque ela cobra por uso. Entra na etapa de distribuição; até lá nada muda. O StarHub continua sem usar API por conta própria, e cada pessoa entra com a própria conta.
+- Quem opinou: Claude recomendou; Lohran aprovou.
+
 ## 2026-12-10 · O StarHub passa a ser para distribuir; modo de trabalho à escolha
 - Contexto: começo do detalhamento do gerente.
 - Decisão: o usuário escolhe entre acompanhar as IAs passo a passo (padrão) ou deixar com elas. E o Lohran quer distribuir o app, o que substitui o "uso pessoal, sem planos de virar produto".
