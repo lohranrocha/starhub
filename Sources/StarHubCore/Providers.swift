@@ -127,7 +127,8 @@ public struct CLIProvider: Provider {
         let arguments: [String] = switch id {
         case .claude: resume ? ["--continue"] : []
         // Sem o servidor compartilhado, que sobreviveria ao app e se atualiza sozinho.
-        case .codex: (resume ? ["resume", "--last"] : []) + ["--no-daemon"]
+        // Sem a pergunta de atualização, que vem com "atualizar agora" selecionado.
+        case .codex: (resume ? ["resume", "--last"] : []) + ["--no-daemon", "-c", "check_for_update_on_startup=false"]
         // O config.json já recusa modelo que não seja Gemini.
         case .gemini: ["--model", settings.model ?? "gemini-4-neon-high"] + (resume ? ["--continue"] : [])
         }

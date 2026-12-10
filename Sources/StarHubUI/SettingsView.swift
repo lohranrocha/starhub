@@ -1,11 +1,13 @@
 import StarHubCore
 import SwiftUI
 
-struct SettingsView: View {
+package struct SettingsView: View {
     let model: AppModel
+
+    package init(model: AppModel) { self.model = model }
     @State private var choosing = false
 
-    var body: some View {
+    package var body: some View {
         Form {
             LabeledContent("Pasta do StarHub") {
                 Text(model.root.url.path(percentEncoded: false))

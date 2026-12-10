@@ -5,6 +5,11 @@ public struct ShellEnvironment: Sendable {
     public let variables: [String: String]
     public let warning: String?
 
+    public init(variables: [String: String], warning: String?) {
+        self.variables = variables
+        self.warning = warning
+    }
+
     private static let marker = "__STARHUB_ENV__"
 
     public static func load(

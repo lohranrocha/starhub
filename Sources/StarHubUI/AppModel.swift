@@ -3,13 +3,13 @@ import Observation
 import StarHubCore
 
 @MainActor @Observable
-final class AppModel {
+package final class AppModel {
     private(set) var root: RootLocation
     private(set) var config = HubConfig()
     private(set) var warnings: [String] = []
     private(set) var projects: [ProjectSummary] = []
     var selectedProject: ProjectSummary.ID?
-    var showingNewProject = false
+    package var showingNewProject = false
     private(set) var clis: [ProviderID: DetectResult] = [:]
     private var shell: Task<ShellEnvironment, Never>?
     private var environment: [String: String]?
@@ -20,9 +20,17 @@ final class AppModel {
     var sessionError: String?
 
     private let home = FileManager.default.homeDirectoryForCurrentUser
+    private let processEnvironment: [String: String]
+    private let loadShell: @Sendable () async -> ShellEnvironment
 
-    init() {
-        root = Self.resolveRoot(home: home)
+    /// Os parâmetros existem para os testes apontarem para uma pasta e um shell próprios.
+    package init(
+        processEnvironment: [String: String] = ProcessInfo.processInfo.environment,
+        loadShell: @escaping @Sendable () async -> ShellEnvironment = { await ShellEnvironment.load() }
+    ) {
+        self.processEnvironment = processEnvironment
+        self.loadShell = loadShell
+        root = Self.resolveRoot(environment: processEnvironment, home: home)
         reload()
         Task { await detectCLIs() }
     }
@@ -30,14 +38,14 @@ final class AppModel {
     /// `nil` volta para a pasta padrão.
     func chooseRoot(_ url: URL?) {
         UserDefaults.standard.set(url?.path(percentEncoded: false), forKey: RootLocation.preferencesKey)
-        root = Self.resolveRoot(home: home)
+        root = Self.resolveRoot(environment: processEnvironment, home: home)
         reload()
         Task { await detectCLIs() }
     }
 
     func detectCLIs() async {
         // O ambiente do shell é lido uma vez e reaproveitado, inclusive pelo git.
-        let loading = shell ?? Task { await ShellEnvironment.load() }
+        let loading = shell ?? Task { [loadShell] in await loadShell() }
         shell = loading
         let loaded = await loading.value
         environment = loaded.variables
@@ -133,9 +141,9 @@ final class AppModel {
         refreshProjects()
     }
 
-    private static func resolveRoot(home: URL) -> RootLocation {
+    private static func resolveRoot(environment: [String: String], home: URL) -> RootLocation {
         RootLocation.resolve(
-            environment: ProcessInfo.processInfo.environment,
+            environment: environment,
             preference: UserDefaults.standard.string(forKey: RootLocation.preferencesKey),
             home: home
         )

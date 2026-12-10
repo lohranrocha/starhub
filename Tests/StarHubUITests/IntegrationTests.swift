@@ -1,0 +1,170 @@
+import AppKit
+import StarHubCore
+import SwiftTerm
+import Testing
+
+@testable import StarHubUI
+
+/// O texto que está no terminal, como o usuário o vê.
+@MainActor
+private func screen(_ session: TerminalSession) -> String {
+    session.view.selectAll(nil)
+    defer { session.view.selectNone() }
+    return session.view.getSelection() ?? ""
+}
+
+@MainActor
+private func type(_ text: String, into session: TerminalSession) {
+    session.view.send(data: ArraySlice(Array(text.utf8)))
+}
+
+@MainActor
+private func wait(_ seconds: Double = 15, until condition: () -> Bool) async -> Bool {
+    let deadline = ContinuousClock.now + .seconds(seconds)
+    while ContinuousClock.now < deadline {
+        if condition() { return true }
+        try? await Task.sleep(for: .milliseconds(100))
+    }
+    return condition()
+}
+
+/// Pasta raiz, git e CLIs falsas só deste teste.
+private struct Sandbox {
+    let folder: URL
+    let environment: [String: String]
+
+    init() throws {
+        folder = FileManager.default.temporaryDirectory.appending(path: "starhub-\(UUID().uuidString)", directoryHint: .isDirectory)
+        let bin = folder.appending(path: "bin", directoryHint: .isDirectory)
+        try FileManager.default.createDirectory(at: bin, withIntermediateDirectories: true)
+        for name in ["claude", "codex", "agy"] {
+            // Responde a versão; aberta, apresenta-se e repete o que recebe.
+            let script = """
+                #!/bin/sh
+                case "$1" in
+                  --version) echo '9.9.9'; exit ;;
+                  auth|login) exit ;;
+                esac
+                echo "FALSA \(name) em $(basename "$PWD")"
+                while read line; do echo "\(name) recebeu: $line"; done
+                """
+            let url = bin.appending(path: name)
+            try Data(script.utf8).write(to: url)
+            try FileManager.default.setAttributes([.posixPermissions: 0o755], ofItemAtPath: url.path(percentEncoded: false))
+        }
+        let gitconfig = folder.appending(path: "gitconfig")
+        try Data("[user]\n\tname = Teste\n\temail = teste@example.com\n".utf8).write(to: gitconfig)
+        environment = [
+            "PATH": "\(bin.path(percentEncoded: false)):/usr/bin:/bin", "SHELL": "/bin/sh",
+            "HOME": folder.path(percentEncoded: false),
+            "GIT_CONFIG_GLOBAL": gitconfig.path(percentEncoded: false), "GIT_CONFIG_NOSYSTEM": "1",
+            "STARHUB_ROOT": folder.appending(path: "raiz").path(percentEncoded: false),
+        ]
+    }
+
+    @MainActor
+    func model() async -> AppModel {
+        let environment = environment
+        let model = AppModel(processEnvironment: environment) { ShellEnvironment(variables: environment, warning: nil) }
+        await model.detectCLIs()
+        return model
+    }
+
+    func remove() { try? FileManager.default.removeItem(at: folder) }
+}
+
+@MainActor
+@Test func cicloCompletoNoApp() async throws {
+    let sandbox = try Sandbox()
+    defer { sandbox.remove() }
+    let model = await sandbox.model()
+
+    // 1. Criar projeto.
+    try await model.createProject(name: "Ciclo", slug: "ciclo", remote: "")
+    let project = try #require(model.projects.first)
+    #expect(model.selectedProject == project.id)
+    #expect(project.hasHub && project.isGitRepo)
+
+    // 2. As três IAs abrem na pasta do projeto, mostram texto e recebem o que se digita.
+    for id in ProviderID.allCases { model.open(id, in: project, resume: false) }
+    #expect(model.sessionError == nil)
+    #expect(model.store.running.count == 3)
+    for session in model.store.sessions {
+        guard case .ai(let id) = session.id.kind else { continue }
+        let name = id.executableName
+        #expect(await wait { screen(session).contains("FALSA \(name) em ciclo") }, "\(name): \(screen(session))")
+        type("oi\r", into: session)
+        #expect(await wait { screen(session).contains("\(name) recebeu: oi") }, "\(name): \(screen(session))")
+    }
+
+    // Terminal comum.
+    model.openShell(in: project)
+    let shell = try #require(model.store.session(.init(project: project.url, kind: .shell)))
+    type("echo soma-$((20+22))\r", into: shell)
+    #expect(await wait { screen(shell).contains("soma-42") }, "\(screen(shell))")
+
+    // 3. Editar o contexto atualiza os gerados.
+    model.loadDraft(project)
+    model.drafts[project.url]?.text += "\nLinha do teste.\n"
+    #expect(model.hasUnsavedDrafts)
+    try model.saveDraft(project, overwriteEdited: false)
+    #expect(!model.hasUnsavedDrafts)
+    for file in ContextFiles.names {
+        #expect(try String(contentsOf: project.url.appending(path: file), encoding: .utf8).contains("Linha do teste."))
+    }
+
+    // 4. Salvar sessão, com um repositório local no lugar do GitHub.
+    let remote = sandbox.folder.appending(path: "remoto.git", directoryHint: .isDirectory)
+    let git = Git(environment: sandbox.environment)
+    try await git.check(["init", "--bare", "-b", "main", remote.path(percentEncoded: false)], in: sandbox.folder)
+    try await git.check(["remote", "add", "origin", remote.path(percentEncoded: false)], in: project.url)
+    let saved = try await model.saver.save(project.url, message: "Do teste")
+    #expect(saved.push == .pushed)
+
+    // 5. Restaurar numa pasta limpa e abrir no app.
+    let other = try Sandbox()
+    defer { other.remove() }
+    let restoredRoot = other.folder.appending(path: "raiz/projetos", directoryHint: .isDirectory)
+    try FileManager.default.createDirectory(at: restoredRoot, withIntermediateDirectories: true)
+    try await git.check(["clone", remote.path(percentEncoded: false), "ciclo"], in: restoredRoot)
+    let restored = await other.model()
+    let again = try #require(restored.projects.first)
+    #expect(again.name == "Ciclo" && again.hasHub && again.isGitRepo)
+    restored.loadDraft(again)
+    #expect(restored.drafts[again.url]?.text.contains("Linha do teste.") == true)
+
+    // Encerrar não deixa processo.
+    let pids = model.store.sessions.map(\.view.process.shellPid)
+    await model.store.terminateAll()
+    #expect(await wait { model.store.running.isEmpty && pids.allSatisfy { kill($0, 0) != 0 } })
+}
+
+/// Abre as CLIs de verdade, sem enviar nada a nenhuma IA (não gasta cota):
+/// `STARHUB_REAL=1 swift test --filter clisDeVerdade`
+@MainActor
+@Test(.enabled(if: ProcessInfo.processInfo.environment["STARHUB_REAL"] != nil))
+func clisDeVerdadeMostramTexto() async throws {
+    let sandbox = try Sandbox()
+    defer { sandbox.remove() }
+    let shell = await ShellEnvironment.load()
+    var process = ProcessInfo.processInfo.environment
+    process["STARHUB_ROOT"] = sandbox.environment["STARHUB_ROOT"]
+    let model = AppModel(processEnvironment: process) { shell }
+    await model.detectCLIs()
+    try await model.createProject(name: "Real", slug: "real", remote: "")
+    let project = try #require(model.projects.first)
+
+    for id in ProviderID.allCases {
+        model.open(id, in: project, resume: false)
+        let session = try #require(model.store.session(.init(project: project.url, kind: .ai(id))))
+        let drew = await wait(30) { screen(session).filter(\.isLetter).count > 40 }
+        #expect(drew, "\(id.executableName) não mostrou texto")
+        // A primeira tela costuma ser de carregamento; espera ela assentar.
+        try? await Task.sleep(for: .seconds(8))
+        #expect(session.isRunning, "\(id.executableName) encerrou sozinho")
+        #expect(!screen(session).contains("Update available"), "\(id.executableName) pede atualização")
+        print("--- tela de \(id.executableName) ---")
+        print(screen(session).split(separator: "\n").map(String.init).filter { !$0.isEmpty }.prefix(12).joined(separator: "\n"))
+    }
+    await model.store.terminateAll()
+}

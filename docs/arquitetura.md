@@ -60,6 +60,7 @@ protocol Provider {
 - **Versões:** atualização automática desligada (`DISABLE_AUTOUPDATER=1`, `AGY_CLI_DISABLE_AUTO_UPDATE=true`). Versão diferente da fixada gera aviso, não bloqueia.
 - **Gemini:** sempre `agy --model gemini-…`; modelo que não comece com `gemini-` é recusado.
 - **Codex sem servidor compartilhado:** sempre `--no-daemon`. Sem isso, o Codex deixa um processo em segundo plano, que sobrevive ao app e se atualiza sozinho (visto na F1-09).
+- **Codex sem pergunta de atualização:** `-c check_for_update_on_startup=false`.
 - **Retomar:** `claude --continue`, `codex resume --last`, `agy --continue`. Os três comandos existem nas versões testadas; se o `--continue` do `agy` retoma a conversa da pasta certa fica para a F1-09.
 
 ## 4. Sessões e terminal

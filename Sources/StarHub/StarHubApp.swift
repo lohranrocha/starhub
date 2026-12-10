@@ -1,4 +1,5 @@
 import AppKit
+import StarHubUI
 import SwiftUI
 
 @main

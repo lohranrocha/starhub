@@ -3,10 +3,12 @@ import StarHubCore
 import SwiftUI
 
 /// Janela principal; o visual do protótipo entra na F1-17.
-struct ContentView: View {
+package struct ContentView: View {
     let model: AppModel
 
-    var body: some View {
+    package init(model: AppModel) { self.model = model }
+
+    package var body: some View {
         @Bindable var model = model
         NavigationSplitView {
             List(selection: $model.selectedProject) {

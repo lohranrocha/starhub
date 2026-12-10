@@ -1,15 +1,15 @@
 import AppKit
 
 @MainActor
-final class AppDelegate: NSObject, NSApplicationDelegate {
-    var model: AppModel?
+package final class AppDelegate: NSObject, NSApplicationDelegate {
+    package var model: AppModel?
 
     /// Fechar a janela não é sair: o app continua no Dock e as IAs continuam.
-    func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool {
+    package func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool {
         false
     }
 
-    func applicationShouldTerminate(_ sender: NSApplication) -> NSApplication.TerminateReply {
+    package func applicationShouldTerminate(_ sender: NSApplication) -> NSApplication.TerminateReply {
         guard let model else { return .terminateNow }
         let store = model.store
         guard !store.running.isEmpty || model.hasUnsavedDrafts else { return .terminateNow }

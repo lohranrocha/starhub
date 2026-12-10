@@ -13,9 +13,11 @@ let package = Package(
     ],
     targets: [
         .target(name: "StarHubCore", resources: [.copy("Templates")]),
-        .executableTarget(
-            name: "StarHub", dependencies: ["StarHubCore", .product(name: "SwiftTerm", package: "SwiftTerm")]),
+        // Telas e sessões numa biblioteca, para os testes usarem o app de verdade.
+        .target(name: "StarHubUI", dependencies: ["StarHubCore", .product(name: "SwiftTerm", package: "SwiftTerm")]),
+        .executableTarget(name: "StarHub", dependencies: ["StarHubUI"]),
         .testTarget(name: "StarHubCoreTests", dependencies: ["StarHubCore"]),
+        .testTarget(name: "StarHubUITests", dependencies: ["StarHubUI", "StarHubCore"]),
     ],
     swiftLanguageModes: [.v6]
 )

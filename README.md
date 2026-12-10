@@ -7,7 +7,8 @@ App nativo de macOS, de uso pessoal, que reúne Claude Code, Codex e Antigravity
 Requer macOS 26 ou mais novo e Xcode.
 
 ```bash
-swift test                      # testes
+swift test                      # testes, inclusive o ciclo completo do app com CLIs falsas
+STARHUB_REAL=1 swift test --filter clisDeVerdade   # abre as CLIs instaladas, sem enviar nada
 scripts/montar-app.sh --abrir   # monta build/StarHub.app e abre
 ```
 
