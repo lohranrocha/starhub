@@ -2,6 +2,11 @@
 
 Entradas novas sempre no topo.
 
+## 2026-12-10 · Repositório no GitHub criado pelo app, e terminal comum
+- Contexto: o Lohran não quer abrir o navegador para criar repositórios.
+- Decisão: formulário no app com as opções do GitHub, executado pelo `gh`, privado por padrão e público só com confirmação. Entra também uma aba Terminal comum. Modelos de repositório (template) e times ficaram de fora.
+- Quem opinou: Lohran pediu; Claude desenhou.
+
 ## 2026-12-10 · Limite de uso das IAs no rodapé (F1-21)
 - Contexto: o Lohran quer ver, no lugar das versões, o limite de cada IA e quanto falta para renovar.
 - Decisão: entra como última tarefa antes do aceite da Fase 1. É o pedido explícito que a regra de escopo exigia para um painel de cotas.

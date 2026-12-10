@@ -186,7 +186,7 @@ Os dois têm o mesmo conteúdo. O `CLAUDE.md` é lido pelo Claude Code; o `AGENT
 
 ## 6. Salvar sessão
 
-- Projeto sem repositório no GitHub: o app oferece criar um **privado** com o `gh` (`gh repo create --private`), sem abrir o navegador. O login é o do `gh`; o app não guarda token.
+- Projeto sem repositório no GitHub: o app tem um formulário com as opções da página "novo repositório" (dono, nome, descrição, site, visibilidade, README, `.gitignore`, licença, issues e wiki) e cria tudo com o `gh`, sem abrir o navegador. Privado é o padrão; público exige confirmação. README, licença e `.gitignore` são criados na pasta do projeto, num commit só deles. O login é o do `gh`; o app não guarda token.
 - Antes do commit, o app mostra os arquivos que vão entrar. Nomes com cara de segredo (`.env`, `*.pem`, `*.key`, `credentials.json`, `.npmrc`) e arquivos acima de 50 MB pedem confirmação separada.
 - `git add -A` → commit com a mensagem digitada ou `Salva sessão de AAAA-MM-DD HH:mm` → `git push` (com `-u origin <branch>` na primeira vez). Sem nada para commitar, mas com commit pendente, faz só o push. Nunca `--force`.
 - Git do sistema, com lista de argumentos e sem pedir senha na tela (`GIT_TERMINAL_PROMPT=0`), limite de 60 s. O app não guarda nem lê token.

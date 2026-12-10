@@ -12,6 +12,7 @@ struct SaveSessionSheet: View {
     @State private var includeRisky = false
     @State private var error: String?
     @State private var saving = false
+    @State private var creatingRepository = false
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
@@ -42,6 +43,11 @@ struct SaveSessionSheet: View {
         .frame(width: 520)
         .interactiveDismissDisabled(saving)
         .task { await load() }
+        .sheet(isPresented: $creatingRepository) {
+            NewRepositorySheet(model: model, project: project) {
+                Task { await load() }
+            }
+        }
     }
 
     private var canSave: Bool {
@@ -74,7 +80,7 @@ struct SaveSessionSheet: View {
             Text("O contexto tem texto não salvo, que não vai entrar.").foregroundStyle(Theme.warning)
         }
         if !preview.hasRemote {
-            Button("Criar repositório privado “\(project.slug)” no GitHub", action: createRepository)
+            Button("Criar repositório no GitHub…") { creatingRepository = true }
                 .disabled(saving)
             TextField("Ou use um que já existe", text: $remote, prompt: Text("https://github.com/voce/projeto.git"))
             Text("Sem repositório, a sessão é salva só no Mac.").foregroundStyle(.secondary)
@@ -112,20 +118,6 @@ struct SaveSessionSheet: View {
             preview = try await model.saver.preview(project.url)
         } catch {
             self.error = describe(error)
-        }
-    }
-
-    private func createRepository() {
-        saving = true
-        error = nil
-        Task {
-            do {
-                try await model.createGitHubRepository(for: project)
-                preview = try await model.saver.preview(project.url)
-            } catch {
-                self.error = describe(error)
-            }
-            saving = false
         }
     }
 

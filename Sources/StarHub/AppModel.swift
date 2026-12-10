@@ -102,9 +102,14 @@ final class AppModel {
         }
     }
 
-    func createGitHubRepository(for project: ProjectSummary) async throws {
-        let github = environment.map { GitHub(environment: $0) } ?? GitHub()
-        try await github.createPrivateRepository(named: project.slug, for: project.url)
+    var github: GitHub {
+        environment.map { GitHub(environment: $0) } ?? GitHub()
+    }
+
+    func createRepository(_ options: RepositoryOptions, for project: ProjectSummary) async throws {
+        let git = environment.map { Git(environment: $0) } ?? Git()
+        let author = (try? await git.check(["config", "user.name"], in: project.url)) ?? ""
+        try await github.createRepository(options, for: project.url, author: author, git: git)
     }
 
     func close(_ id: TerminalSession.ID) async {
