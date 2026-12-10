@@ -10,7 +10,7 @@ Para o Lohran, uso pessoal, um único usuário, sem planos de virar produto. Hoj
 - [x] 1. Criar um projeto pelo app gera a pasta, o repositório git e os arquivos `hub/`
 - [ ] 2. Abrir Claude Code, Codex e Antigravity CLI na pasta de um projeto, pelo terminal embutido
 - [ ] 3. Editar `contexto.md` atualiza os arquivos de contexto das CLIs (`CLAUDE.md` e `AGENTS.md`)
-- [ ] 4. O botão Salvar sessão faz commit e push no GitHub privado
+- [x] 4. O botão Salvar sessão faz commit e push no GitHub privado
 - [ ] 5. Restaurar um projeto do GitHub numa pasta limpa e abrir no app funciona
 
 ## Regras e restrições
@@ -41,7 +41,7 @@ Tabela editável. O gerente só decide quando nenhuma regra se aplica.
 Segunda opinião: decisão difícil de desfazer; segurança, dados pessoais ou dinheiro; insegurança ou mais de um caminho razoável; duas ou três tentativas falhas; discordância de um pedido do Lohran. No máximo duas rodadas (uma na Fase 1); o gerente resume e o Lohran decide.
 
 ## Status atual
-Fase 1: app nativo para Mac. Em 10/12 o Lohran trocou a aplicação web por um app em Swift, só para Mac na primeira versão. Continuam valendo o formato `hub/` e o protótipo das telas (`docs/prototipo-marco-1.md`). O monorepo TypeScript (F1-04) foi removido e o projeto Swift criado (F1-20). Arquitetura nova (F1-19) aprovada (`docs/arquitetura.md`). Configuração pronta (F1-05). Projetos prontos e testados pelo Lohran (F1-07); git e GitHub configurados no Mac todo. Detecção das CLIs pronta (F1-08). Terminal embutido (F1-09) aguardando o teste do Lohran. Editor de contexto (F1-10) aguardando o teste; limite de uso das IAs pedido para o fim da fase (F1-21). Salvar sessão (F1-11) aguardando o teste. Próxima: F1-17, telas do protótipo; teste de integração pedido para o fim (F1-22). Há um marco futuro de integrações e extensões ao estilo do VS Code, fora da Fase 1. Xcode instalado e certificado local `StarHub Local` criado.
+Fase 1: app nativo para Mac. Em 10/12 o Lohran trocou a aplicação web por um app em Swift, só para Mac na primeira versão. Continuam valendo o formato `hub/` e o protótipo das telas (`docs/prototipo-marco-1.md`). O monorepo TypeScript (F1-04) foi removido e o projeto Swift criado (F1-20). Arquitetura nova (F1-19) aprovada (`docs/arquitetura.md`). Configuração pronta (F1-05). Projetos prontos e testados pelo Lohran (F1-07); git e GitHub configurados no Mac todo. Detecção das CLIs pronta (F1-08). Terminal embutido (F1-09) aguardando o teste do Lohran. Editor de contexto (F1-10) aguardando o teste; limite de uso das IAs pedido para o fim da fase (F1-21). Salvar sessão e criação do repositório testados pelo Lohran (F1-11). Próxima: F1-17, telas do protótipo; teste de integração pedido para o fim (F1-22). Há um marco futuro de integrações e extensões ao estilo do VS Code, fora da Fase 1. Xcode instalado e certificado local `StarHub Local` criado.
 
 ## Forma de trabalhar
 Misto. As IAs consultam o Lohran antes de decisões difíceis de desfazer (arquitetura, banco, formato dos arquivos `hub/`, interface dos provedores, segurança e exposição de rede) e decidem o rotineiro sozinhas, entregando para revisão depois. Ao terminar uma tarefa, a IA resume o que mudou em até 5 linhas e aponta as decisões tomadas no caminho.
