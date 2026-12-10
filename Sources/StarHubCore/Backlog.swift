@@ -48,7 +48,7 @@ public enum Backlog {
                 columns = [:]
                 continue
             }
-            let cells = split(line)
+            let cells = Markdown.cells(line)
             if columns.isEmpty {
                 let names = cells.map { $0.lowercased() }
                 if names.contains("tarefa"), names.contains("status") {
@@ -66,14 +66,5 @@ public enum Backlog {
                 reason: cell("motivo"), acceptance: cell("aceite"), status: status, section: section))
         }
         return tasks
-    }
-
-    /// Células de uma linha, respeitando `\|`.
-    private static func split(_ line: String) -> [String] {
-        let mark = "\u{1}"
-        var body = line.replacingOccurrences(of: "\\|", with: mark).dropFirst()
-        if body.hasSuffix("|") { body = body.dropLast() }
-        return body.split(separator: "|", omittingEmptySubsequences: false)
-            .map { $0.replacingOccurrences(of: mark, with: "|").trimmingCharacters(in: .whitespaces) }
     }
 }

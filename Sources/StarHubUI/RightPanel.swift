@@ -37,14 +37,8 @@ struct RightPanel: View {
                 .font(Theme.mono)
                 .foregroundStyle(Theme.muted)
                 .padding(10)
-            ScrollView {
-                Text(text ?? "Arquivo não encontrado.")
-                    .font(.custom("Menlo", size: 11.5))
-                    .textSelection(.enabled)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .padding(10)
-            }
-            .background(Theme.background)
+            MarkdownView(text: text ?? "Arquivo não encontrado.")
+                .id(path)
         }
         .frame(maxHeight: .infinity)
     }

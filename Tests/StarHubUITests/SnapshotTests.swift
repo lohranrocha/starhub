@@ -64,5 +64,20 @@ func imagensDasTelas() async throws {
     try await shoot("4-foco")
     model.selectedProject = nil
     try await shoot("5-projetos")
+
+    // O painel formatado, com os arquivos deste repositório como amostra.
+    let repository = URL(filePath: #filePath).deletingLastPathComponent().appending(path: "../..").standardizedFileURL
+    for file in ["contexto", "backlog", "decisoes"] {
+        try FileManager.default.removeItem(at: project.url.appending(path: "hub/\(file).md"))
+        try FileManager.default.copyItem(
+            at: repository.appending(path: "hub/\(file).md"), to: project.url.appending(path: "hub/\(file).md"))
+    }
+    model.selectedProject = "starhub"
+    model.showingPanel = true
+    await model.refresh()
+    for (index, section) in PanelSection.allCases.enumerated() {
+        model.panelSection = section
+        try await shoot("\(6 + index)-\(section.rawValue)")
+    }
     await model.store.terminateAll()
 }

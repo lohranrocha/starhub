@@ -8,6 +8,8 @@ package struct ContentView: View {
 
     package init(model: AppModel) { self.model = model }
 
+    @AppStorage("larguraDoPainel") private var panelWidth = 332.0
+
     package var body: some View {
         @Bindable var model = model
         VStack(spacing: 0) {
@@ -18,8 +20,8 @@ package struct ContentView: View {
                 Hairline(vertical: true)
                 center.frame(maxWidth: .infinity, maxHeight: .infinity)
                 if let project = model.project, model.showingPanel {
-                    Hairline(vertical: true)
-                    RightPanel(model: model, project: project).frame(width: 332)
+                    ResizeHandle(width: $panelWidth)
+                    RightPanel(model: model, project: project).frame(width: panelWidth)
                 }
             }
         }

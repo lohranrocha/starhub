@@ -91,7 +91,7 @@ struct BoardView: View {
     private func card(_ task: BacklogTask) -> some View {
         VStack(alignment: .leading, spacing: 6) {
             Text(task.id).font(Theme.mono).foregroundStyle(Theme.subtle)
-            Text(task.title).font(.system(size: 12, weight: .semibold)).lineLimit(4).multilineTextAlignment(.leading)
+            Text(MarkdownView.styled(task.title)).font(.system(size: 12, weight: .semibold)).lineLimit(4).multilineTextAlignment(.leading)
             chip(task)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -133,7 +133,7 @@ struct BoardView: View {
                 Spacer()
                 chip(task)
             }
-            Text(task.title).font(.system(size: 17, weight: .semibold))
+            Text(MarkdownView.styled(task.title)).font(.system(size: 17, weight: .semibold))
             field("Motivo", task.reason)
             field("Critério de aceite", task.acceptance)
             HStack {
@@ -150,7 +150,7 @@ struct BoardView: View {
     private func field(_ title: String, _ value: String) -> some View {
         VStack(alignment: .leading, spacing: 3) {
             Text(title).font(.system(size: 11.5, weight: .semibold)).foregroundStyle(Theme.muted)
-            Text(value.isEmpty ? "Não informado" : value).fixedSize(horizontal: false, vertical: true)
+            Text(MarkdownView.styled(value.isEmpty ? "Não informado" : value)).fixedSize(horizontal: false, vertical: true)
         }
     }
 }

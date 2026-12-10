@@ -13,6 +13,8 @@ struct ContextEditorView: View {
     let model: AppModel
     let project: ProjectSummary
     @State private var problem: ContextSaveError?
+    /// Abre para ler; escrever é um clique.
+    @State private var editing = false
 
     var body: some View {
         Group {
@@ -22,7 +24,10 @@ struct ContextEditorView: View {
                 Text("Sem hub/contexto.md").foregroundStyle(Theme.muted).frame(maxWidth: .infinity, maxHeight: .infinity)
             }
         }
-        .task(id: project.url) { model.loadDraft(project) }
+        .task(id: project.url) {
+            editing = false
+            model.loadDraft(project)
+        }
         .alert(
             title, isPresented: Binding(get: { problem != nil }, set: { if !$0 { problem = nil } }), presenting: problem
         ) { problem in
@@ -53,13 +58,20 @@ struct ContextEditorView: View {
                     .foregroundStyle(draft.isDirty ? Theme.warning : Theme.success)
             }
             .padding(10)
-            MarkdownEditor(text: Binding(
-                get: { model.drafts[project.url]?.text ?? "" },
-                set: { model.drafts[project.url]?.text = $0 }))
-                .id(project.url)
+            if editing {
+                MarkdownEditor(text: Binding(
+                    get: { model.drafts[project.url]?.text ?? "" },
+                    set: { model.drafts[project.url]?.text = $0 }))
+                    .id(project.url)
+            } else {
+                MarkdownView(text: draft.text).id(project.url)
+            }
             HStack {
-                Text("Atualiza CLAUDE.md e AGENTS.md").font(Theme.small).foregroundStyle(Theme.subtle)
+                Text("Gera CLAUDE e AGENTS").lineLimit(1).help("Salvar atualiza CLAUDE.md e AGENTS.md").font(Theme.small).foregroundStyle(Theme.subtle)
                 Spacer()
+                Button(editing ? "Ver formatado" : "Editar") { editing.toggle() }
+                    .keyboardShortcut("e")
+                    .buttonStyle(HubButtonStyle(active: editing))
                 Button("Salvar") { save() }
                     .keyboardShortcut("s")
                     .buttonStyle(HubButtonStyle())
