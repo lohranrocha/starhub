@@ -159,6 +159,9 @@ public enum UsageReader {
         process.standardOutput = output
         process.standardError = FileHandle.nullDevice
         try process.run()
+        // Se o Codex fechar antes de ler, a escrita falha com erro em vez de o sinal derrubar o app.
+        // Só neste descritor: ignorar o SIGPIPE no processo seria herdado pelas CLIs.
+        _ = fcntl(input.fileHandleForWriting.fileDescriptor, F_SETNOSIGPIPE, 1)
         let pid = process.processIdentifier
         let watchdog = Task {
             try await Task.sleep(for: .seconds(20))

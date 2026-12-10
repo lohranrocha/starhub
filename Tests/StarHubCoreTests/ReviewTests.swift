@@ -218,3 +218,11 @@ private func repository() async throws -> (root: URL, project: URL, remote: URL,
     #expect(catalog.gitignores == ["Swift", "Node"])
     #expect(catalog.licenses == [License(key: "mit", name: "MIT License")])
 }
+
+/// Um `codex` que sai sem ler não pode derrubar o app (sinal 13, SIGPIPE).
+@Test func codexQueFechaCedoNaoDerrubaOApp() async {
+    for _ in 0..<150 {
+        let result = await UsageReader.read(.codex, executable: URL(filePath: "/usr/bin/true"), environment: [:])
+        #expect((try? result.get()) == nil)
+    }
+}
