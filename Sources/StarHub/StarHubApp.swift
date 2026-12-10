@@ -4,15 +4,21 @@ import SwiftUI
 @main
 struct StarHubApp: App {
     @NSApplicationDelegateAdaptor private var delegate: AppDelegate
+    @State private var model = AppModel()
 
     var body: some Scene {
         // Janela única (docs/arquitetura.md, seção 4).
         Window("StarHub", id: "principal") {
-            ContentView()
+            ContentView(model: model)
                 .preferredColorScheme(.dark)
                 .frame(minWidth: 960, minHeight: 600)
         }
         .defaultSize(width: 1440, height: 900)
+
+        Settings {
+            SettingsView(model: model)
+                .preferredColorScheme(.dark)
+        }
     }
 }
 
