@@ -44,7 +44,7 @@ Tabela editável. O gerente só decide quando nenhuma regra se aplica.
 Segunda opinião: decisão difícil de desfazer; segurança, dados pessoais ou dinheiro; insegurança ou mais de um caminho razoável; duas ou três tentativas falhas; discordância de um pedido do Lohran. No máximo duas rodadas (uma no Marco 1); o gerente resume e o Lohran decide.
 
 ## Status atual
-Fase 1: Esqueleto do Hub, Marco 1 (usável no Mac). Repositório no GitHub (F1-01 feita); nenhum código ainda. Maestro (F1-00) funcionando, em revisão. Pesquisa do Windows feita (F1-03): recomenda WSL2. Arquitetura (F1-02) aprovada. Em andamento: F1-18, protótipo visual das telas, que dá a direção da interface antes do código (F1-04). O Gemini agora entra pelo Antigravity CLI (`agy`), no lugar do Gemini CLI. Codex sem cota até 10/12: todas as tarefas de implementação estão com o Claude.
+Fase 1: Esqueleto do Hub, Marco 1 (usável no Mac). Repositório no GitHub (F1-01 feita); nenhum código ainda. Maestro (F1-00) funcionando, em revisão. Pesquisa do Windows feita (F1-03): recomenda WSL2. Arquitetura (F1-02) aprovada. Protótipo das telas aprovado (F1-18, `docs/prototipo-marco-1.md`). Em andamento: F1-04, montagem do monorepo. O Gemini agora entra pelo Antigravity CLI (`agy`), no lugar do Gemini CLI. Codex sem cota até 10/12: todas as tarefas de implementação estão com o Claude.
 
 ## Forma de trabalhar
 Misto. As IAs consultam o Lohran antes de decisões difíceis de desfazer (arquitetura, banco, formato dos arquivos `hub/`, interface dos provedores, segurança e exposição de rede) e decidem o rotineiro sozinhas, entregando para revisão depois. Ao terminar uma tarefa, a IA resume o que mudou em até 5 linhas e aponta as decisões tomadas no caminho.

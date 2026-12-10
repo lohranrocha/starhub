@@ -716,11 +716,13 @@ Cada uma pede o aval do Lohran. A recomendação está marcada.
 
 Só para o navegador do Mac; o layout de celular fica para a F1-12 e a F1-13. Base da F1-17. Rotas: `/login`, `/` (projetos) e `/p/:slug` (projeto, com a aba na URL). CSS simples, fonte do sistema, sem biblioteca de componentes.
 
+O visual, os tokens e o layout seguem `docs/prototipo-marco-1.md` (F1-18, aprovado).
+
 | Tela | O que tem | Chama |
 | --- | --- | --- |
 | Login | Campo de senha e Entrar. Com limite de tentativas, mostra quanto falta esperar | `GET /api/auth/me` ao abrir; `POST /api/auth/login` |
 | Projetos | Lista dos projetos, com aviso para os sem `hub/` ou sem git. Novo projeto: nome, slug sugerido e editável, URL do GitHub opcional. Status das três IAs, com como instalar a que falta. Avisos do sistema fixos no topo | `GET /api/projects`, `POST /api/projects`, `GET /api/providers`, `GET /api/system` |
-| Projeto | Cabeçalho com nome, branch, arquivos alterados e commits não enviados. Um cartão por IA com Abrir e Continuar última conversa (desligados se a CLI falta), indicando se já há sessão rodando. Abas Terminal, Contexto, Backlog e Decisões (as duas últimas só leitura). Botão Salvar sessão | `GET /api/projects/:slug`, `GET /api/sessions`, `POST /api/projects/:slug/sessions`, `GET .../hub/:file` |
+| Projeto | Três colunas: projetos e sessões abertas; centro com a aba fixa Quadro (só leitura, 5 colunas de `hub/backlog.md`, filtros por marco e IA, detalhe do cartão) e uma aba por sessão, com Nova sessão (abrir nova ou continuar última; desligado se a CLI falta) e Dividir (2 terminais); painel recolhível com Contexto, Backlog e Decisões (as duas últimas só leitura), resumo do git e Salvar sessão | `GET /api/projects`, `GET /api/projects/:slug`, `GET /api/providers`, `GET /api/sessions`, `POST /api/projects/:slug/sessions`, `GET .../hub/:file` |
 | Terminal | xterm.js ocupando a aba, com a IA e o estado no topo. Encerrar, com confirmação. Avisos de sessão aberta em outro aparelho (com Assumir), de sessão encerrada e de reconexão | WebSocket `/ws/terminal/:id`; `DELETE /api/sessions/:id` |
 | Editor de contexto | Editor de texto monoespaçado e Salvar. Em 409 `conflict`, oferece recarregar. Em 409 `generated_edited`, mostra o conteúdo dos gerados editados e as duas saídas (copiar para o contexto ou sobrescrever) | `GET` e `PUT /api/projects/:slug/hub/contexto` |
 | Salvar sessão | Mensagem opcional e confirmar. Mostra o commit e o push separados, com a mensagem de erro se o push falhar | `POST /api/projects/:slug/save` |

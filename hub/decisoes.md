@@ -2,6 +2,11 @@
 
 Entradas novas sempre no topo.
 
+## 2026-12-09 · Protótipo aprovado: Clean & Premium, no Starpoint (F1-18)
+- Contexto: o plano grátis do Paper atingiu o limite semanal durante a prototipagem. O Lohran passou para o Starpoint, app próprio, via MCP.
+- Decisão: direção Clean & Premium (macOS). Tela do projeto em 3 colunas (projetos e sessões, terminais em abas ou divididos, contexto e git recolhível), sem cartões por IA. Aba fixa `Quadro`, só leitura, montada de `hub/backlog.md`. Detalhes em `docs/prototipo-marco-1.md`; seção 8 de `docs/arquitetura.md` ajustada. Contratos da API não mudam.
+- Quem opinou: Gemini prototipou; Lohran escolheu.
+
 ## 2026-12-08 · Protótipo das telas (F1-18) no Paper, feito pelo Gemini
 - Contexto: o Lohran quer definir componentes, ver todas as telas e o fluxo, sempre com 3 direções visuais e antes/depois, no Paper (paper.design) via MCP.
 - Opções: Claude pelo MCP do Paper (integração oficial); Gemini pelo `agy` com o mesmo MCP.
