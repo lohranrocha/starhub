@@ -1,25 +1,18 @@
-# Dependências e builds
-node_modules/
-dist/
+# Builds
+.build/
 build/
-coverage/
+.swiftpm/
+xcuserdata/
 
 # Segredos: nunca no repositório
 .env
 .env.*
 !.env.example
-
-# Índice local do Hub (reconstruído a partir dos arquivos)
-*.sqlite
-*.sqlite3
-*.db
+*.pem
+*.key
 
 # Sistema
 .DS_Store
-Thumbs.db
 
 # Saídas do maestro
 .maestro/
-
-# TypeScript
-*.tsbuildinfo

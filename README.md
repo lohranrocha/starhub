@@ -1,25 +1,26 @@
 # StarHub
 
-App pessoal que reúne Claude Code, Codex e Gemini CLI em torno de projetos, usando só as CLIs oficiais e o login das assinaturas. Sem API, sem custo por token.
+App nativo de macOS, de uso pessoal, que reúne Claude Code, Codex e Antigravity CLI (`agy`, modelos Gemini) em torno de projetos, usando só as CLIs oficiais e o login das assinaturas. Sem API, sem custo por token.
 
-**Status:** Fase 1 (Esqueleto do Hub), ainda sem código. A instalação será documentada aqui na tarefa F1-14.
+## Desenvolvimento
+
+Requer macOS 26 ou mais novo e Xcode.
+
+```bash
+swift test                      # testes
+scripts/montar-app.sh --abrir   # monta build/StarHub.app e abre
+```
+
+Antes do primeiro build, aponte o sistema para o Xcode (uma vez): `sudo xcode-select -s /Applications/Xcode.app`.
+
+**Assinatura:** em Acesso às Chaves, menu Assistente de Certificado, "Criar um Certificado", com o nome `StarHub Local`, tipo "Raiz autoassinada" e uso "Assinatura de código". Sem ele o script usa assinatura avulsa, e o macOS volta a pedir permissões a cada compilação.
 
 ## Onde está cada coisa
 
 - `hub/contexto.md`: objetivo, regras e status. Fonte única do projeto.
-- `hub/backlog.md`: tarefas da fase, com a IA recomendada para cada uma.
+- `hub/backlog.md`: tarefas da fase.
 - `hub/decisoes.md`: diário de decisões.
-- `docs/visao-e-especificacao-fase-1.md`: visão e especificação da Fase 1.
-- `docs/padroes.md`: padrões de código, segurança e portabilidade.
-- `CLAUDE.md`, `AGENTS.md`, `GEMINI.md`: gerados a partir de `hub/contexto.md`. Não edite à mão.
-
-## Desenvolvimento
-
-Requer Node 24 (`.nvmrc`).
-
-```bash
-npm install
-npm run dev        # servidor em 127.0.0.1:4310 e interface em http://localhost:5173
-npm run lint && npm run typecheck && npm test
-npm run build && npm start   # produção: tudo em http://127.0.0.1:4310
-```
+- `docs/arquitetura.md`: como o app é construído.
+- `docs/prototipo-marco-1.md`: visual aprovado.
+- `docs/padroes.md`: padrões de código e segurança.
+- `CLAUDE.md` e `AGENTS.md`: gerados a partir de `hub/contexto.md`. Não edite à mão.
