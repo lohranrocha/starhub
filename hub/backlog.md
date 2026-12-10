@@ -37,6 +37,12 @@ Em 10/12 a Fase 1 passou a ser um app nativo em Swift, só para Mac (ver `deciso
 - O Claude concentra a implementação da Fase 1. Se a cota dele apertar, o maestro para e avisa antes de seguir.
 - 2026-12-08: a primeira chamada da F1-03 parou. O Gemini CLI está autenticado por chave de API (`gemini-api-key`), não pelo login da assinatura, e recebeu 429 (cota do AI Studio) nas buscas. O maestro passou a chamar o Gemini pelo `agy` (login da assinatura); cota semanal do Gemini em 42%, renova em 12/12.
 
+## Fase 2: gerente dentro do app (a detalhar)
+
+| ID | Tarefa | IA | Motivo | Aceite | Status |
+| --- | --- | --- | --- | --- | --- |
+| F2-01 | Verificar os termos das três empresas para um app gratuito distribuído, inclusive o modo automático | Gemini | pesquisa; um "não" muda o desenho do gerente | `docs/pesquisa-termos.md` com o que é permitido, proibido ou incerto, com fontes | revisão |
+
 ## Depois da Fase 1: gerente e roteamento no Hub
 
 Prioridade logo após a Fase 1, antes de qualquer port: levar o maestro para dentro do Hub, com a tabela de roteamento, os briefings, a segunda opinião e as paradas para decisão na interface. Será detalhado quando a Fase 1 fechar.

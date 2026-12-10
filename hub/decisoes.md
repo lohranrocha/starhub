@@ -2,6 +2,14 @@
 
 Entradas novas sempre no topo.
 
+## 2026-12-10 · O StarHub passa a ser para distribuir; modo de trabalho à escolha
+- Contexto: começo do detalhamento do gerente.
+- Decisão: o usuário escolhe entre acompanhar as IAs passo a passo (padrão) ou deixar com elas. E o Lohran quer distribuir o app, o que substitui o "uso pessoal, sem planos de virar produto".
+- Público (decidido na sequência): o público em geral, de graça.
+- Ordem: o gerente primeiro, a distribuição depois.
+- Em aberto: instalador e assinatura da Apple; primeira configuração; termos de uso de cada IA num app distribuído (a pesquisa de 2026-12-08 olhou só o uso individual).
+- Quem opinou: Lohran decidiu.
+
 ## 2026-12-10 · Versionamento por fase
 - Contexto: o Lohran quer versionamento do projeto como um todo, fase a fase.
 - Decisão: commits e push durante a fase; no aceite, uma tag anotada (`fase-1`, `fase-2`…) enviada ao GitHub.

@@ -8,7 +8,7 @@
 Reunir Claude Code, Codex e Antigravity CLI (`agy`, modelos Gemini) num app pessoal e nativo para macOS, com os projetos no centro, usando só as CLIs oficiais e o login das assinaturas.
 
 ## Para quem e por quê
-Para o Lohran, uso pessoal, um único usuário, sem planos de virar produto. Hoje o contexto de cada projeto fica espalhado nos chats de três empresas e é preciso repetir tudo a cada troca de IA. O StarHub guarda contexto, decisões e backlog em arquivos do próprio projeto e abre qualquer uma das três IAs na pasta certa. A primeira versão é só para Mac e precisa ter acabamento premium; celular e Windows vêm depois. A prioridade é ter o Hub em uso o quanto antes para programar outros sistemas.
+Começou como uso pessoal do Lohran; em 10/12 passou a ser para distribuir de graça ao público em geral. Cada pessoa usa as próprias assinaturas. Hoje o contexto de cada projeto fica espalhado nos chats de três empresas e é preciso repetir tudo a cada troca de IA. O StarHub guarda contexto, decisões e backlog em arquivos do próprio projeto e abre qualquer uma das três IAs na pasta certa. A primeira versão é só para Mac e precisa ter acabamento premium; celular e Windows vêm depois. A prioridade é ter o Hub em uso o quanto antes para programar outros sistemas.
 
 ## Pronto da primeira versão (Fase 1: app para Mac)
 - [x] 1. Criar um projeto pelo app gera a pasta, o repositório git e os arquivos `hub/`
