@@ -18,8 +18,13 @@ public struct Usage: Equatable, Sendable {
 
     public init(windows: [UsageWindow]) { self.windows = windows }
 
-    /// A janela mais gasta: é a que manda.
-    public var tightest: UsageWindow? { windows.max { $0.usedPercent < $1.usedPercent } }
+    /// A janela de 5 horas, a que o rodapé mostra.
+    public var fiveHour: UsageWindow? { windows.first { $0.label == "5 horas" } }
+
+    /// A semana quase no fim (90% ou mais) precisa aparecer mesmo com as 5 horas folgadas.
+    public var weekAlert: UsageWindow? {
+        windows.filter { $0.label.hasPrefix("Semana") && $0.usedPercent >= 90 }.max { $0.usedPercent < $1.usedPercent }
+    }
 
     /// Esgotado: quando volta a dar para usar (a última renovação entre as janelas cheias).
     public var blockedUntil: Date? {

@@ -14,7 +14,18 @@ private func date(_ iso: String) -> Date { ISO8601DateFormatter().date(from: iso
         UsageWindow(label: "Semana", usedPercent: 34, resetsAt: date("2026-12-13T21:00:00Z")),
         UsageWindow(label: "Semana (Sonnet)", usedPercent: 0, resetsAt: nil),
     ])
-    #expect(usage.tightest?.label == "Semana")
+    // O rodapé mostra as 5 horas, mesmo com a semana mais gasta.
+    #expect(usage.fiveHour?.usedPercent == 20)
+    #expect(usage.weekAlert == nil)
+}
+
+@Test func semanaQuaseNoFimAparece() {
+    let usage = Usage(windows: [
+        UsageWindow(label: "5 horas", usedPercent: 0, resetsAt: nil),
+        UsageWindow(label: "Semana", usedPercent: 93, resetsAt: nil),
+    ])
+    #expect(usage.fiveHour?.usedPercent == 0)
+    #expect(usage.weekAlert?.usedPercent == 93)
 }
 
 @Test func renovacaoDepoisDaViradaDoAno() throws {

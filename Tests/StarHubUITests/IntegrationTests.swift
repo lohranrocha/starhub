@@ -141,8 +141,8 @@ struct Sandbox {
     #expect(restored.drafts[again.url]?.text.contains("Linha do teste.") == true)
 
     // Os limites aparecem para as três, e a esgotada diz quando volta.
-    #expect((try? model.usage[.claude]?.get())?.tightest?.usedPercent == 83)
-    #expect((try? model.usage[.codex]?.get())?.tightest?.usedPercent == 12)
+    #expect((try? model.usage[.claude]?.get())?.fiveHour?.usedPercent == 41)
+    #expect((try? model.usage[.codex]?.get())?.fiveHour?.usedPercent == 12)
     #expect((try? model.usage[.gemini]?.get())?.blockedUntil != nil)
 
     // Encerrar não deixa processo.

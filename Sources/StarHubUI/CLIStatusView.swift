@@ -9,7 +9,7 @@ struct CLIStatusView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
             HStack {
-                Text("Limites de uso").font(.system(size: 11, weight: .semibold)).foregroundStyle(Theme.muted)
+                Text("Uso nas últimas 5 horas").font(.system(size: 11, weight: .semibold)).foregroundStyle(Theme.muted)
                 Spacer()
                 Button {
                     Task { await model.detectCLIs() }
@@ -56,8 +56,14 @@ private struct CLIRow: View {
                         .font(.system(size: 11).monospacedDigit())
                         .foregroundStyle(known?.blockedUntil == nil ? Theme.muted : Theme.warning)
                 }
-                if let used = known?.tightest?.usedPercent {
+                if let used = known?.fiveHour?.usedPercent {
                     bar(used)
+                }
+                if let week = known?.weekAlert, known?.blockedUntil == nil {
+                    Text("semana em \(week.usedPercent)%")
+                        .font(.system(size: 10.5))
+                        .foregroundStyle(Theme.warning)
+                        .frame(maxWidth: .infinity, alignment: .trailing)
                 }
             }
             .contentShape(.rect)
@@ -97,7 +103,7 @@ private struct CLIRow: View {
                 // Passada a hora, a próxima consulta traz o número novo.
                 return until > now ? "renova em \(Usage.remaining(until: until, from: now))" : "renovando…"
             }
-            if let window = known?.tightest { return "\(window.usedPercent)% usado" }
+            if let window = known?.fiveHour { return "\(window.usedPercent)% usado" }
             return usage == nil ? "…" : "sem dado"
         }
     }

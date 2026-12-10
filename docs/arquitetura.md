@@ -187,7 +187,7 @@ Os dois têm o mesmo conteúdo. O `CLAUDE.md` é lido pelo Claude Code; o `AGENT
 
 ### Limites de uso (F1-21)
 
-O rodapé mostra o uso de cada assinatura, lido na abertura e a cada 5 minutos, sem gastar cota: `claude -p /usage` (só a resposta do comando local é aceita; sem salvar sessão e sem MCP), `agy usage` (só os modelos Gemini) e `account/rateLimits/read` do `codex app-server`, que é experimental e vive apenas durante a consulta. São janelas de 5 horas e de 1 semana; esgotado, aparece o tempo até renovar.
+O rodapé mostra o uso de cada assinatura, lido na abertura e a cada 5 minutos, sem gastar cota: `claude -p /usage` (só a resposta do comando local é aceita; sem salvar sessão e sem MCP), `agy usage` (só os modelos Gemini) e `account/rateLimits/read` do `codex app-server`, que é experimental e vive apenas durante a consulta. O rodapé mostra a janela de 5 horas (pedido do Lohran); a da semana aparece nos detalhes, e no rodapé só a partir de 90%. Esgotada qualquer uma, aparece o tempo até renovar.
 
 ## 6. Salvar sessão
 
