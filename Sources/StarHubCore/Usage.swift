@@ -46,7 +46,7 @@ public enum UsageReader {
         public let message: String
     }
 
-    public static func read(_ id: ProviderID, executable: URL, environment: [String: String]) async throws(Unavailable) -> Usage {
+    public static func read(_ id: ProviderID, executable: URL, environment: [String: String]) async -> Result<Usage, Unavailable> {
         let environment = ShellEnvironment.forCLI(environment)
         // Pasta neutra: a consulta não pode virar a "última conversa" de um projeto.
         let directory = FileManager.default.temporaryDirectory
@@ -63,11 +63,11 @@ public enum UsageReader {
             case .codex:
                 parseCodex(try await askCodex(executable, in: directory, environment: environment))
             }
-            if let usage, !usage.windows.isEmpty { return usage }
+            if let usage, !usage.windows.isEmpty { return .success(usage) }
         } catch {
-            throw Unavailable(message: "Não consegui consultar o \(id.displayName): \(error.localizedDescription)")
+            return .failure(Unavailable(message: "Não consegui consultar o \(id.displayName): \(error.localizedDescription)"))
         }
-        throw Unavailable(message: "O \(id.displayName) não informou o limite.")
+        return .failure(Unavailable(message: "O \(id.displayName) não informou o limite."))
     }
 
     // MARK: Claude

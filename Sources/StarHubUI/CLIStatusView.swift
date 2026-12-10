@@ -24,7 +24,9 @@ struct CLIStatusView: View {
             TimelineView(.periodic(from: .now, by: 60)) { context in
                 VStack(spacing: 7) {
                     ForEach(ProviderID.allCases, id: \.self) { id in
-                        CLIRow(id: id, result: model.clis[id], usage: model.usage[id], now: context.date)
+                        CLIRow(
+                            id: id, result: model.clis[id], usage: model.usage[id], readAt: model.usageReadAt,
+                            now: context.date)
                     }
                 }
             }
@@ -37,6 +39,7 @@ private struct CLIRow: View {
     let id: ProviderID
     let result: DetectResult?
     let usage: Result<Usage, UsageReader.Unavailable>?
+    let readAt: Date?
     let now: Date
     @State private var showingDetails = false
 
@@ -123,6 +126,9 @@ private struct CLIRow: View {
                             .font(.callout)
                             .foregroundStyle(.secondary)
                     }
+                }
+                if let readAt {
+                    Text("Lido às \(readAt.formatted(date: .omitted, time: .shortened))").font(.caption).foregroundStyle(.secondary)
                 }
             } else if case .failure(let problem) = usage {
                 Text(problem.message).foregroundStyle(Theme.warning)

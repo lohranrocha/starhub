@@ -48,11 +48,23 @@ public struct ShellEnvironment: Sendable {
     public static let billingKeys = [
         "ANTHROPIC_API_KEY", "ANTHROPIC_AUTH_TOKEN", "ANTHROPIC_BASE_URL", "OPENAI_API_KEY", "OPENAI_BASE_URL",
         "CODEX_API_KEY", "GEMINI_API_KEY", "GOOGLE_API_KEY", "GOOGLE_GENAI_USE_VERTEXAI", "GOOGLE_CLOUD_PROJECT",
+        "CLAUDE_CODE_USE_BEDROCK", "CLAUDE_CODE_USE_VERTEX",
+    ]
+
+    /// Marcas de uma sessão do Claude Code em andamento. Se o StarHub for aberto de dentro de uma,
+    /// as CLIs dele não podem se achar filhas dela.
+    public static let sessionMarkers = [
+        "CLAUDECODE", "CLAUDE_PID", "CLAUDE_EFFORT", "CLAUDE_CODE_ENTRYPOINT", "CLAUDE_CODE_SSE_PORT",
+        "CLAUDE_CODE_SESSION_ID", "CLAUDE_CODE_CHILD_SESSION", "CLAUDE_CODE_SESSION_ATTENDED",
+        "CLAUDE_CODE_MESSAGING_SOCKET", "CLAUDE_CODE_MESSAGING_TOKEN", "CLAUDE_CODE_CHILD_NOTES_DIR",
+        "CLAUDE_CODE_EXECPATH",
     ]
 
     /// O ambiente com que uma CLI é aberta: sem chaves de API e sem atualização automática.
     public static func forCLI(_ variables: [String: String]) -> [String: String] {
-        var result = variables.filter { !billingKeys.contains($0.key) && !$0.key.hasPrefix("STARHUB_") }
+        var result = variables.filter {
+            !billingKeys.contains($0.key) && !sessionMarkers.contains($0.key) && !$0.key.hasPrefix("STARHUB_")
+        }
         // Sem USER, o Claude Code não acha o login no chaveiro.
         if result["USER"] == nil { result["USER"] = NSUserName() }
         result["DISABLE_AUTOUPDATER"] = "1"

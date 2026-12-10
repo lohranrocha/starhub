@@ -76,7 +76,10 @@ func avisaQuandoOClaudeNaoUsaAAssinatura(status: String, warns: Bool) async thro
     let clis = try FakeCLIs()
     defer { clis.remove() }
     for id in ProviderID.allCases { try clis.add(id.executableName, "exit 0") }
-    let extra = ["GEMINI_API_KEY": "segredo", "ANTHROPIC_API_KEY": "segredo", "STARHUB_ROOT": "/x"]
+    let extra = [
+        "GEMINI_API_KEY": "segredo", "ANTHROPIC_API_KEY": "segredo", "STARHUB_ROOT": "/x",
+        "CLAUDECODE": "1", "CLAUDE_CODE_CHILD_SESSION": "1",
+    ]
 
     let gemini = try clis.provider(.gemini, extra: extra).launch(in: project, resume: true)
     #expect(gemini.arguments == ["--model", "gemini-4-neon-high", "--continue"])
@@ -84,6 +87,8 @@ func avisaQuandoOClaudeNaoUsaAAssinatura(status: String, warns: Bool) async thro
     #expect(gemini.environment["GEMINI_API_KEY"] == nil)
     #expect(gemini.environment["ANTHROPIC_API_KEY"] == nil)
     #expect(gemini.environment["STARHUB_ROOT"] == nil)
+    #expect(gemini.environment["CLAUDECODE"] == nil)
+    #expect(gemini.environment["CLAUDE_CODE_CHILD_SESSION"] == nil)
     #expect(gemini.environment["AGY_CLI_DISABLE_AUTO_UPDATE"] == "true")
 
     #expect(try clis.provider(.codex).launch(in: project, resume: true).arguments == ["resume", "--last", "--no-daemon", "-c", "check_for_update_on_startup=false"])

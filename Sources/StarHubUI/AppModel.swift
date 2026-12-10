@@ -21,6 +21,7 @@ package final class AppModel {
     package var showingNewProject = false
     private(set) var clis: [ProviderID: DetectResult] = [:]
     private(set) var usage: [ProviderID: Result<Usage, UsageReader.Unavailable>] = [:]
+    private(set) var usageReadAt: Date?
     private var shell: Task<ShellEnvironment, Never>?
     private var environment: [String: String]?
     let store = SessionStore()
@@ -105,15 +106,29 @@ package final class AppModel {
         await withTaskGroup(of: (ProviderID, Result<Usage, UsageReader.Unavailable>).self) { group in
             for (id, executable) in installed {
                 group.addTask {
-                    do throws(UsageReader.Unavailable) {
-                        return (id, .success(try await UsageReader.read(id, executable: executable, environment: environment)))
-                    } catch {
-                        return (id, .failure(error))
-                    }
+                    (id, await UsageReader.read(id, executable: executable, environment: environment))
                 }
             }
-            for await (id, result) in group { usage[id] = result }
+            for await (id, result) in group {
+                usage[id] = result
+                log(id, result)
+            }
         }
+        usageReadAt = .now
+    }
+
+    /// Anota cada leitura em `<rootDir>/logs/uso.log`, para conferir o que o app recebeu.
+    private func log(_ id: ProviderID, _ result: Result<Usage, UsageReader.Unavailable>) {
+        let reading = switch result {
+        case .success(let usage): usage.windows.map { "\($0.label)=\($0.usedPercent)%" }.joined(separator: " ")
+        case .failure(let problem): problem.message
+        }
+        let url = root.url.appending(path: "logs/uso.log")
+        let line = Data("\(Date.now.ISO8601Format()) \(id.executableName) \(reading)\n".utf8)
+        try? FileManager.default.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
+        // Recomeça quando passa de 100 KB.
+        let previous = (try? Data(contentsOf: url)) ?? Data()
+        try? ((previous.count > 100_000 ? Data() : previous) + line).write(to: url, options: .atomic)
     }
 
     private var catalog: Projects {
@@ -257,6 +272,8 @@ package final class AppModel {
         refreshProjects()
         readHub()
         await refreshGit()
+        // Ao voltar para o app, o número não pode ser velho.
+        if let usageReadAt, Date.now.timeIntervalSince(usageReadAt) > 60 { await refreshUsage() }
     }
 
     func readHub() {
