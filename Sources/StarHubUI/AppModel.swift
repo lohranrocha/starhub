@@ -197,6 +197,35 @@ package final class AppModel {
         }
     }
 
+    /// Abre outra IA só para revisar. Numa sessão que já roda não dá para garantir a leitura.
+    func review(_ prompt: String, with id: ProviderID, in project: ProjectSummary) {
+        let prompt = Assignment.safe(prompt)
+        guard !prompt.isEmpty, let environment else { return }
+        let key = TerminalSession.ID(project: project.url, kind: .ai(id))
+        guard store.session(key)?.isRunning != true else {
+            sessionError = "Encerre a sessão do \(id.displayName) antes: a revisão abre em modo de leitura."
+            return
+        }
+        let provider = CLIProvider(id: id, config: config, environment: environment)
+        do {
+            try store.open(key, projectName: project.name, config: config) {
+                try provider.launch(in: project.url, resume: false, prompt: prompt, readOnly: true)
+            }
+            tab[project.url] = .ai(id)
+        } catch {
+            sessionError = error.localizedDescription
+        }
+    }
+
+    var installedProviders: [ProviderID] {
+        ProviderID.allCases.filter { if case .installed = clis[$0] { true } else { false } }
+    }
+
+    func suggestedReviewer(author: ProviderID?) -> ProviderID? {
+        let known = usage.compactMapValues { try? $0.get() }
+        return Assignment.reviewer(author: author, available: installedProviders, usage: known)
+    }
+
     func suggestion(for task: BacklogTask) -> Assignment.Suggestion {
         let context = project.flatMap { ProjectContext.read($0.url) } ?? ""
         return Assignment.suggest(for: task, rules: Assignment.rules(from: context))

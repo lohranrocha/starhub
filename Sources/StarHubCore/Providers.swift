@@ -51,7 +51,8 @@ public protocol Provider: Sendable {
     var id: ProviderID { get }
     func detect() async -> DetectResult
     /// `prompt` é a primeira mensagem, enviada assim que a CLI abre.
-    func launch(in project: URL, resume: Bool, prompt: String?) throws -> TerminalLaunch
+    /// `readOnly` usa o modo de leitura da própria CLI, para revisar sem alterar.
+    func launch(in project: URL, resume: Bool, prompt: String?, readOnly: Bool) throws -> TerminalLaunch
 }
 
 public struct ProviderMissing: Error, Equatable, LocalizedError {
@@ -139,7 +140,7 @@ public struct CLIProvider: Provider {
         }
     }
 
-    public func launch(in project: URL, resume: Bool, prompt: String? = nil) throws -> TerminalLaunch {
+    public func launch(in project: URL, resume: Bool, prompt: String? = nil, readOnly: Bool = false) throws -> TerminalLaunch {
         guard let executable else { throw ProviderMissing(id: id) }
         let arguments: [String] = switch id {
         case .claude: resume ? ["--continue"] : []
@@ -149,9 +150,15 @@ public struct CLIProvider: Provider {
         // O config.json já recusa modelo que não seja Gemini.
         case .gemini: ["--model", settings.model ?? "gemini-4-neon-high"] + (resume ? ["--continue"] : [])
         }
+        let readOnlyFlags: [String] = switch id {
+        case .claude: ["--permission-mode", "plan"]
+        case .codex: ["--sandbox", "read-only"]
+        case .gemini: ["--mode", "plan"]
+        }
+        let guardrail = readOnly ? readOnlyFlags : []
         // O texto vai como um argumento único, nunca dentro de um comando.
         let first: [String] = prompt.map { id == .gemini ? ["--prompt-interactive", $0] : [$0] } ?? []
         return TerminalLaunch(
-            executable: executable, arguments: arguments + first, environment: environment, directory: project)
+            executable: executable, arguments: arguments + guardrail + first, environment: environment, directory: project)
     }
 }

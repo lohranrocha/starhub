@@ -64,6 +64,32 @@ public enum Assignment {
         return safe(lines.joined(separator: "\n"))
     }
 
+    /// Quem revisa: nunca a autora; entre as que podem, a menos usada nas 5 horas.
+    public static func reviewer(
+        author: ProviderID?, available: [ProviderID], usage: [ProviderID: Usage]
+    ) -> ProviderID? {
+        available
+            .filter { $0 != author && usage[$0]?.blockedUntil == nil }
+            .min { (usage[$0]?.fiveHour?.usedPercent ?? 50) < (usage[$1]?.fiveHour?.usedPercent ?? 50) }
+    }
+
+    /// O pedido de segunda opinião.
+    public static func review(of task: BacklogTask, author: ProviderID?) -> String {
+        var lines = ["Segunda opinião sobre a tarefa \(task.id): \(task.title)"]
+        if let author { lines.append("Quem fez: \(author.displayName).") }
+        if !task.acceptance.isEmpty { lines.append("Pronto quando: \(task.acceptance)") }
+        lines += [
+            "",
+            "Leia hub/contexto.md, hub/backlog.md e hub/decisoes.md. Depois veja o que mudou no projeto: "
+                + "os arquivos alterados e ainda não commitados e os últimos commits.",
+            "Procure erros, riscos de segurança, perda de dados e o que não cumpre o aceite. Estilo não interessa.",
+            "Não altere nenhum arquivo, não faça commit e não escreva um plano de implementação.",
+            "Responda com no máximo 8 problemas reais, do mais grave ao menor, cada um com o arquivo, como "
+                + "provocar e a correção sugerida. Se estiver tudo certo, diga isso.",
+        ]
+        return safe(lines.joined(separator: "\n"))
+    }
+
     /// Um projeto que ainda está com o texto de exemplo do modelo.
     public static func needsPlan(context: String) -> Bool {
         context.contains("_Em uma ou duas frases, o que este projeto quer alcançar._")

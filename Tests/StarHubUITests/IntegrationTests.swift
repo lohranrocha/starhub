@@ -181,6 +181,17 @@ func clisDeVerdadeMostramTexto() async throws {
     }
     await model.store.terminateAll()
 
+    // A revisão, com o modo de leitura de cada CLI: a opção tem de ser aceita.
+    for id in ProviderID.allCases {
+        await model.close(.init(project: project.url, kind: .ai(id)))
+        model.review("Responda apenas: ok", with: id, in: project)
+        let session = try #require(model.store.session(.init(project: project.url, kind: .ai(id))))
+        let drew = await wait(30) { screen(session).filter(\.isLetter).count > 40 }
+        try? await Task.sleep(for: .seconds(4))
+        #expect(drew && session.isRunning, "\(id.executableName) em modo de leitura: \(screen(session))")
+    }
+    await model.store.terminateAll()
+
     // Os limites de uso, pelos comandos de cada CLI.
     for id in ProviderID.allCases {
         let usage = try #require(model.usage[id], "\(id.executableName) sem consulta")

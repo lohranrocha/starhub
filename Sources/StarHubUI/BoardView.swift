@@ -9,6 +9,7 @@ struct BoardView: View {
     @State private var section: String?
     @State private var owners: Set<ProviderID> = []
     @State private var opened: BacklogTask?
+    @State private var secondOpinion = true
 
     private var sections: [String] {
         tasks.map(\.section).reduce(into: []) { if !$0.contains($1) { $0.append($1) } }
@@ -140,7 +141,19 @@ struct BoardView: View {
             field("Critério de aceite", task.acceptance)
             if task.status != .done {
                 Hairline()
-                AssignmentForm(model: model, project: project, task: task) { opened = nil }
+                if task.status == .review {
+                    Picker("Ação", selection: $secondOpinion) {
+                        Text("Segunda opinião").tag(true)
+                        Text("Mandar fazer").tag(false)
+                    }
+                    .pickerStyle(.segmented)
+                    .labelsHidden()
+                }
+                if task.status == .review && secondOpinion {
+                    ReviewForm(model: model, project: project, task: task) { opened = nil }
+                } else {
+                    AssignmentForm(model: model, project: project, task: task) { opened = nil }
+                }
             }
             HStack {
                 Spacer()

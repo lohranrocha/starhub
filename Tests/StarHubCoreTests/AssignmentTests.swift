@@ -47,3 +47,17 @@ func semIANoCartaoUsaATabela(title: String, expected: ProviderID) {
     // O Enter do terminal (retorno de carro) também sai.
     #expect(Assignment.safe("a\r\nb\u{7}") == "a\nb")
 }
+
+private func used(_ percent: Int) -> Usage {
+    Usage(windows: [UsageWindow(label: "5 horas", usedPercent: percent, resetsAt: Date(timeIntervalSince1970: 0))])
+}
+
+@Test func revisoraNuncaEhAAutoraEPreferemAMaisFolgada() {
+    let all = ProviderID.allCases
+    let usage: [ProviderID: Usage] = [.claude: used(5), .codex: used(40), .gemini: used(10)]
+    #expect(Assignment.reviewer(author: .claude, available: all, usage: usage) == .gemini)
+    #expect(Assignment.reviewer(author: .gemini, available: all, usage: usage) == .claude)
+    // Esgotada não serve.
+    #expect(Assignment.reviewer(author: .claude, available: all, usage: [.gemini: used(100), .codex: used(90)]) == .codex)
+    #expect(Assignment.reviewer(author: .claude, available: [.claude], usage: [:]) == nil)
+}

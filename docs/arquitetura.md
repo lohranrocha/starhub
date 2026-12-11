@@ -220,6 +220,10 @@ No detalhe de um cartão do Quadro, o app sugere a IA (a do cartão; sem ela, a 
 
 Enquanto o `contexto.md` tem o texto de exemplo, o app oferece "Montar o plano com o gerente": abre a IA escolhida com um roteiro de entrevista, e ela preenche contexto, backlog e decisões. Quando o contexto muda por fora do app, aparece o aviso para atualizar `CLAUDE.md` e `AGENTS.md`; gerado editado à mão pede confirmação.
 
+### Segunda opinião (F2-04)
+
+Num cartão em revisão, o app sugere uma IA diferente da autora (a menos usada nas 5 horas, fora as esgotadas) e abre uma sessão nova em modo de leitura da própria CLI (`claude --permission-mode plan`, `codex --sandbox read-only`, `agy --mode plan`). Não dispara sozinha. O resultado fica no terminal.
+
 ## 8. Testes
 
 - `StarHubCore`: pasta sincronizada, slug, criação de projeto, gerador e detecção de edição, leitura do backlog, montagem do ambiente, Salvar sessão contra um repositório local de teste.

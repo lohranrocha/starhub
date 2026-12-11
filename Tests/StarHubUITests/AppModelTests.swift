@@ -248,3 +248,23 @@ func tarefaChegaNaIAAoComecarEDepoisEhColada(id: ProviderID) async throws {
     #expect(try String(contentsOf: claude, encoding: .utf8).contains("sha256:"))
     await finish(sandbox, model)
 }
+
+@MainActor
+@Test(arguments: [(ProviderID.claude, "--permission-mode plan"), (.codex, "--sandbox read-only"), (.gemini, "--mode plan")])
+func segundaOpiniaoAbreEmModoDeLeitura(id: ProviderID, flags: String) async throws {
+    let (sandbox, model, project) = try await ready()
+    model.review("Segunda opinião sobre a T1", with: id, in: project)
+    let session = try #require(model.store.sessions.first)
+    func screen() -> String {
+        session.view.selectAll(nil)
+        return (session.view.getSelection() ?? "").replacingOccurrences(of: "\n", with: "")
+    }
+    for _ in 0..<100 where !screen().contains("T1") { try await Task.sleep(for: .milliseconds(100)) }
+    #expect(screen().contains(flags), "\(screen())")
+
+    // Com a sessão aberta não se manda outra revisão: o modo dela já está decidido.
+    model.review("outra", with: id, in: project)
+    #expect(model.sessionError?.contains("modo de leitura") == true)
+    #expect(model.store.sessions.count == 1)
+    await finish(sandbox, model)
+}
