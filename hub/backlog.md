@@ -64,6 +64,10 @@ Em 10/12 a Fase 1 passou a ser um app nativo em Swift, só para Mac (ver `deciso
 
 Prioridade logo após a Fase 1, antes de qualquer port: levar o maestro para dentro do Hub, com a tabela de roteamento, os briefings, a segunda opinião e as paradas para decisão na interface. Será detalhado quando a Fase 1 fechar.
 
+## Marco futuro: mais IAs
+
+Pedido do Lohran em 11/12: a primeira versão lançada tem só Claude Code, Codex e Gemini (`agy`); outras entram depois. O rodapé e as listas já mostram só as IAs conectadas, e uma IA nova deve aparecer do mesmo jeito. Hoje as três estão fixas no código (`ProviderID`); antes de somar a quarta, vale transformar cada uma numa descrição única (comando, login, limite, cor).
+
 ## Marco futuro: integrações e extensões
 
 Pedido do Lohran em 10/12: poder ligar integrações e instalar extensões no StarHub, ao estilo do VS Code. Fora da Fase 1. A ordem em relação ao gerente no Hub e às demais fases será decidida quando a Fase 1 fechar, junto com o que uma extensão pode fazer e como isso afeta a segurança.
