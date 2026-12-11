@@ -2,6 +2,12 @@
 
 Entradas novas sempre no topo.
 
+## 2026-12-11 · Repositório público só com o instalador
+- Contexto: o app vai para fora; o repositório de trabalho tem registros internos.
+- Decisão: `github.com/lohranrocha/akale-hub`, público e sem divulgação, só com a página e o instalador (release `v0.1.0`, marcada como prévia). O código continua privado. Antes, o app foi limpo de dados pessoais, e `scripts/empacotar.sh` passou a recusar a geração se houver algum.
+- Em aberto: aviso de versão nova dentro do app (F3-07).
+- Quem opinou: Claude recomendou; Lohran escolheu.
+
 ## 2026-12-11 · Próximas frentes: testes, repositório público, Windows, celular
 - Contexto: o app do Mac está funcionando.
 - Decisão, nesta ordem: (1) nova bateria completa de testes; (2) repositório público do app, sem divulgar; (3) versão para Windows; (4) versão para celular. O que se faz num aparelho deve poder ser visto e continuado nos outros.

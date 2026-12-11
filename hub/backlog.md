@@ -58,7 +58,7 @@ Em 10/12 a Fase 1 passou a ser um app nativo em Swift, só para Mac (ver `deciso
 | F3-05 | Perguntas à Anthropic e à OpenAI sobre o uso num app gratuito | Você + Claude | termos incertos; é o dono do app que pergunta | perguntas enviadas e respostas registradas | bloqueada (o Lohran não vai enviar agora) |
 | F3-06 | Empacotar para download (notarizar fica para quando houver conta da Apple) | Claude + você | sem isso o macOS bloqueia o app; precisa da conta paga da Apple | outro Mac instala pelo `.dmg` e abre, liberando uma vez nos Ajustes (sem conta da Apple) | revisão |
 | F3-08 | Tela Provedores: cada pessoa conecta as IAs que quer, vê a conta e o uso; o app só usa as conectadas | Claude | pedido do Lohran em 11/12, como no Monocode Native | conectar, entrar na conta e desconectar pela tela; nada é consultado nem aberto sem conexão; coberto por teste | feita |
-| F3-07 | Página de download e atualização | Claude | público em geral | a pessoa baixa a versão nova sem instruções | a fazer |
+| F3-07 | Página de download e atualização | Claude | público em geral | a pessoa baixa a versão nova sem instruções | em andamento |
 | F3-09 | Nova bateria completa de testes antes de publicar: repetição, CLIs de verdade, restauração e revisão do Codex no que é novo | Claude + Codex | pedido do Lohran em 11/12 | achados corrigidos com teste; várias rodadas sem falha | feita |
 
 **Depois, nesta ordem (a detalhar):** repositório público sem divulgação; versão para Windows; versão para celular; o mesmo trabalho acessível nos três.
