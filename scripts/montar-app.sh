@@ -4,8 +4,12 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 
 
-swift build -c release
-bin="$(swift build -c release --show-bin-path)"
+# UNIVERSAL=1 compila para Apple Silicon e Intel (usado no instalador).
+flags=(-c release)
+[[ "${UNIVERSAL:-}" == 1 ]] && flags+=(--arch arm64 --arch x86_64)
+
+swift build "${flags[@]}"
+bin="$(swift build "${flags[@]}" --show-bin-path)"
 app="build/Akale Hub.app"
 
 rm -rf "$app"
@@ -13,6 +17,8 @@ mkdir -p "$app/Contents/MacOS" "$app/Contents/Resources"
 cp "$bin/StarHub" "$app/Contents/MacOS/AkaleHub"
 cp scripts/Info.plist "$app/Contents/Info.plist"
 cp scripts/AppIcon.icns scripts/Credits.html "$app/Contents/Resources/"
+# A licença MIT pede que o texto acompanhe o programa.
+cp .build/checkouts/SwiftTerm/LICENSE "$app/Contents/Resources/SwiftTerm-LICENSE.txt"
 for bundle in "$bin"/*.bundle; do
   [[ -e "$bundle" ]] && cp -R "$bundle" "$app/Contents/Resources/"
 done

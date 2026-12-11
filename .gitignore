@@ -16,3 +16,4 @@ xcuserdata/
 
 # Saídas do maestro
 .maestro/
+dist/

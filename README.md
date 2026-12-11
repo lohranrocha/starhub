@@ -11,6 +11,7 @@ swift test                      # testes, inclusive o ciclo completo do app com 
 swift test -c release -Xswiftc -enable-testing   # os mesmos, compilados como o app
 STARHUB_REAL=1 swift test --filter clisDeVerdade   # abre as CLIs instaladas, sem enviar nada
 STARHUB_SNAPSHOTS=/pasta swift test --filter imagensDasTelas   # imagens das telas
+scripts/empacotar.sh            # gera o instalador em dist/
 scripts/montar-app.sh --abrir   # monta "build/Akale Hub.app" e abre
 ```
 

@@ -232,6 +232,10 @@ Num cartão em revisão, o app sugere uma IA diferente da autora (a menos usada 
 
 Confere as ferramentas de linha de comando da Apple (sem chamar o git se faltarem), nome e e-mail no git (preenchíveis no app), o `gh` e o login (opcional) e as três CLIs. Abre sozinho uma vez se faltar o essencial; depois fica no menu Ajuda e na lista de projetos.
 
+### Instalador (F3-06)
+
+`scripts/empacotar.sh` gera `dist/AkaleHub-<versão>.dmg`, universal (Apple Silicon e Intel), com o atalho para Aplicativos e um Leia-me. Sem a conta paga da Apple não há notarização: na primeira vez, a pessoa libera o app nos Ajustes.
+
 ## 8. Testes
 
 - `StarHubCore`: pasta sincronizada, slug, criação de projeto, gerador e detecção de edição, leitura do backlog, montagem do ambiente, Salvar sessão contra um repositório local de teste.
