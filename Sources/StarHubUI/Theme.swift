@@ -1,7 +1,7 @@
 import StarHubCore
 import SwiftUI
 
-/// Tokens do protótipo aprovado (docs/prototipo-marco-1.md).
+/// Cores, fontes e componentes básicos.
 enum Theme {
     static let background = Color(hex: 0x0E0F12)
     static let chrome = Color(hex: 0x131418)

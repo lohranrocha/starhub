@@ -73,12 +73,11 @@ func imagensDasTelas() async throws {
     model.showingProviders = false
     await model.connect(.codex)
 
-    // O painel formatado, com os arquivos deste repositório como amostra.
-    let repository = URL(filePath: #filePath).deletingLastPathComponent().appending(path: "../..").standardizedFileURL
+    // O painel formatado, com o próprio README como amostra.
+    let readme = URL(filePath: #filePath).deletingLastPathComponent().appending(path: "../../README.md").standardizedFileURL
     for file in ["contexto", "backlog", "decisoes"] {
         try FileManager.default.removeItem(at: project.url.appending(path: "hub/\(file).md"))
-        try FileManager.default.copyItem(
-            at: repository.appending(path: "hub/\(file).md"), to: project.url.appending(path: "hub/\(file).md"))
+        try FileManager.default.copyItem(at: readme, to: project.url.appending(path: "hub/\(file).md"))
     }
     model.selectedProject = "starhub"
     model.showingPanel = true

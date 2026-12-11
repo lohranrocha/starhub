@@ -2,7 +2,7 @@ import AppKit
 import StarHubCore
 import SwiftUI
 
-/// A janela: barra superior, projetos, centro e painel (docs/prototipo-marco-1.md, seção 2).
+/// A janela: barra superior, projetos, centro e painel (projetos, centro e painel).
 package struct ContentView: View {
     let model: AppModel
 

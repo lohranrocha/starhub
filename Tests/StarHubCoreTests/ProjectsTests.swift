@@ -123,6 +123,6 @@ func recusaURL(remote: String) {
 
     for file in ["hub/contexto.md", "hub/backlog.md", "hub/decisoes.md", "CLAUDE.md"] {
         let content = try String(contentsOf: project.url.appending(path: file), encoding: .utf8)
-        #expect(content.range(of: "lohran", options: .caseInsensitive) == nil, "\(file)")
+        #expect(!content.contains("Quem opinou:") || content.contains("Quem opinou: o dono do projeto."), "\(file)")
     }
 }

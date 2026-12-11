@@ -1,11 +1,11 @@
-# Arquitetura do StarHub (Fase 1, app para Mac)
+# Arquitetura do Akale Hub (Fase 1, app para Mac)
 
-Versão 3.1, de 2026-12-10, depois da crítica do Gemini (`docs/revisoes/F1-19-gemini.md`). Substitui a versão web (no histórico do git). Aprovada pelo Lohran em 2026-12-10.
+Como o app para macOS é construído. Os nomes internos (`StarHubCore`, `StarHubUI`, variáveis `STARHUB_*`) são do nome antigo do projeto.
 
 ## Visão geral
 
 ```
-StarHub.app (um processo, SwiftUI)
+Akale Hub.app (um processo, SwiftUI)
  ├─ Interface: projetos, abas e terminal dividido, Quadro, contexto, Salvar sessão
  └─ StarHubCore (sem interface, testável)
       ├─ arquivos  ─▶ <rootDir>/projetos/<slug>  (git + hub/)
@@ -22,7 +22,7 @@ Package.swift
 Sources/StarHubCore/   regras: config, projetos, contexto, git, provedores, ambiente
 Sources/StarHub/       app: telas, janelas, menus, terminal
 Tests/StarHubCoreTests/
-scripts/montar-app.sh  compila, monta StarHub.app, assina para uso local
+scripts/montar-app.sh  compila, monta Akale Hub.app, assina para uso local
 ```
 
 - **Pacote Swift, sem arquivo de projeto do Xcode.** Tudo é texto, compila e testa pela linha de comando (`swift build`, `swift test`), e o código pode ser lido no VS Code. O script monta o `.app` com ícone, `Info.plist` e os pacotes de recursos (`*.bundle`, onde ficam os modelos) em `Contents/Resources`, e abre o app montado para conferir.
@@ -68,7 +68,7 @@ protocol Provider {
 - As sessões pertencem ao app, não à tela. Trocar de projeto ou de aba esconde o terminal sem matar o processo nem perder a rolagem.
 - Uma sessão por projeto e CLI, até 6 no total (configurável).
 - **Terminal comum** (pedido em 2026-12-10): uma aba com o shell do usuário na pasta do projeto, uma por projeto, com o mesmo ambiente das CLIs. Segue as mesmas regras de encerramento e conta no limite.
-- **Fechar a janela não é sair:** como em outros apps de Mac, o StarHub continua no Dock e as IAs continuam. A janela é única.
+- **Fechar a janela não é sair:** como em outros apps de Mac, o Akale Hub continua no Dock e as IAs continuam. A janela é única.
 - **Sair (⌘Q) para as IAs:** com sessões rodando, o app pede confirmação ("Sair e encerrar 2 IAs?").
 - **Desligar o Mac ou encerrar a sessão do usuário:** encerra sem perguntar, para não travar o desligamento.
 - **Encerrar:** `SIGHUP` na CLI e em todos os descendentes (anotados antes, porque alguns criam grupo próprio), espera de até 3 s, em paralelo para todas as sessões, e `SIGKILL` só no que ainda estiver vivo. O encerramento é nosso, não o `terminate()` do SwiftTerm. Fora do ⌘Q e do desligamento, sempre por ação explícita, com confirmação.
@@ -161,20 +161,20 @@ Entradas novas sempre no topo. Dois tipos de entrada:
 - Decisão: `## AAAA-MM-DD · <título>`, com Contexto, Opções, Decisão e Quem opinou.
 - Resumo de sessão: `## AAAA-MM-DD · Sessão (<IA>) · <título>`, com O que mudou, Decisões e Próximos passos.
 
-## {{data}} · Projeto criado no StarHub
+## {{data}} · Projeto criado no Akale Hub
 - Contexto: projeto novo.
-- Decisão: estrutura `hub/` padrão do StarHub.
-- Quem opinou: Lohran.
+- Decisão: estrutura `hub/` padrão do Akale Hub.
+- Quem opinou: o dono do projeto.
 ```
 
-As colunas do backlog e o formato das entradas do diário são os mesmos já usados neste repositório, para que o próprio StarHub siga o padrão que impõe.
+As colunas do backlog e o formato das entradas do diário são os mesmos já usados neste repositório, para que o próprio Akale Hub siga o padrão que impõe.
 
 ### 5.4 Arquivos gerados (`CLAUDE.md` e `AGENTS.md`)
 
 Os dois têm o mesmo conteúdo. O `CLAUDE.md` é lido pelo Claude Code; o `AGENTS.md`, pelo Codex e pelo `agy`. Não há `GEMINI.md`: o `agy` lê `GEMINI.md` e `AGENTS.md` e deduplica por caminho, não por conteúdo, então o contexto entraria duas vezes (decidido em 2026-12-08).
 
 ```markdown
-<!-- Gerado a partir de hub/contexto.md. Não edite à mão: o gerador do StarHub sobrescreve este arquivo. sha256:<hash do corpo> -->
+<!-- Gerado a partir de hub/contexto.md. Não edite à mão: o gerador do Akale Hub sobrescreve este arquivo. sha256:<hash do corpo> -->
 
 > Leia também: `hub/backlog.md` (tarefas) e `hub/decisoes.md` (decisões).
 
@@ -189,7 +189,7 @@ Os dois têm o mesmo conteúdo. O `CLAUDE.md` é lido pelo Claude Code; o `AGENT
 
 ### Limites de uso (F1-21)
 
-O rodapé mostra o uso de cada assinatura, lido na abertura e a cada 5 minutos, sem gastar cota: `claude -p /usage` (só a resposta do comando local é aceita; sem salvar sessão e sem MCP), `agy usage` (só os modelos Gemini) e `account/rateLimits/read` do `codex app-server`, que é experimental e vive apenas durante a consulta. O rodapé mostra a janela de 5 horas (pedido do Lohran); a da semana aparece nos detalhes, e no rodapé só a partir de 90%. Esgotada qualquer uma, aparece o tempo até renovar.
+O rodapé mostra o uso de cada assinatura, lido na abertura e a cada 5 minutos, sem gastar cota: `claude -p /usage` (só a resposta do comando local é aceita; sem salvar sessão e sem MCP), `agy usage` (só os modelos Gemini) e `account/rateLimits/read` do `codex app-server`, que é experimental e vive apenas durante a consulta. O rodapé mostra a janela de 5 horas (a escolha mais útil no dia a dia); a da semana aparece nos detalhes, e no rodapé só a partir de 90%. Esgotada qualquer uma, aparece o tempo até renovar.
 
 ## 6. Salvar sessão
 
@@ -204,7 +204,7 @@ O rodapé mostra o uso de cada assinatura, lido na abertura e a cada 5 minutos, 
 
 ## 7. Interface
 
-O visual segue `docs/prototipo-marco-1.md`. Mudam em relação a ele: não há login, `Sair` da barra, nem os estados de rede do terminal ("outro aparelho", "reconectando").
+O visual segue os tokens de `Sources/StarHubUI/Theme.swift`.
 
 - Janela única em três colunas: projetos e sessões; Quadro ou terminais (abas ou dois lado a lado); painel recolhível (e redimensionável) com contexto, backlog, decisões e git. Os três arquivos aparecem formatados, por um leitor de Markdown próprio e sem página web; o contexto tem o modo Editar (⌘E). Ajustes na janela padrão do macOS (⌘,).
 - Barra superior e barra lateral são desenhadas pelo app, para seguir o protótipo (barra única, sessões dentro dos projetos). Menus, diálogos, formulários e atalhos são os do sistema. Só tema escuro na Fase 1. Ficaram de fora os números de linha no editor.

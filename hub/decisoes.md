@@ -2,6 +2,12 @@
 
 Entradas novas sempre no topo.
 
+## 2026-12-11 · Código aberto, licença MIT
+- Contexto: o Lohran quer colaboração, sem expor dados pessoais. Substitui a decisão de publicar só o instalador.
+- Decisão: código, testes, scripts e três documentos no repositório público, sem o histórico, o diário e o backlog. Licença MIT em nome de "Akale Hub contributors". O nome e o logo não entram na licença.
+- Em aberto: onde o desenvolvimento acontece daqui em diante, para as contribuições não se perderem.
+- Quem opinou: Lohran decidiu.
+
 ## 2026-12-11 · Repositório público só com o instalador
 - Contexto: o app vai para fora; o repositório de trabalho tem registros internos.
 - Decisão: `github.com/lohranrocha/akale-hub`, público e sem divulgação, só com a página e o instalador (release `v0.1.0`, marcada como prévia). O código continua privado. Antes, o app foi limpo de dados pessoais, e `scripts/empacotar.sh` passou a recusar a geração se houver algum.

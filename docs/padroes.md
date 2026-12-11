@@ -1,15 +1,13 @@
-# Padrões do StarHub
+# Padrões do Akale Hub
 
-O StarHub é um app pessoal (um único usuário) que reúne Claude Code, Codex e Antigravity CLI (`agy`, para os modelos Gemini) em torno de projetos. Ele roda as CLIs oficiais com o login das assinaturas do usuário. Documento de referência: `docs/visao-e-especificacao-fase-1.md`.
-
-Antes de qualquer tarefa, confira em qual fase o projeto está (`hub/contexto.md`) e não implemente nada de fases futuras sem pedido explícito.
+O Akale Hub reúne Claude Code, Codex e Antigravity CLI (`agy`, para os modelos Gemini) em torno de projetos. Ele roda as CLIs oficiais com o login das assinaturas de cada pessoa. O desenho está em `docs/arquitetura.md`.
 
 ## Regras que nunca mudam
 
 1. **Sem API.** O app nunca usa chaves de API nem SDKs pagos por token das IAs. Uma chave que a pessoa já tenha no ambiente não é removida (é a forma de login que ela escolheu), mas o app avisa que ela cobra por uso. A integração é sempre pelas CLIs oficiais (`claude`, `codex`, `agy`), com o login que o usuário já fez. O Gemini CLI (`gemini`) não é usado.
 2. **Nada vai para mais de uma IA por padrão.** Enviar a mesma tarefa para várias IAs só acontece na segunda opinião, com os critérios do documento.
 3. **Segredos fora do repositório.** Senhas, tokens e logins das CLIs nunca são commitados nem copiados para backups. Use `.env` local e mantenha `.env` no `.gitignore`.
-4. **Nada exposto na internet.** O app não abre porta de rede. Qualquer acesso remoto é decisão do Lohran, em fase futura.
+4. **Nada exposto na internet.** O app não abre porta de rede. Acesso remoto, se vier, precisa ser discutido antes.
 5. **Os arquivos são a fonte da verdade.** Tudo o que importa de um projeto fica em Markdown dentro do repositório. Qualquer índice precisa poder ser reconstruído a partir dos arquivos.
 
 ## Stack
@@ -21,13 +19,13 @@ Antes de qualquer tarefa, confira em qual fase o projeto está (`hub/contexto.md
 
 ## Mac primeiro
 
-- Nunca escreva caminhos fixos: use as APIs do sistema e a configuração `rootDir` (padrão `~/StarHub`).
+- Nunca escreva caminhos fixos: use as APIs do sistema e a configuração `rootDir` (padrão `~/Akale Hub`).
 - Processos são abertos com lista de argumentos, sem montar string de comando.
 - A pasta raiz nunca pode ficar dentro de iCloud, OneDrive ou Google Drive. O app avisa se detectar isso.
-- O visual segue `docs/prototipo-marco-1.md` e as convenções do macOS (menus, atalhos, janelas).
+- O visual segue os tokens de `Sources/Akale HubUI/Theme.swift` e as convenções do macOS (menus, atalhos, janelas).
 - Windows e celular ficam fora da primeira versão.
 
-## Projetos gerenciados pelo StarHub
+## Projetos gerenciados pelo Akale Hub
 
 Cada projeto vive em `<rootDir>/projetos/<nome>` e é um repositório git com:
 
@@ -65,7 +63,7 @@ O provedor do Gemini é o `agy`, sempre com um modelo Gemini fixado (`--model ge
 - Testes automatizados para as regras de negócio (geração dos arquivos de contexto, detecção de CLIs, caminhos).
 - Compilação sem avisos antes de considerar uma tarefa pronta.
 - Os testes rodam também no modo do app: `scripts/testar.sh` roda os dois. Já houve erro que só aparecia ali.
-- O que puder ser verificado por teste não é pedido ao Lohran. Teste manual fica para aparência e cliques.
+- O que puder ser verificado por teste é testado. Teste manual fica para aparência e cliques.
 - Toda tarefa termina conferindo os critérios de aceite da fase correspondente no documento.
 
 ## Quando parar e perguntar
