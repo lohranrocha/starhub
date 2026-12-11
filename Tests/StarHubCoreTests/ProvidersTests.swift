@@ -127,3 +127,12 @@ func avisaQuandoOClaudeNaoUsaAAssinatura(status: String, warns: Bool) async thro
     #expect(ShellEnvironment.billingKeys(for: .codex, in: variables) == [])
     #expect(ShellEnvironment.billingKeys(for: .gemini, in: variables) == [])
 }
+
+@Test(arguments: [
+    ("2.1.332", false), ("2.1.400", false), ("2.2.0", false), ("10.0.0", false), ("2.1.99", true), ("1.9.999", true),
+])
+func soVersaoMaisAntigaPedeAtencao(version: String, outdated: Bool) {
+    let installation = Installation(
+        version: version, pinnedVersion: "2.1.332", executable: URL(filePath: "/x"), loginWarning: nil)
+    #expect(installation.isOutdated == outdated)
+}

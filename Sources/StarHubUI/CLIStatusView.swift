@@ -90,7 +90,7 @@ private struct CLIRow: View {
 
     private var needsAttention: Bool {
         switch result {
-        case .installed(let installation): !installation.matchesPin || installation.loginWarning != nil
+        case .installed(let installation): installation.isOutdated || installation.loginWarning != nil
         case .missing, .failed: true
         case nil: false
         }
@@ -139,8 +139,11 @@ private struct CLIRow: View {
                 Text(installation.executable.path(percentEncoded: false)).font(.system(.callout, design: .monospaced))
                 if installation.matchesPin {
                     Text("Versão \(installation.version), a testada.")
+                } else if installation.isOutdated {
+                    Text("Instalada \(installation.version), mais antiga que a testada (\(installation.pinnedVersion)). Vale atualizar.")
+                        .foregroundStyle(Theme.warning)
                 } else {
-                    Text("Instalada \(installation.version); testada \(installation.pinnedVersion). Funciona, mas pode se comportar diferente.")
+                    Text("Versão \(installation.version). A testada é a \(installation.pinnedVersion).")
                 }
                 if let warning = installation.loginWarning {
                     Text(warning).foregroundStyle(Theme.warning)

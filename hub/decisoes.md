@@ -2,6 +2,11 @@
 
 Entradas novas sempre no topo.
 
+## 2026-12-11 · Aviso de versão só quando for mais antiga
+- Contexto: num app público, quem tiver CLIs mais novas veria avisos sem motivo.
+- Decisão: avisar só quando a versão instalada for mais antiga que a testada.
+- Quem opinou: Claude propôs; Lohran aprovou.
+
 ## 2026-12-10 · Destaque laranja, do logo
 - Contexto: o logo é preto, branco e laranja; o app usava violeta.
 - Decisão: destaque laranja (`#FFB000`) com texto escuro nos botões. Os avisos passam a amarelo claro (`#FDE68A`) para não parecerem botões. Substitui o violeta do protótipo.

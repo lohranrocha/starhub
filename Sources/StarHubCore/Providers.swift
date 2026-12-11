@@ -21,6 +21,9 @@ public struct Installation: Equatable, Sendable {
     }
 
     public var matchesPin: Bool { version == pinnedVersion }
+
+    /// Só versão mais antiga que a testada pede atenção: mais nova é o normal para quem acabou de instalar.
+    public var isOutdated: Bool { version.compare(pinnedVersion, options: .numeric) == .orderedAscending }
 }
 
 public enum DetectResult: Equatable, Sendable {
