@@ -170,6 +170,33 @@ package final class AppModel {
         }
     }
 
+    /// Manda uma tarefa para a IA. Sessão nova recebe como primeira mensagem; numa que já roda,
+    /// o texto é só colado, e quem aperta Enter é o usuário.
+    func start(_ prompt: String, with id: ProviderID, in project: ProjectSummary) {
+        let prompt = Assignment.safe(prompt)
+        guard !prompt.isEmpty, let environment else { return }
+        if let session = store.session(.init(project: project.url, kind: .ai(id))), session.isRunning {
+            // Colagem entre marcas: as quebras de linha não enviam a mensagem.
+            session.view.send(data: ArraySlice(Array("\u{1b}[200~\(prompt)\u{1b}[201~".utf8)))
+            tab[project.url] = .ai(id)
+            return
+        }
+        let provider = CLIProvider(id: id, config: config, environment: environment)
+        do {
+            try store.open(.init(project: project.url, kind: .ai(id)), projectName: project.name, config: config) {
+                try provider.launch(in: project.url, resume: false, prompt: prompt)
+            }
+            tab[project.url] = .ai(id)
+        } catch {
+            sessionError = error.localizedDescription
+        }
+    }
+
+    func suggestion(for task: BacklogTask) -> Assignment.Suggestion {
+        let context = project.flatMap { ProjectContext.read($0.url) } ?? ""
+        return Assignment.suggest(for: task, rules: Assignment.rules(from: context))
+    }
+
     func openShell(in project: ProjectSummary) {
         guard let environment else { return }
         do {

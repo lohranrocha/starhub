@@ -212,6 +212,10 @@ O visual segue `docs/prototipo-marco-1.md`. Mudam em relação a ele: não há l
 - Notificação do macOS quando uma CLI chama atenção (sino do terminal ou aviso da própria CLI; o SwiftTerm entrega os dois, e falta conferir na F1-17 o que cada CLI manda) com o app fora de foco.
 - Quadro, backlog e decisões são só leitura e se atualizam quando os arquivos mudam (o app relê os arquivos do projeto aberto a cada 2 s, o que pega tanto gravação no lugar quanto troca de arquivo).
 
+### Gerente, primeiro passo (F2-02)
+
+No detalhe de um cartão do Quadro, o app sugere a IA (a do cartão; sem ela, a tabela "Roteamento" do `contexto.md`) e monta o texto da tarefa, que pode ser editado. Começar abre a CLI com esse texto como primeira mensagem, um argumento só (`claude "…"`, `codex "…"`, `agy --prompt-interactive "…"`). Se a sessão já roda, o texto é colado sem Enter. Caracteres de controle são removidos, e nenhum arquivo novo é criado.
+
 ## 8. Testes
 
 - `StarHubCore`: pasta sincronizada, slug, criação de projeto, gerador e detecção de edição, leitura do backlog, montagem do ambiente, Salvar sessão contra um repositório local de teste.

@@ -72,7 +72,7 @@ package struct ContentView: View {
                         }
                     }
                 } else {
-                    BoardView(tasks: model.tasks).id(project.url)
+                    BoardView(model: model, project: project).id(project.url)
                 }
             } else {
                 ProjectsHome(model: model)

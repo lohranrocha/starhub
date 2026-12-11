@@ -167,7 +167,8 @@ func clisDeVerdadeMostramTexto() async throws {
     let project = try #require(model.projects.first)
 
     for id in ProviderID.allCases {
-        model.open(id, in: project, resume: false)
+        // Com uma tarefa: a CLI tem de aceitá-la. A pasta é nova, então ela pede confiança antes de enviar.
+        model.start("Responda apenas: ok", with: id, in: project)
         let session = try #require(model.store.session(.init(project: project.url, kind: .ai(id))))
         let drew = await wait(30) { screen(session).filter(\.isLetter).count > 40 }
         #expect(drew, "\(id.executableName) não mostrou texto")

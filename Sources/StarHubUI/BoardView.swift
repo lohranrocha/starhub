@@ -3,7 +3,9 @@ import SwiftUI
 
 /// O Quadro: `hub/backlog.md` em cinco colunas. Só leitura.
 struct BoardView: View {
-    let tasks: [BacklogTask]
+    let model: AppModel
+    let project: ProjectSummary
+    private var tasks: [BacklogTask] { model.tasks }
     @State private var section: String?
     @State private var owners: Set<ProviderID> = []
     @State private var opened: BacklogTask?
@@ -136,6 +138,10 @@ struct BoardView: View {
             Text(MarkdownView.styled(task.title)).font(.system(size: 17, weight: .semibold))
             field("Motivo", task.reason)
             field("Critério de aceite", task.acceptance)
+            if task.status != .done {
+                Hairline()
+                AssignmentForm(model: model, project: project, task: task) { opened = nil }
+            }
             HStack {
                 Spacer()
                 Button("Fechar") { opened = nil }.keyboardShortcut(.cancelAction).buttonStyle(HubButtonStyle())
@@ -143,7 +149,7 @@ struct BoardView: View {
         }
         .textSelection(.enabled)
         .padding(20)
-        .frame(width: 480)
+        .frame(width: 560)
         .background(Theme.surface)
     }
 

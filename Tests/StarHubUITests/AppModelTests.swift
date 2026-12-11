@@ -167,3 +167,34 @@ func continuarUltimaConversaChegaNaCLI(id: ProviderID, expected: String) async t
     #expect(text.contains(expected), "\(text)")
     await finish(sandbox, model)
 }
+
+@MainActor
+@Test(arguments: ProviderID.allCases)
+func tarefaChegaNaIAAoComecarEDepoisEhColada(id: ProviderID) async throws {
+    let (sandbox, model, project) = try await ready()
+    let table = "| ID | Tarefa | IA | Status |\n|-|-|-|-|\n| T7 | Implementar o login | | a fazer |\n"
+    try Data(table.utf8).write(to: project.url.appending(path: "hub/backlog.md"))
+    model.readHub()
+    let task = try #require(model.tasks.first)
+    // O modelo de projeto novo manda implementação para o Codex.
+    #expect(model.suggestion(for: task).provider == .codex)
+
+    model.start(Assignment.briefing(for: task), with: id, in: project)
+    let session = try #require(model.store.sessions.first)
+    #expect(model.selectedKind == .ai(id))
+
+    func screen() -> String {
+        session.view.selectAll(nil)
+        return (session.view.getSelection() ?? "").replacingOccurrences(of: "\n", with: "")
+    }
+    for _ in 0..<100 where !screen().contains("Tarefa T7") { try await Task.sleep(for: .milliseconds(100)) }
+    #expect(screen().contains("Tarefa T7: Implementar o login"), "\(screen())")
+
+    // Com a sessão rodando, não abre outra: cola.
+    model.start("segunda mensagem", with: id, in: project)
+    session.view.send(data: ArraySlice(Array("\r".utf8)))
+    for _ in 0..<100 where !screen().contains("segunda mensagem") { try await Task.sleep(for: .milliseconds(100)) }
+    #expect(screen().contains("segunda mensagem"), "\(screen())")
+    #expect(model.store.sessions.count == 1)
+    await finish(sandbox, model)
+}

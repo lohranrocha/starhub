@@ -1,0 +1,74 @@
+import Foundation
+
+/// A parte do gerente que não gasta cota: escolher a IA e escrever a tarefa.
+public enum Assignment {
+    public struct Rule: Equatable, Sendable {
+        public let kind: String
+        public let owner: String
+    }
+
+    public struct Suggestion: Equatable, Sendable {
+        public let provider: ProviderID?
+        public let reason: String
+    }
+
+    /// A tabela da seção "Roteamento" do `contexto.md`.
+    public static func rules(from context: String) -> [Rule] {
+        var inside = false
+        var rules: [Rule] = []
+        for block in Markdown.parse(context) {
+            if case .heading(_, let text) = block { inside = text.lowercased().hasPrefix("roteamento") }
+            if inside, case .table(_, let rows) = block {
+                rules += rows.compactMap { $0.count >= 2 ? Rule(kind: $0[0], owner: $0[1]) : nil }
+            }
+        }
+        return rules
+    }
+
+    /// A IA escrita no cartão vale; sem ela, a regra com mais palavras em comum com a tarefa.
+    public static func suggest(for task: BacklogTask, rules: [Rule]) -> Suggestion {
+        if let provider = task.provider {
+            let why = task.reason.isEmpty ? "" : ": \(task.reason)"
+            return Suggestion(provider: provider, reason: "Está no cartão\(why)")
+        }
+        let wanted = words(task.title + " " + task.reason)
+        let scored = rules.compactMap { rule -> (Rule, ProviderID, Int)? in
+            let text = rule.owner.lowercased()
+            guard let provider = ProviderID.allCases.first(where: { text.contains($0.rawValue) }) else { return nil }
+            let score = wanted.intersection(words(rule.kind)).count
+            return score > 0 ? (rule, provider, score) : nil
+        }
+        guard let best = scored.max(by: { $0.2 < $1.2 }) else {
+            return Suggestion(provider: nil, reason: "Nenhuma regra se aplica. Escolha a IA.")
+        }
+        return Suggestion(provider: best.1, reason: "Regra de roteamento: \(best.0.kind)")
+    }
+
+    private static func words(_ text: String) -> Set<String> {
+        let plain = text.folding(options: [.diacriticInsensitive, .caseInsensitive], locale: Locale(identifier: "pt_BR"))
+        // O começo da palavra basta: "testes" e "testar", "pesquisa" e "pesquisar".
+        return Set(plain.split { !$0.isLetter }.filter { $0.count >= 5 }.map { String($0.prefix(5)) })
+    }
+
+    /// O texto que a IA recebe. O resto do contexto ela lê dos arquivos do projeto.
+    public static func briefing(for task: BacklogTask) -> String {
+        var lines = ["Tarefa \(task.id): \(task.title)"]
+        if !task.reason.isEmpty { lines.append("Motivo: \(task.reason)") }
+        if !task.acceptance.isEmpty { lines.append("Pronto quando: \(task.acceptance)") }
+        lines += [
+            "",
+            "Antes de começar, leia hub/contexto.md, hub/backlog.md e hub/decisoes.md.",
+            "Não faça commit nem push: o StarHub faz isso ao salvar a sessão.",
+            "Ao terminar, mude o status desta tarefa em hub/backlog.md para \"revisão\" e resuma o que mudou em até 5 linhas.",
+        ]
+        return safe(lines.joined(separator: "\n"))
+    }
+
+    /// Sem caracteres de controle: o backlog pode ter vindo de fora, e uma sequência de escape
+    /// no terminal poderia sair do texto colado e virar comando.
+    public static func safe(_ text: String) -> String {
+        String(String.UnicodeScalarView(text.unicodeScalars.filter {
+            $0 == "\n" || $0 == "\t" || !($0.properties.generalCategory == .control)
+        }))
+    }
+}

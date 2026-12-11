@@ -50,7 +50,8 @@ public struct TerminalLaunch: Equatable, Sendable {
 public protocol Provider: Sendable {
     var id: ProviderID { get }
     func detect() async -> DetectResult
-    func launch(in project: URL, resume: Bool) throws -> TerminalLaunch
+    /// `prompt` é a primeira mensagem, enviada assim que a CLI abre.
+    func launch(in project: URL, resume: Bool, prompt: String?) throws -> TerminalLaunch
 }
 
 public struct ProviderMissing: Error, Equatable, LocalizedError {
@@ -138,7 +139,7 @@ public struct CLIProvider: Provider {
         }
     }
 
-    public func launch(in project: URL, resume: Bool) throws -> TerminalLaunch {
+    public func launch(in project: URL, resume: Bool, prompt: String? = nil) throws -> TerminalLaunch {
         guard let executable else { throw ProviderMissing(id: id) }
         let arguments: [String] = switch id {
         case .claude: resume ? ["--continue"] : []
@@ -148,6 +149,9 @@ public struct CLIProvider: Provider {
         // O config.json já recusa modelo que não seja Gemini.
         case .gemini: ["--model", settings.model ?? "gemini-4-neon-high"] + (resume ? ["--continue"] : [])
         }
-        return TerminalLaunch(executable: executable, arguments: arguments, environment: environment, directory: project)
+        // O texto vai como um argumento único, nunca dentro de um comando.
+        let first: [String] = prompt.map { id == .gemini ? ["--prompt-interactive", $0] : [$0] } ?? []
+        return TerminalLaunch(
+            executable: executable, arguments: arguments + first, environment: environment, directory: project)
     }
 }

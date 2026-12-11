@@ -93,6 +93,8 @@ func avisaQuandoOClaudeNaoUsaAAssinatura(status: String, warns: Bool) async thro
 
     #expect(try clis.provider(.codex).launch(in: project, resume: true).arguments == ["resume", "--last", "--no-daemon", "-c", "check_for_update_on_startup=false"])
     #expect(try clis.provider(.claude).launch(in: project, resume: false).arguments == [])
+    #expect(try clis.provider(.claude).launch(in: project, resume: false, prompt: "a b").arguments == ["a b"])
+    #expect(try clis.provider(.gemini).launch(in: project, resume: false, prompt: "oi").arguments.suffix(2) == ["--prompt-interactive", "oi"])
 }
 
 @Test func leOAmbienteDoShellIgnorandoMensagens() async throws {
