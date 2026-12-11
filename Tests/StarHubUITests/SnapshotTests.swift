@@ -31,7 +31,7 @@ func imagensDasTelas() async throws {
     }
 
     try await shoot("0-vazio")
-    try await model.createProject(name: "StarHub", slug: "starhub", remote: "")
+    try await model.createProject(name: "Akale Hub", slug: "starhub", remote: "")
     try await model.createProject(name: "financas-pessoais", slug: "financas-pessoais", remote: "")
     model.selectedProject = "starhub"
     let project = try #require(model.project)

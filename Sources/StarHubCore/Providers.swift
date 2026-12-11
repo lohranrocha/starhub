@@ -41,7 +41,7 @@ public struct TerminalLaunch: Equatable, Sendable {
     /// Caminho e argumentos vão como parâmetros do shell, nunca dentro do texto do comando.
     public var guarded: (executable: String, arguments: [String]) {
         ("/bin/sh", [
-            "-c", #"cd -- "$1" || { echo "StarHub: a pasta do projeto não abriu."; exit 1; }; shift; exec "$@""#, "sh",
+            "-c", #"cd -- "$1" || { echo "Akale Hub: a pasta do projeto não abriu."; exit 1; }; shift; exec "$@""#, "sh",
             directory.path(percentEncoded: false), executable.path(percentEncoded: false),
         ] + arguments)
     }

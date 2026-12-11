@@ -51,7 +51,7 @@ public struct ShellEnvironment: Sendable {
         "CLAUDE_CODE_USE_BEDROCK", "CLAUDE_CODE_USE_VERTEX",
     ]
 
-    /// Marcas de uma sessão do Claude Code em andamento. Se o StarHub for aberto de dentro de uma,
+    /// Marcas de uma sessão do Claude Code em andamento. Se o Akale Hub for aberto de dentro de uma,
     /// as CLIs dele não podem se achar filhas dela.
     public static let sessionMarkers = [
         "CLAUDECODE", "CLAUDE_PID", "CLAUDE_EFFORT", "CLAUDE_CODE_ENTRYPOINT", "CLAUDE_CODE_SSE_PORT",

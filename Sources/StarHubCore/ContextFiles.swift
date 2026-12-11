@@ -12,7 +12,7 @@ public enum ContextFiles {
     public static func generate(from context: String) -> [String: String] {
         let text = context.replacingOccurrences(of: "\r\n", with: "\n")
         let body = "\n> Leia também: `hub/backlog.md` (tarefas) e `hub/decisoes.md` (decisões).\n\n" + text
-        let header = "<!-- Gerado a partir de hub/contexto.md. Não edite à mão: o gerador do StarHub "
+        let header = "<!-- Gerado a partir de hub/contexto.md. Não edite à mão: o gerador do Akale Hub "
             + "sobrescreve este arquivo. sha256:\(hash(body)) -->\n"
         return Dictionary(uniqueKeysWithValues: names.map { ($0, header + body) })
     }

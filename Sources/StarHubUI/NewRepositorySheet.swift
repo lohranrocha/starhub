@@ -41,7 +41,7 @@ struct NewRepositorySheet: View {
                 Section("Arquivos iniciais") {
                     Toggle("README", isOn: $options.addReadme)
                     Picker(".gitignore", selection: $options.gitignore) {
-                        Text("Só o do StarHub").tag(String?.none)
+                        Text("Só o do Akale Hub").tag(String?.none)
                         ForEach(catalog?.gitignores ?? [], id: \.self) { Text($0).tag(String?.some($0)) }
                     }
                     Picker("Licença", selection: $options.license) {

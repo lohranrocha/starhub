@@ -1,4 +1,4 @@
-# StarHub
+# Akale Hub
 
 App nativo de macOS, de uso pessoal, que reúne Claude Code, Codex e Antigravity CLI (`agy`, modelos Gemini) em torno de projetos, usando só as CLIs oficiais e o login das assinaturas. Sem API, sem custo por token.
 
@@ -11,7 +11,7 @@ swift test                      # testes, inclusive o ciclo completo do app com 
 swift test -c release -Xswiftc -enable-testing   # os mesmos, compilados como o app
 STARHUB_REAL=1 swift test --filter clisDeVerdade   # abre as CLIs instaladas, sem enviar nada
 STARHUB_SNAPSHOTS=/pasta swift test --filter imagensDasTelas   # imagens das telas
-scripts/montar-app.sh --abrir   # monta build/StarHub.app e abre
+scripts/montar-app.sh --abrir   # monta "build/Akale Hub.app" e abre
 ```
 
 Antes do primeiro build, aponte o sistema para o Xcode (uma vez): `sudo xcode-select -s /Applications/Xcode.app`.

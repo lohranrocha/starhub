@@ -44,7 +44,7 @@ package struct ContentView: View {
             Button("Cancelar", role: .cancel) {}
             Button("Sobrescrever", role: .destructive) { model.updateGenerated(overwriteEdited: true) }
         } message: {
-            Text("\(model.editedGenerated.map(\.name).joined(separator: " e ")) mudou fora do StarHub. Sobrescrever apaga essas mudanças.")
+            Text("\(model.editedGenerated.map(\.name).joined(separator: " e ")) mudou fora do Akale Hub. Sobrescrever apaga essas mudanças.")
         }
         .sheet(isPresented: $model.showingSave) {
             if let project = model.project { SaveSessionSheet(model: model, project: project) }

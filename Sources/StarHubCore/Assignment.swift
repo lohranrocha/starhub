@@ -58,7 +58,7 @@ public enum Assignment {
         lines += [
             "",
             "Antes de começar, leia hub/contexto.md, hub/backlog.md e hub/decisoes.md.",
-            "Não faça commit nem push: o StarHub faz isso ao salvar a sessão.",
+            "Não faça commit nem push: o Akale Hub faz isso ao salvar a sessão.",
             "Ao terminar, mude o status desta tarefa em hub/backlog.md para \"revisão\" e resuma o que mudou em até 5 linhas.",
         ]
         return safe(lines.joined(separator: "\n"))
@@ -118,7 +118,7 @@ public enum Assignment {
         Aceite, Status "a fazer"), apagando a linha de exemplo. Em IA use Claude, Codex, Gemini ou Você.
         3. Registre em hub/decisoes.md, no topo, o que decidimos na conversa.
 
-        Não edite CLAUDE.md nem AGENTS.md: o StarHub gera os dois. Não escreva código, não faça commit e não grave \
+        Não edite CLAUDE.md nem AGENTS.md: o Akale Hub gera os dois. Não escreva código, não faça commit e não grave \
         senhas nem tokens em arquivo nenhum.
         """
 

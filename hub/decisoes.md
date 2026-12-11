@@ -2,6 +2,12 @@
 
 Entradas novas sempre no topo.
 
+## 2026-12-10 · O app passa a se chamar Akale Hub
+- Contexto: "StarHub" é o nome de uma operadora de Singapura, o que pesa num app público.
+- Decisão: Akale Hub. Troca o nome visível, o `.app` e o identificador; a pasta padrão vira `~/AkaleHub` (quem já tem `~/StarHub` continua nela). Módulos, variáveis `STARHUB_*` e o repositório mantêm o nome antigo, que o usuário não vê.
+- Em aberto: busca só na web, não é parecer de marca; há marcas "AKALE" em outros ramos, inclusive acessórios eletrônicos.
+- Quem opinou: Claude recomendou trocar; Lohran escolheu o nome.
+
 ## 2026-12-10 · Chave de API na versão distribuída: não esconder, avisar
 - Contexto: o StarHub remove as chaves de API antes de abrir as IAs. A Anthropic não permite que um produto restrinja a forma de login da pessoa.
 - Decisão: na versão distribuída, o app se comporta como o Terminal e avisa com destaque quando houver chave, porque ela cobra por uso. Entra na etapa de distribuição; até lá nada muda. O StarHub continua sem usar API por conta própria, e cada pessoa entra com a própria conta.

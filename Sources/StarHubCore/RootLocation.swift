@@ -1,6 +1,6 @@
 import Foundation
 
-/// Onde fica a pasta raiz do StarHub (docs/arquitetura.md, seção 2).
+/// Onde fica a pasta raiz do Akale Hub (docs/arquitetura.md, seção 2).
 public struct RootLocation: Equatable, Sendable {
     public enum Source: Equatable, Sendable {
         case environment, preferences, standard
@@ -12,7 +12,7 @@ public struct RootLocation: Equatable, Sendable {
     public let url: URL
     public let source: Source
 
-    /// `STARHUB_ROOT` vence a escolha dos Ajustes, que vence `~/StarHub`.
+    /// `STARHUB_ROOT` vence a escolha dos Ajustes, que vence `~/AkaleHub`.
     public static func resolve(environment: [String: String], preference: String?, home: URL) -> RootLocation {
         if let url = absoluteURL(environment[environmentKey], home: home) {
             return RootLocation(url: url, source: .environment)
@@ -20,7 +20,11 @@ public struct RootLocation: Equatable, Sendable {
         if let url = absoluteURL(preference, home: home) {
             return RootLocation(url: url, source: .preferences)
         }
-        return RootLocation(url: home.appending(path: "StarHub", directoryHint: .isDirectory), source: .standard)
+        // Quem já usava o nome antigo continua na pasta que tem: nada é movido.
+        func folder(_ name: String) -> URL { home.appending(path: name, directoryHint: .isDirectory) }
+        func exists(_ url: URL) -> Bool { FileManager.default.fileExists(atPath: url.path(percentEncoded: false)) }
+        let url = !exists(folder("AkaleHub")) && exists(folder("StarHub")) ? folder("StarHub") : folder("AkaleHub")
+        return RootLocation(url: url, source: .standard)
     }
 
     /// Aceita `~` e caminho absoluto; caminho relativo é ignorado.

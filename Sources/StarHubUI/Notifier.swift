@@ -8,7 +8,7 @@ enum Notifier {
 
     static func attention(from session: String, title: String, body: String) {
         // Fora do .app (nos testes) a central de notificações não existe.
-        guard Bundle.main.bundleIdentifier == "dev.starhub.app", !NSApp.isActive else { return }
+        guard Bundle.main.bundleIdentifier == "dev.akalehub.app", !NSApp.isActive else { return }
         // Uma CLI pode tocar o sino várias vezes seguidas.
         if let previous = last[session], Date.now.timeIntervalSince(previous) < 10 { return }
         last[session] = .now

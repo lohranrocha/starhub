@@ -9,7 +9,7 @@ package struct SettingsView: View {
 
     package var body: some View {
         Form {
-            LabeledContent("Pasta do StarHub") {
+            LabeledContent("Pasta do Akale Hub") {
                 Text(model.root.url.path(percentEncoded: false))
                     .font(.system(.body, design: .monospaced))
                     .textSelection(.enabled)

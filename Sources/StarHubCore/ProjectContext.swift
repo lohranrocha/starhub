@@ -34,8 +34,11 @@ public enum ProjectContext {
     /// `CLAUDE.md` ou `AGENTS.md` não batem com o contexto atual (uma IA o alterou, por exemplo).
     public static func generatedOutOfDate(_ project: URL) -> Bool {
         guard let context = read(project) else { return false }
+        // Só o corpo conta: o texto do cabeçalho pode mudar de uma versão do app para outra.
+        func body(_ text: String) -> Substring { text.drop { $0 != "\n" } }
         return ContextFiles.generate(from: context).contains { name, content in
-            ProjectFiles.read(name, in: project).map(normalized) != content
+            guard let current = ProjectFiles.read(name, in: project).map(normalized) else { return true }
+            return body(current) != body(content)
         }
     }
 

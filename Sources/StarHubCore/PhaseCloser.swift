@@ -89,7 +89,7 @@ public struct PhaseCloser: Sendable {
             ## \(formatter.string(from: date)) · Fase fechada (\(tag))
             - Decisão: fechar a fase e marcar a versão `\(tag)` no GitHub.
             - Ficou em aberto: \(pending.isEmpty ? "nada" : pending.joined(separator: "; ")).
-            - Quem opinou: o dono do projeto, pelo StarHub.
+            - Quem opinou: o dono do projeto, pelo Akale Hub.
 
 
             """

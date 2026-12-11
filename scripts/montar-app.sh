@@ -1,16 +1,16 @@
 #!/bin/bash
-# Compila, monta build/StarHub.app e assina para uso local. Use --abrir para abrir no fim.
+# Compila, monta build/Akale Hub.app e assina para uso local. Use --abrir para abrir no fim.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
 
 swift build -c release
 bin="$(swift build -c release --show-bin-path)"
-app=build/StarHub.app
+app="build/Akale Hub.app"
 
 rm -rf "$app"
 mkdir -p "$app/Contents/MacOS" "$app/Contents/Resources"
-cp "$bin/StarHub" "$app/Contents/MacOS/StarHub"
+cp "$bin/StarHub" "$app/Contents/MacOS/AkaleHub"
 cp scripts/Info.plist "$app/Contents/Info.plist"
 for bundle in "$bin"/*.bundle; do
   [[ -e "$bundle" ]] && cp -R "$bundle" "$app/Contents/Resources/"

@@ -68,7 +68,7 @@ final class SessionStore {
             self.activity = nil
         } else if !running.isEmpty, activity == nil {
             activity = ProcessInfo.processInfo.beginActivity(
-                options: .userInitiatedAllowingIdleSystemSleep, reason: "IAs trabalhando no StarHub")
+                options: .userInitiatedAllowingIdleSystemSleep, reason: "IAs trabalhando no Akale Hub")
         }
     }
 }

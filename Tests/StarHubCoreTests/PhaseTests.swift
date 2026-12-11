@@ -38,7 +38,7 @@ private func project() async throws -> (root: URL, project: URL, remote: URL, gi
     #expect(try await git.check(["rev-parse", "fase-1^{commit}"], in: remote) == head)
     let diary = try String(contentsOf: folder.appending(path: "hub/decisoes.md"), encoding: .utf8)
     let closed = try #require(diary.range(of: "Fase fechada (fase-1)"))
-    let created = try #require(diary.range(of: "Projeto criado no StarHub"))
+    let created = try #require(diary.range(of: "Projeto criado no Akale Hub"))
     #expect(closed.lowerBound < created.lowerBound)
 
     #expect(try await closer.plan(folder).suggestedTag == "fase-2")

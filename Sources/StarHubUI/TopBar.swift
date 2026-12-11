@@ -12,7 +12,7 @@ struct TopBar: View {
                     .foregroundStyle(Theme.accent)
                     .frame(width: 20, height: 20)
                     .background(Theme.accentSoft, in: .rect(cornerRadius: 6))
-                Text("StarHub").font(.system(size: 13, weight: .semibold))
+                Text("Akale Hub").font(.system(size: 13, weight: .semibold))
                 Spacer()
             }
             // Espaço dos botões da janela.

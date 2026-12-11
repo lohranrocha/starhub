@@ -174,7 +174,7 @@ public enum UsageReader {
         }
 
         let messages = [
-            #"{"id":1,"method":"initialize","params":{"clientInfo":{"name":"starhub","title":"StarHub","version":"0.1"}}}"#,
+            #"{"id":1,"method":"initialize","params":{"clientInfo":{"name":"akalehub","title":"Akale Hub","version":"0.1"}}}"#,
             #"{"method":"initialized"}"#,
             #"{"id":2,"method":"account/rateLimits/read"}"#,
         ]

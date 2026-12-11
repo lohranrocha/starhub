@@ -263,7 +263,7 @@ func enviaAoGitHub() async throws {
     let preview = try await model.saver.preview(project.url)
     #expect(preview.riskyPaths.isEmpty)
     let result = try await model.saveSession(
-        project, message: "Testa o envio pelo StarHub", approvedRisks: [], destination: preview.destination)
+        project, message: "Testa o envio pelo Akale Hub", approvedRisks: [], destination: preview.destination)
     #expect(result.push == .pushed)
 
     let head = try await git.check(["rev-parse", "HEAD"], in: project.url)

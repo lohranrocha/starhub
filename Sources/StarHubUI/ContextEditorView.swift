@@ -102,7 +102,7 @@ struct ContextEditorView: View {
         case .conflict:
             "Alguém (talvez uma IA) alterou o contexto.md depois que você abriu. Nada foi gravado."
         case .generatedEdited(let files):
-            "\(files.map(\.name).joined(separator: " e ")) mudou fora do StarHub. Nada foi gravado. "
+            "\(files.map(\.name).joined(separator: " e ")) mudou fora do Akale Hub. Nada foi gravado. "
                 + "Para não perder, copie o conteúdo e leve o que quiser para o contexto antes de sobrescrever."
         case .writeFailed(let name):
             "Falha ao gravar \(name)."

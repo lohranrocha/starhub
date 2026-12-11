@@ -444,7 +444,7 @@ package final class AppModel {
         refreshProjects()
         warnings = []
         if let service = SyncedFolder.service(containing: root.url, home: home) {
-            warnings.append("A pasta do StarHub está em \(service). Escolha outra nos Ajustes (⌘,): quem sincroniza é o GitHub.")
+            warnings.append("A pasta do Akale Hub está em \(service). Escolha outra nos Ajustes (⌘,): quem sincroniza é o GitHub.")
         }
         do {
             config = try HubConfig.load(root: root.url)

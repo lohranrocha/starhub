@@ -1,14 +1,14 @@
-<!-- Gerado a partir de hub/contexto.md. Não edite à mão: o gerador do StarHub sobrescreve este arquivo. -->
+<!-- Gerado a partir de hub/contexto.md. Não edite à mão: o gerador do Akale Hub sobrescreve este arquivo. -->
 
 > Leia também: `hub/backlog.md` (tarefas), `hub/decisoes.md` (decisões) e `docs/padroes.md` (padrões de código).
 
-# StarHub
+# Akale Hub
 
 ## Objetivo
 Reunir Claude Code, Codex e Antigravity CLI (`agy`, modelos Gemini) num app pessoal e nativo para macOS, com os projetos no centro, usando só as CLIs oficiais e o login das assinaturas.
 
 ## Para quem e por quê
-Começou como uso pessoal do Lohran; em 10/12 passou a ser para distribuir de graça ao público em geral. Cada pessoa usa as próprias assinaturas. Hoje o contexto de cada projeto fica espalhado nos chats de três empresas e é preciso repetir tudo a cada troca de IA. O StarHub guarda contexto, decisões e backlog em arquivos do próprio projeto e abre qualquer uma das três IAs na pasta certa. A primeira versão é só para Mac e precisa ter acabamento premium; celular e Windows vêm depois. A prioridade é ter o Hub em uso o quanto antes para programar outros sistemas.
+Começou como uso pessoal do Lohran; em 10/12 passou a ser para distribuir de graça ao público em geral. Cada pessoa usa as próprias assinaturas. Hoje o contexto de cada projeto fica espalhado nos chats de três empresas e é preciso repetir tudo a cada troca de IA. O Akale Hub (antes StarHub) guarda contexto, decisões e backlog em arquivos do próprio projeto e abre qualquer uma das três IAs na pasta certa. A primeira versão é só para Mac e precisa ter acabamento premium; celular e Windows vêm depois. A prioridade é ter o Hub em uso o quanto antes para programar outros sistemas.
 
 ## Pronto da primeira versão (Fase 1: app para Mac)
 - [x] 1. Criar um projeto pelo app gera a pasta, o repositório git e os arquivos `hub/`
@@ -25,7 +25,7 @@ Começou como uso pessoal do Lohran; em 10/12 passou a ser para distribuir de gr
 - **Nada exposto na internet:** o app não abre porta de rede. Acesso de outros aparelhos é assunto de fase futura, e passa pelo Lohran.
 - **Arquivos são a fonte da verdade:** o que importa fica em Markdown no repositório. Qualquer índice precisa poder ser reconstruído.
 - **App nativo em Swift:** SwiftUI (AppKit onde for preciso), sem Electron nem interface web. Leve e com acabamento de app de Mac.
-- **Mac primeiro:** a pasta raiz é configurável (padrão `~/StarHub`), nunca dentro de iCloud, OneDrive ou Google Drive. Port para Windows e celular só depois da primeira versão.
+- **Mac primeiro:** a pasta raiz é configurável (padrão `~/AkaleHub`), nunca dentro de iCloud, OneDrive ou Google Drive. Port para Windows e celular só depois da primeira versão.
 - **Versões fixadas:** CLIs e dependências nas versões testadas; atualização só de propósito.
 - **Só o escopo da fase atual:** nada de chat via ACP, painel de cotas ou backup na nuvem sem pedido explícito.
 - **Git:** commits pequenos, em português, no imperativo. Nunca force push nem reescrever histórico.
@@ -45,7 +45,7 @@ Tabela editável. O gerente só decide quando nenhuma regra se aplica.
 Segunda opinião: decisão difícil de desfazer; segurança, dados pessoais ou dinheiro; insegurança ou mais de um caminho razoável; duas ou três tentativas falhas; discordância de um pedido do Lohran. No máximo duas rodadas (uma na Fase 1); o gerente resume e o Lohran decide.
 
 ## Status atual
-Fase 1 (app nativo para Mac) concluída e aceita pelo Lohran em 10/12. O app cria projetos, abre Claude Code, Codex e `agy` num terminal embutido, edita o contexto, salva a sessão no GitHub, mostra o backlog num quadro e o limite de uso de cada IA. Desenho em `docs/arquitetura.md`, testes em `docs/testes.md` (`scripts/testar.sh`). Fase 2 em andamento: o gerente dentro do app; já se manda um cartão do Quadro para a IA (F2-02, testado pelo Lohran). O gerente monta o plano de um projeto novo (F2-03, testado pelo Lohran). Segunda opinião com um clique (F2-04, testado). Fechar fase com tag e aviso de cota (F2-05, a conferir). Há um marco futuro de integrações e extensões ao estilo do VS Code. Celular e Windows vêm depois.
+Fase 1 (app nativo para Mac) concluída e aceita pelo Lohran em 10/12. O app cria projetos, abre Claude Code, Codex e `agy` num terminal embutido, edita o contexto, salva a sessão no GitHub, mostra o backlog num quadro e o limite de uso de cada IA. Desenho em `docs/arquitetura.md`, testes em `docs/testes.md` (`scripts/testar.sh`). Fase 2 em andamento: o gerente dentro do app; já se manda um cartão do Quadro para a IA (F2-02, testado pelo Lohran). O gerente monta o plano de um projeto novo (F2-03, testado pelo Lohran). Segunda opinião com um clique (F2-04, testado). Fechar fase com tag e aviso de cota (F2-05, a conferir). Fase 3 (distribuição) começada: o app passou a se chamar Akale Hub. Há um marco futuro de integrações e extensões ao estilo do VS Code. Celular e Windows vêm depois.
 
 ## Forma de trabalhar
 Misto. As IAs consultam o Lohran antes de decisões difíceis de desfazer (arquitetura, banco, formato dos arquivos `hub/`, interface dos provedores, segurança e exposição de rede) e decidem o rotineiro sozinhas, entregando para revisão depois. Ao terminar uma tarefa, a IA resume o que mudou em até 5 linhas e aponta as decisões tomadas no caminho.

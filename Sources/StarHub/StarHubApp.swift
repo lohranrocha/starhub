@@ -9,7 +9,7 @@ struct StarHubApp: App {
 
     var body: some Scene {
         // Janela única (docs/arquitetura.md, seção 4).
-        Window("StarHub", id: "principal") {
+        Window("Akale Hub", id: "principal") {
             ContentView(model: model)
                 .onAppear { delegate.model = model }
                 .preferredColorScheme(.dark)

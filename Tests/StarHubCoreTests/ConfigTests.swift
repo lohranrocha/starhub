@@ -19,7 +19,7 @@ private func temporaryFolder() throws -> URL {
 
     let standard = RootLocation.resolve(environment: ["STARHUB_ROOT": "relativo"], preference: "", home: home)
     #expect(standard.source == .standard)
-    #expect(standard.url.path(percentEncoded: false) == "/Users/teste/StarHub/")
+    #expect(standard.url.path(percentEncoded: false) == "/Users/teste/AkaleHub/")
 }
 
 @Test(arguments: [
@@ -83,4 +83,16 @@ func arquivoInvalidoDizOCampoENaoESobrescrito(content: String, expected: String)
     let error = #expect(throws: ConfigError.self) { try HubConfig.load(root: root) }
     #expect(error?.message.contains(expected) == true)
     #expect(try String(contentsOf: HubConfig.fileURL(in: root), encoding: .utf8) == content)
+}
+
+@Test func quemTinhaAPastaAntigaContinuaNela() throws {
+    let home = try temporaryFolder()
+    defer { try? FileManager.default.removeItem(at: home) }
+    func chosen() -> String { RootLocation.resolve(environment: [:], preference: nil, home: home).url.lastPathComponent }
+
+    #expect(chosen() == "AkaleHub")
+    try FileManager.default.createDirectory(at: home.appending(path: "StarHub"), withIntermediateDirectories: false)
+    #expect(chosen() == "StarHub")
+    try FileManager.default.createDirectory(at: home.appending(path: "AkaleHub"), withIntermediateDirectories: false)
+    #expect(chosen() == "AkaleHub")
 }
