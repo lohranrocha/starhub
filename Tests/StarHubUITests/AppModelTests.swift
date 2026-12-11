@@ -268,3 +268,11 @@ func segundaOpiniaoAbreEmModoDeLeitura(id: ProviderID, flags: String) async thro
     #expect(model.store.sessions.count == 1)
     await finish(sandbox, model)
 }
+
+@MainActor
+@Test func macPreparadoNaoAbreOsPrimeirosPassos() async throws {
+    let (sandbox, model, _) = try await ready()
+    #expect(model.setupChecks.contains { $0.id == .gitIdentity && $0.state == .ready })
+    #expect(!model.showingSetup)
+    await finish(sandbox, model)
+}

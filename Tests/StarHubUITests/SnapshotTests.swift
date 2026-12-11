@@ -80,4 +80,20 @@ func imagensDasTelas() async throws {
         try await shoot("\(6 + index)-\(section.rawValue)")
     }
     await model.store.terminateAll()
+
+    // Primeiros passos num Mac sem identidade no git, sem gh e só com o Claude.
+    let bare = URL(filePath: sandbox.folder.path(percentEncoded: false)).appending(path: "gitconfig-vazio")
+    let environment = sandbox.environment.merging(
+        ["GIT_CONFIG_GLOBAL": bare.path(percentEncoded: false), "PATH": "/usr/bin:/bin"]) { _, new in new }
+    let other = AppModel(processEnvironment: environment) { ShellEnvironment(variables: environment, warning: nil) }
+    await other.detectCLIs()
+    let sheet = NSHostingView(rootView: SetupSheet(model: other).environment(\.colorScheme, .dark))
+    sheet.frame = NSRect(x: 0, y: 0, width: 600, height: 620)
+    window.setContentSize(sheet.frame.size)
+    window.contentView = sheet
+    try await Task.sleep(for: .milliseconds(900))
+    sheet.layoutSubtreeIfNeeded()
+    let bitmap = try #require(sheet.bitmapImageRepForCachingDisplay(in: sheet.bounds))
+    sheet.cacheDisplay(in: sheet.bounds, to: bitmap)
+    try bitmap.representation(using: .png, properties: [:])?.write(to: output.appending(path: "9-primeiros-passos.png"))
 }

@@ -40,6 +40,10 @@ package final class AppModel {
     private(set) var needsPlan = false
     private(set) var contextOutOfDate = false
     var showingPlan = false
+    package var showingSetup = false
+    private(set) var setupChecks: [SetupCheck] = []
+    /// A janela de primeiros passos abre sozinha uma vez por execução, e só se faltar o essencial.
+    private var offeredSetup = false
     var showingClosePhase = false
     /// Gerados editados à mão que a atualização apagaria.
     var editedGenerated: [EditedFile] = []
@@ -90,7 +94,21 @@ package final class AppModel {
             }
             for await (id, result) in group { clis[id] = result }
         }
+        await checkSetup()
         await refreshUsage()
+    }
+
+    func checkSetup() async {
+        guard let environment else { return }
+        setupChecks = await Setup(environment: environment).checks(clis: clis)
+        if !offeredSetup, Setup.isBlocked(setupChecks) { showingSetup = true }
+        offeredSetup = true
+    }
+
+    func setGitIdentity(name: String, email: String) async throws {
+        guard let environment else { return }
+        try await Setup(environment: environment).setIdentity(name: name, email: email)
+        await checkSetup()
     }
 
     func saveSession(

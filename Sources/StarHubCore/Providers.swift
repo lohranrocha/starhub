@@ -13,6 +13,13 @@ public struct Installation: Equatable, Sendable {
     /// Login ausente ou que não usa a assinatura.
     public let loginWarning: String?
 
+    public init(version: String, pinnedVersion: String, executable: URL, loginWarning: String?) {
+        self.version = version
+        self.pinnedVersion = pinnedVersion
+        self.executable = executable
+        self.loginWarning = loginWarning
+    }
+
     public var matchesPin: Bool { version == pinnedVersion }
 }
 

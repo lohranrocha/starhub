@@ -38,6 +38,9 @@ struct StarHubApp: App {
                         .disabled(model.project == nil)
                 }
             }
+            CommandGroup(replacing: .help) {
+                Button("Primeiros passos") { model.showingSetup = true }
+            }
             CommandGroup(after: .sidebar) {
                 Button("Mostrar ou esconder o painel") { model.showingPanel.toggle() }
                     .keyboardShortcut("i", modifiers: [.command, .option])

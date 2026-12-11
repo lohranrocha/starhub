@@ -31,6 +31,7 @@ package struct ContentView: View {
         .tint(Theme.accent)
         .ignoresSafeArea(.container, edges: .top)
         .sheet(isPresented: $model.showingNewProject) { NewProjectSheet(model: model) }
+        .sheet(isPresented: $model.showingSetup) { SetupSheet(model: model) }
         .sheet(isPresented: $model.showingClosePhase) {
             if let project = model.project { ClosePhaseSheet(model: model, project: project) }
         }

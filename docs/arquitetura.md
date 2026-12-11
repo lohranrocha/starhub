@@ -228,6 +228,10 @@ Num cartão em revisão, o app sugere uma IA diferente da autora (a menos usada 
 
 "Fechar fase" no Quadro mostra as tarefas e os critérios em aberto, sugere a próxima tag `fase-N`, registra a entrada no diário, envia e cria a tag no remoto. Só funciona com a sessão já salva e enviada, e nunca sobrescreve uma tag. Ao mandar uma tarefa para uma IA com 90% das 5 horas ou esgotada, o app oferece outra com folga.
 
+### Primeiros passos (F3-02)
+
+Confere as ferramentas de linha de comando da Apple (sem chamar o git se faltarem), nome e e-mail no git (preenchíveis no app), o `gh` e o login (opcional) e as três CLIs. Abre sozinho uma vez se faltar o essencial; depois fica no menu Ajuda e na lista de projetos.
+
 ## 8. Testes
 
 - `StarHubCore`: pasta sincronizada, slug, criação de projeto, gerador e detecção de edição, leitura do backlog, montagem do ambiente, Salvar sessão contra um repositório local de teste.

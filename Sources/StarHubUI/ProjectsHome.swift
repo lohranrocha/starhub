@@ -10,6 +10,8 @@ struct ProjectsHome: View {
             HStack {
                 Text("Projetos").font(.system(size: 22, weight: .semibold)).tracking(-0.4)
                 Spacer()
+                Button("Primeiros passos") { model.showingSetup = true }
+                    .buttonStyle(HubButtonStyle())
                 Button("Reescanear") { Task { await model.refresh() } }
                     .buttonStyle(HubButtonStyle())
                 Button("Novo projeto") { model.showingNewProject = true }
