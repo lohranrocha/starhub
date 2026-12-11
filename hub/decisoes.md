@@ -2,6 +2,11 @@
 
 Entradas novas sempre no topo.
 
+## 2026-12-10 · Destaque laranja, do logo
+- Contexto: o logo é preto, branco e laranja; o app usava violeta.
+- Decisão: destaque laranja (`#FFB000`) com texto escuro nos botões. Os avisos passam a amarelo claro (`#FDE68A`) para não parecerem botões. Substitui o violeta do protótipo.
+- Quem opinou: Claude recomendou; Lohran escolheu pela comparação.
+
 ## 2026-12-10 · Logo do Akale Hub
 - Contexto: o Lohran trouxe o logo, feito com o Codex.
 - Decisão: usar o símbolo transparente (`design/logo.png`) sobre um quadrado escuro no formato do macOS; a versão em alta tinha fundo texturizado. O ícone é gerado por `scripts/gerar-icone.swift`.

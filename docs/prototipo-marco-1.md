@@ -2,6 +2,8 @@
 
 Documento de fechamento da tarefa **F1-18**. Registra a identidade visual aprovada pelo Lohran, o sistema de tokens, a estrutura das telas e as decisões tomadas durante a prototipagem no **Starpoint** (projeto `StarHub — Marco 1`). Serve de referência direta para a implementação da interface na **F1-17** e para a atualização da seção 8 de `docs/arquitetura.md` pelo gerente.
 
+> **Atualização de 2026-12-10:** o destaque deixou de ser violeta e passou ao laranja do logo (`#FFB000`); avisos em `#FDE68A`. Os valores atuais estão em `Sources/StarHubUI/Theme.swift`.
+
 ## 1. Direção visual aprovada: Clean & Premium (macOS)
 
 - **Escopo:** navegador do Mac (Marco 1). Layout de celular/PWA fica para F1-12 e F1-13.
