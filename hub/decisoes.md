@@ -2,6 +2,12 @@
 
 Entradas novas sempre no topo.
 
+## 2026-12-10 · Conta de desenvolvedor da Apple fica para depois
+- Contexto: custa 99 dólares por ano e permite que o app abra em outros Macs sem bloqueio.
+- Decisão: não abrir agora. A distribuição começa sem ela; quem baixar libera o app nos Ajustes do macOS na primeira vez.
+- Em aberto: rever quando houver usuários.
+- Quem opinou: Lohran decidiu.
+
 ## 2026-12-10 · O app passa a se chamar Akale Hub
 - Contexto: "StarHub" é o nome de uma operadora de Singapura, o que pesa num app público.
 - Decisão: Akale Hub. Troca o nome visível, o `.app` e o identificador; a pasta padrão vira `~/AkaleHub` (quem já tem `~/StarHub` continua nela). Módulos, variáveis `STARHUB_*` e o repositório mantêm o nome antigo, que o usuário não vê.
