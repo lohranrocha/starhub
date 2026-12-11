@@ -15,7 +15,7 @@ struct TopBar: View {
             .padding(.leading, 82)
             .frame(width: 233)
 
-            if let project = model.project {
+            if let project = model.project, !model.showingProviders {
                 tabs(project)
                 Spacer(minLength: 8)
                 trailing(project)
@@ -119,7 +119,14 @@ struct NewSessionMenu: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
-            ForEach(ProviderID.allCases, id: \.self) { id in
+            if model.installedProviders.isEmpty {
+                HStack {
+                    Text("Nenhuma IA conectada").foregroundStyle(Theme.muted)
+                    Spacer()
+                    Button("Provedores") { start { model.showingProviders = true } }
+                }
+            }
+            ForEach(ProviderID.allCases.filter(model.isConnected), id: \.self) { id in
                 row(.ai(id), title: id.displayName) {
                     if model.isRunning(.ai(id)) {
                         Button("Ir para") { go(.ai(id)) }

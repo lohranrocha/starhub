@@ -236,6 +236,10 @@ Confere as ferramentas de linha de comando da Apple (sem chamar o git se faltare
 
 `scripts/empacotar.sh` gera `dist/AkaleHub-<versão>.dmg`, universal (Apple Silicon e Intel), com o atalho para Aplicativos e um Leia-me. Sem a conta paga da Apple não há notarização: na primeira vez, a pessoa libera o app nos Ajustes.
 
+### Provedores (F3-08)
+
+A pessoa conecta cada IA que quer usar (`config.json`, campo `connected`). Sem conexão, o app não consulta o limite, não oferece nas listas e não abre. A tela mostra o estado, o e-mail (escondido até clicar) e o plano, quando a CLI informa, e o uso de 5 horas e da semana. "Entrar na conta" roda o login da própria CLI num terminal (`claude auth login`, `codex login`, `agy`). Desconectar só tira do app.
+
 ## 8. Testes
 
 - `StarHubCore`: pasta sincronizada, slug, criação de projeto, gerador e detecção de edição, leitura do backlog, montagem do ambiente, Salvar sessão contra um repositório local de teste.

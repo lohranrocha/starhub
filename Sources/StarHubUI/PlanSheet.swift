@@ -9,8 +9,7 @@ struct PlanSheet: View {
     @State private var provider = ProviderID.claude
 
     private var installed: Bool {
-        if case .installed = model.clis[provider] { return true }
-        return false
+        model.installedProviders.contains(provider)
     }
 
     var body: some View {
@@ -20,7 +19,7 @@ struct PlanSheet: View {
                 .foregroundStyle(Theme.muted)
                 .fixedSize(horizontal: false, vertical: true)
             Picker("Gerente", selection: $provider) {
-                ForEach(ProviderID.allCases, id: \.self) { Text($0.displayName).tag($0) }
+                ForEach(model.installedProviders, id: \.self) { Text($0.displayName).tag($0) }
             }
             .fixedSize()
             if let used = try? model.usage[provider]?.get().fiveHour?.usedPercent {
@@ -41,5 +40,6 @@ struct PlanSheet: View {
         .padding(20)
         .frame(width: 480)
         .background(Theme.surface)
+        .task { if !installed, let first = model.installedProviders.first { provider = first } }
     }
 }

@@ -70,10 +70,13 @@ struct Sandbox {
     }
 
     @MainActor
-    func model() async -> AppModel {
+    func model(connecting: Bool = true) async -> AppModel {
         let environment = environment
         let model = AppModel(processEnvironment: environment) { ShellEnvironment(variables: environment, warning: nil) }
         await model.detectCLIs()
+        if connecting {
+            for id in ProviderID.allCases { await model.connect(id) }
+        }
         return model
     }
 
@@ -163,6 +166,7 @@ func clisDeVerdadeMostramTexto() async throws {
     process["STARHUB_ROOT"] = sandbox.environment["STARHUB_ROOT"]
     let model = AppModel(processEnvironment: process) { shell }
     await model.detectCLIs()
+    for id in ProviderID.allCases { await model.connect(id) }
     try await model.createProject(name: "Real", slug: "real", remote: "")
     let project = try #require(model.projects.first)
 
@@ -193,6 +197,12 @@ func clisDeVerdadeMostramTexto() async throws {
     await model.store.terminateAll()
 
     // Os limites de uso, pelos comandos de cada CLI.
+    for id in ProviderID.allCases {
+        if case .installed(let installation) = model.clis[id] {
+            let account = installation.account
+            print("conta \(id.executableName): entrou=\(String(describing: account.loggedIn)) e-mail=\(account.email.map(Account.masked) ?? "-") plano=\(account.plan ?? "-")")
+        }
+    }
     for id in ProviderID.allCases {
         let usage = try #require(model.usage[id], "\(id.executableName) sem consulta")
         print("limite \(id.executableName):", usage)

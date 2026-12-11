@@ -13,8 +13,7 @@ struct AssignmentForm: View {
 
     private var running: Bool { provider.map { model.isRunning(.ai($0)) } ?? false }
     private var installed: Bool {
-        if let provider, case .installed = model.clis[provider] { return true }
-        return false
+        return provider.map(model.installedProviders.contains) ?? false
     }
 
     var body: some View {
@@ -23,7 +22,7 @@ struct AssignmentForm: View {
                 Text("Fazer com").font(.system(size: 11.5, weight: .semibold)).foregroundStyle(Theme.muted)
                 Picker("IA", selection: $provider) {
                     Text("Escolha…").tag(ProviderID?.none)
-                    ForEach(ProviderID.allCases, id: \.self) { Text($0.displayName).tag(ProviderID?.some($0)) }
+                    ForEach(model.installedProviders, id: \.self) { Text($0.displayName).tag(ProviderID?.some($0)) }
                 }
                 .labelsHidden()
                 .fixedSize()
@@ -58,7 +57,8 @@ struct AssignmentForm: View {
         }
         .task {
             let suggestion = model.suggestion(for: task)
-            provider = suggestion.provider
+            // A sugerida pode não estar conectada: aí a pessoa escolhe entre as que estão.
+            provider = suggestion.provider.flatMap { model.installedProviders.contains($0) ? $0 : nil }
             reason = suggestion.reason
             prompt = Assignment.briefing(for: task)
         }

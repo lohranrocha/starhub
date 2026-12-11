@@ -2,6 +2,12 @@
 
 Entradas novas sempre no topo.
 
+## 2026-12-11 · Cada pessoa conecta os seus provedores
+- Contexto: o app consultava e oferecia todas as CLIs instaladas.
+- Decisão: tela Provedores, como no Monocode Native. Nada é consultado nem aberto sem a pessoa conectar. Isso resolve a F3-04 (a consulta de limite só existe para IA conectada). As perguntas à Anthropic e à OpenAI (F3-05) não serão enviadas agora.
+- Risco registrado: não há permissão escrita das duas empresas para um app distribuído (`docs/pesquisa-termos.md`).
+- Quem opinou: Lohran decidiu; Claude registrou o risco.
+
 ## 2026-12-11 · Aviso de versão só quando for mais antiga
 - Contexto: num app público, quem tiver CLIs mais novas veria avisos sem motivo.
 - Decisão: avisar só quando a versão instalada for mais antiga que a testada.

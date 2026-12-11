@@ -40,6 +40,7 @@ struct StarHubApp: App {
             }
             CommandGroup(replacing: .help) {
                 Button("Primeiros passos") { model.showingSetup = true }
+                Button("Provedores") { model.showingProviders = true }
             }
             CommandGroup(after: .sidebar) {
                 Button("Mostrar ou esconder o painel") { model.showingPanel.toggle() }

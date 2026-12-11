@@ -6,14 +6,38 @@ public struct InstallHint: Equatable, Sendable {
     public let note: String
 }
 
+/// A conta em que a CLI está, pelo que ela mesma informa.
+public struct Account: Equatable, Sendable {
+    /// `nil` quando a CLI não tem como dizer (caso do `agy`).
+    public var loggedIn: Bool?
+    public var email: String?
+    public var plan: String?
+
+    public init(loggedIn: Bool? = nil, email: String? = nil, plan: String? = nil) {
+        self.loggedIn = loggedIn
+        self.email = email
+        self.plan = plan
+    }
+
+    /// "ana@exemplo.com" vira "a•••@exemplo.com".
+    public static func masked(_ email: String) -> String {
+        guard let at = email.firstIndex(of: "@"), let first = email.first, first != "@" else { return "•••" }
+        return "\(first)•••\(email[at...])"
+    }
+}
+
 public struct Installation: Equatable, Sendable {
     public let version: String
     public let pinnedVersion: String
     public let executable: URL
     /// Login ausente ou que não usa a assinatura.
     public let loginWarning: String?
+    public let account: Account
 
-    public init(version: String, pinnedVersion: String, executable: URL, loginWarning: String?) {
+    public init(
+        version: String, pinnedVersion: String, executable: URL, loginWarning: String?, account: Account = Account()
+    ) {
+        self.account = account
         self.version = version
         self.pinnedVersion = pinnedVersion
         self.executable = executable
@@ -121,9 +145,25 @@ public struct CLIProvider: Provider {
         guard let output = await ask(executable, ["--version"]), output.status == 0,
               let version = output.stdout.firstMatch(of: /\d+\.\d+\.\d+/)
         else { return .failed("\(id.executableName) --version não respondeu.", installHint) }
+        let (warning, account) = await login(executable)
         return .installed(Installation(
             version: String(version.output), pinnedVersion: settings.pinnedVersion,
-            executable: executable, loginWarning: await loginWarning(executable)))
+            executable: executable, loginWarning: warning, account: account))
+    }
+
+    /// Os argumentos que abrem o login da própria CLI. O `agy` pede o login ao abrir.
+    public var loginArguments: [String] {
+        switch id {
+        case .claude: ["auth", "login"]
+        case .codex: ["login"]
+        case .gemini: []
+        }
+    }
+
+    /// O login roda na pasta pessoal, fora de qualquer projeto.
+    public func loginLaunch(in home: URL) throws -> TerminalLaunch {
+        guard let executable else { throw ProviderMissing(id: id) }
+        return TerminalLaunch(executable: executable, arguments: loginArguments, environment: environment, directory: home)
     }
 
     private func ask(_ executable: URL, _ arguments: [String]) async -> Command.Output? {
@@ -131,22 +171,31 @@ public struct CLIProvider: Provider {
     }
 
     /// O `agy` não tem comando que informe o login.
-    private func loginWarning(_ executable: URL) async -> String? {
+    private func login(_ executable: URL) async -> (warning: String?, account: Account) {
         switch id {
         case .claude:
             guard let output = await ask(executable, ["auth", "status"]),
                   let status = try? JSONSerialization.jsonObject(with: Data(output.stdout.utf8)) as? [String: Any]
-            else { return nil }
-            if status["loggedIn"] as? Bool == false { return "Sem login: rode `claude` e entre com a assinatura." }
+            else { return (nil, Account()) }
+            let loggedIn = status["loggedIn"] as? Bool
+            let account = Account(
+                loggedIn: loggedIn, email: status["email"] as? String,
+                plan: (status["subscriptionType"] as? String)?.capitalized)
+            if loggedIn == false { return ("Sem login: entre com a sua assinatura.", account) }
             let method = status["authMethod"] as? String
-            return method == nil || method == "claude.ai" ? nil : "O login não é o da assinatura e pode cobrar por uso."
+            let warning = method == nil || method == "claude.ai" ? nil : "O login não é o da assinatura e pode cobrar por uso."
+            return (warning, account)
         case .codex:
-            guard let output = await ask(executable, ["login", "status"]) else { return nil }
+            guard let output = await ask(executable, ["login", "status"]) else { return (nil, Account()) }
             let text = (output.stdout + output.stderr).lowercased()
-            if text.contains("not logged in") { return "Sem login: rode `codex login`." }
-            return text.contains("api key") ? "O login usa chave de API e pode cobrar por uso." : nil
+            if text.contains("not logged in") { return ("Sem login: entre com o ChatGPT.", Account(loggedIn: false)) }
+            guard text.contains("logged in") else { return (nil, Account()) }
+            let warning = text.contains("api key") ? "O login usa chave de API e pode cobrar por uso." : nil
+            var account = await UsageReader.codexAccount(executable, environment: environment)
+            account.loggedIn = true
+            return (warning, account)
         case .gemini:
-            return nil
+            return (nil, Account())
         }
     }
 

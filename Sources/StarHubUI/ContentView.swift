@@ -19,7 +19,7 @@ package struct ContentView: View {
                 Sidebar(model: model).frame(width: 232)
                 Hairline(vertical: true)
                 center.frame(maxWidth: .infinity, maxHeight: .infinity)
-                if let project = model.project, model.showingPanel {
+                if let project = model.project, model.showingPanel, !model.showingProviders {
                     ResizeHandle(width: $panelWidth)
                     RightPanel(model: model, project: project).frame(width: panelWidth)
                 }
@@ -30,6 +30,9 @@ package struct ContentView: View {
         .font(Theme.ui)
         .tint(Theme.accent)
         .ignoresSafeArea(.container, edges: .top)
+        .sheet(isPresented: Binding(get: { model.login != nil }, set: { if !$0 { Task { await model.finishLogin() } } })) {
+            if let login = model.login { LoginSheet(model: model, id: login.id, session: login.session) }
+        }
         .sheet(isPresented: $model.showingNewProject) { NewProjectSheet(model: model) }
         .sheet(isPresented: $model.showingSetup) { SetupSheet(model: model) }
         .sheet(isPresented: $model.showingClosePhase) {
@@ -77,7 +80,9 @@ package struct ContentView: View {
                 banner(warning)
             }
             if let warning = model.billingWarning { banner(warning) }
-            if let project = model.project {
+            if model.showingProviders {
+                ProvidersView(model: model)
+            } else if let project = model.project {
                 if !project.hasHub { banner("Este projeto não tem a pasta hub/ completa.") }
                 if !project.isGitRepo { banner("Este projeto não é um repositório git.") }
                 if model.contextOutOfDate { outOfDateBanner }

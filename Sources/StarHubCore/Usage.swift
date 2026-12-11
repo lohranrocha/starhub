@@ -61,7 +61,7 @@ public enum UsageReader {
                 parseGemini(try await Command.run(
                     executable, ["usage"], in: directory, environment: environment, timeout: .seconds(30)).stdout)
             case .codex:
-                parseCodex(try await askCodex(executable, in: directory, environment: environment))
+                parseCodex(try await askCodex("account/rateLimits/read", executable, in: directory, environment: environment))
             }
             if let usage, !usage.windows.isEmpty { return .success(usage) }
         } catch {
@@ -146,8 +146,20 @@ public enum UsageReader {
         })
     }
 
+    /// E-mail e plano da conta do Codex; vazio se ele não disser.
+    static func codexAccount(_ executable: URL, environment: [String: String]) async -> Account {
+        guard let line = try? await askCodex(
+            "account/read", executable, in: FileManager.default.temporaryDirectory, environment: environment),
+            let json = try? JSONSerialization.jsonObject(with: Data(line.utf8)) as? [String: Any],
+            let account = (json["result"] as? [String: Any])?["account"] as? [String: Any]
+        else { return Account() }
+        return Account(email: account["email"] as? String, plan: (account["planType"] as? String)?.capitalized)
+    }
+
     /// Conversa curta por entrada e saída padrão; o processo termina junto com a consulta.
-    private static func askCodex(_ executable: URL, in directory: URL, environment: [String: String]) async throws -> String {
+    private static func askCodex(
+        _ method: String, _ executable: URL, in directory: URL, environment: [String: String]
+    ) async throws -> String {
         let process = Process()
         let input = Pipe()
         let output = Pipe()
@@ -176,7 +188,7 @@ public enum UsageReader {
         let messages = [
             #"{"id":1,"method":"initialize","params":{"clientInfo":{"name":"akalehub","title":"Akale Hub","version":"0.1"}}}"#,
             #"{"method":"initialized"}"#,
-            #"{"id":2,"method":"account/rateLimits/read"}"#,
+            #"{"id":2,"method":""# + method + #"","params":{}}"#,
         ]
         try input.fileHandleForWriting.write(contentsOf: Data((messages.joined(separator: "\n") + "\n").utf8))
         for try await line in output.fileHandleForReading.bytes.lines {

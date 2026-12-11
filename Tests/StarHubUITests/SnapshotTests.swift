@@ -67,6 +67,11 @@ func imagensDasTelas() async throws {
     try await shoot("4-foco")
     model.selectedProject = nil
     try await shoot("5-projetos")
+    model.showingProviders = true
+    model.disconnect(.codex)
+    try await shoot("5b-provedores")
+    model.showingProviders = false
+    await model.connect(.codex)
 
     // O painel formatado, com os arquivos deste repositório como amostra.
     let repository = URL(filePath: #filePath).deletingLastPathComponent().appending(path: "../..").standardizedFileURL

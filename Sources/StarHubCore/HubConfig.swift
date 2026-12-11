@@ -15,6 +15,8 @@ public struct HubConfig: Equatable, Codable, Sendable {
     }
 
     public var version = 1
+    /// As IAs que a pessoa escolheu usar. Sem conexão, o app não consulta nem abre.
+    public var connected: [ProviderID] = []
     public var terminal = Terminal()
     public var claude = Provider(pinnedVersion: "2.1.332")
     public var codex = Provider(pinnedVersion: "0.174.0")
@@ -38,6 +40,20 @@ public struct ConfigError: Error, Equatable, Sendable {
 extension HubConfig {
     public static func fileURL(in root: URL) -> URL {
         root.appending(path: "config/config.json", directoryHint: .notDirectory)
+    }
+
+    /// Grava a configuração. Um arquivo inválido não é sobrescrito.
+    public func save(root: URL) throws(ConfigError) {
+        let url = Self.fileURL(in: root)
+        if FileManager.default.fileExists(atPath: url.path(percentEncoded: false)) { _ = try Self.load(root: root) }
+        do {
+            let encoder = JSONEncoder()
+            encoder.outputFormatting = [.prettyPrinted, .sortedKeys]
+            try FileManager.default.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
+            try encoder.encode(self).write(to: url, options: .atomic)
+        } catch {
+            throw ConfigError(message: "Não foi possível gravar o config.json: \(error.localizedDescription)")
+        }
     }
 
     /// Lê o `config.json`, criando-o se não existir. Arquivo inválido nunca é sobrescrito.

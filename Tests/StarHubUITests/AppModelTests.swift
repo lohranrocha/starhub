@@ -136,7 +136,8 @@ private func finish(_ sandbox: Sandbox, _ model: AppModel) async {
 @Test func configInvalidoAvisaEMantemOArquivo() async throws {
     let (sandbox, model, _) = try await ready(config: "{ quebrado")
     #expect(model.warnings.contains { $0.contains("config.json") })
-    #expect(model.config == HubConfig())
+    // Os padrões valem; a escolha das IAs fica só na memória, sem tocar no arquivo quebrado.
+    #expect(model.config.terminal == HubConfig().terminal)
     let file = sandbox.folder.appending(path: "raiz/config/config.json")
     #expect(try String(contentsOf: file, encoding: .utf8) == "{ quebrado")
     await finish(sandbox, model)
@@ -274,5 +275,53 @@ func segundaOpiniaoAbreEmModoDeLeitura(id: ProviderID, flags: String) async thro
     let (sandbox, model, _) = try await ready()
     #expect(model.setupChecks.contains { $0.id == .gitIdentity && $0.state == .ready })
     #expect(!model.showingSetup)
+    await finish(sandbox, model)
+}
+
+@MainActor
+@Test func semConexaoNadaEhConsultadoNemAberto() async throws {
+    let sandbox = try Sandbox()
+    let model = await sandbox.model(connecting: false)
+    try await model.createProject(name: "Um", slug: "um", remote: "")
+    let project = try #require(model.project)
+
+    #expect(model.installedProviders == [])
+    #expect(model.usage.isEmpty)
+    model.open(.claude, in: project, resume: false)
+    model.start("tarefa", with: .codex, in: project)
+    model.review("revisar", with: .gemini, in: project)
+    #expect(model.store.sessions.isEmpty)
+    #expect(model.sessionError?.contains("Provedores") == true)
+
+    await model.connect(.claude)
+    #expect(model.installedProviders == [.claude])
+    #expect(model.usage.keys.sorted { $0.rawValue < $1.rawValue } == [.claude])
+    // A escolha fica gravada para a próxima vez.
+    #expect(try HubConfig.load(root: model.root.url).connected == [.claude])
+
+    model.disconnect(.claude)
+    #expect(model.installedProviders == [])
+    #expect(model.usage.isEmpty)
+    await finish(sandbox, model)
+}
+
+@MainActor
+@Test func entrarNaContaAbreOLoginDaCLIEConecta() async throws {
+    let sandbox = try Sandbox()
+    let model = await sandbox.model(connecting: false)
+    model.startLogin(.codex)
+    let login = try #require(model.login)
+    func screen() -> String {
+        login.session.view.selectAll(nil)
+        return login.session.view.getSelection() ?? ""
+    }
+    // A CLI falsa sai em silêncio no login; o terminal só precisa ter rodado e encerrado.
+    for _ in 0..<50 where login.session.isRunning { try await Task.sleep(for: .milliseconds(100)) }
+    #expect(!login.session.isRunning, "\(screen())")
+    #expect(model.store.sessions.isEmpty)
+
+    await model.finishLogin()
+    #expect(model.login == nil)
+    #expect(model.isConnected(.codex))
     await finish(sandbox, model)
 }

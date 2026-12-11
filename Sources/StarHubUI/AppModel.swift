@@ -14,6 +14,7 @@ package final class AppModel {
         didSet {
             guard selectedProject != oldValue else { return }
             git = nil
+            showingProviders = false
             readHub()
             Task { await refreshGit() }
         }
@@ -23,6 +24,11 @@ package final class AppModel {
     private(set) var usage: [ProviderID: Result<Usage, UsageReader.Unavailable>] = [:]
     private(set) var usageReadAt: Date?
     private var readingUsage = false
+    package var showingProviders = false
+    /// O login em andamento, num terminal próprio.
+    var login: (id: ProviderID, session: TerminalSession)?
+    /// A tela de provedores se oferece uma vez por execução a quem não conectou nada.
+    private var offeredProviders = false
     private var shell: Task<ShellEnvironment, Never>?
     private var environment: [String: String]?
     let store = SessionStore()
@@ -95,7 +101,59 @@ package final class AppModel {
             for await (id, result) in group { clis[id] = result }
         }
         await checkSetup()
+        if !offeredProviders, config.connected.isEmpty { showingProviders = true }
+        offeredProviders = true
         await refreshUsage()
+    }
+
+    // MARK: Provedores
+
+    func isConnected(_ id: ProviderID) -> Bool { config.connected.contains(id) }
+
+    func connect(_ id: ProviderID) async {
+        guard !isConnected(id) else { return }
+        setConnected(config.connected + [id])
+        await refreshUsage()
+    }
+
+    /// Só no app: a conta continua conectada na própria CLI.
+    func disconnect(_ id: ProviderID) {
+        setConnected(config.connected.filter { $0 != id })
+        usage[id] = nil
+    }
+
+    private func setConnected(_ ids: [ProviderID]) {
+        config.connected = ids
+        do {
+            try config.save(root: root.url)
+        } catch {
+            sessionError = "\(error.message) A escolha vale só até fechar o app."
+        }
+    }
+
+    func startLogin(_ id: ProviderID) {
+        guard let environment else { return }
+        let provider = CLIProvider(id: id, config: config, environment: environment)
+        do {
+            let session = TerminalSession(
+                id: .init(project: home, kind: .ai(id)), projectName: "login",
+                launch: try provider.loginLaunch(in: home), scrollbackLines: 1000)
+            login = (id, session)
+        } catch {
+            sessionError = error.localizedDescription
+        }
+    }
+
+    /// Fecha o terminal de login, confere de novo e conecta se a CLI não disser que ficou fora.
+    func finishLogin() async {
+        guard let login else { return }
+        self.login = nil
+        await login.session.terminate()
+        await detectCLIs()
+        if case .installed(let installation) = clis[login.id], installation.account.loggedIn != false {
+            await connect(login.id)
+            await refreshUsage()
+        }
     }
 
     /// Chaves de API presentes para uma IA (só os nomes).
@@ -141,7 +199,7 @@ package final class AppModel {
         readingUsage = true
         defer { readingUsage = false }
         let installed = clis.compactMap { id, result -> (ProviderID, URL)? in
-            if case .installed(let installation) = result { return (id, installation.executable) }
+            if isConnected(id), case .installed(let installation) = result { return (id, installation.executable) }
             return nil
         }
         await withTaskGroup(of: (ProviderID, Result<Usage, UsageReader.Unavailable>).self) { group in
@@ -193,7 +251,7 @@ package final class AppModel {
 
     func open(_ id: ProviderID, in project: ProjectSummary, resume: Bool) {
         // Sem o ambiente do shell as CLIs ainda não foram detectadas, e o menu não as oferece.
-        guard let environment else { return }
+        guard let environment, requireConnection(id) else { return }
         let provider = CLIProvider(id: id, config: config, environment: environment)
         do {
             try store.open(.init(project: project.url, kind: .ai(id)), projectName: project.name, config: config) {
@@ -209,7 +267,7 @@ package final class AppModel {
     /// o texto é só colado, e quem aperta Enter é o usuário.
     func start(_ prompt: String, with id: ProviderID, in project: ProjectSummary) {
         let prompt = Assignment.safe(prompt)
-        guard !prompt.isEmpty, let environment else { return }
+        guard !prompt.isEmpty, let environment, requireConnection(id) else { return }
         if let session = store.session(.init(project: project.url, kind: .ai(id))), session.isRunning {
             // Colagem entre marcas: as quebras de linha não enviam a mensagem.
             session.view.send(data: ArraySlice(Array("\u{1b}[200~\(prompt)\u{1b}[201~".utf8)))
@@ -230,7 +288,7 @@ package final class AppModel {
     /// Abre outra IA só para revisar. Numa sessão que já roda não dá para garantir a leitura.
     func review(_ prompt: String, with id: ProviderID, in project: ProjectSummary) {
         let prompt = Assignment.safe(prompt)
-        guard !prompt.isEmpty, let environment else { return }
+        guard !prompt.isEmpty, let environment, requireConnection(id) else { return }
         let key = TerminalSession.ID(project: project.url, kind: .ai(id))
         guard store.session(key)?.isRunning != true else {
             sessionError = "Encerre a sessão do \(id.displayName) antes: a revisão abre em modo de leitura."
@@ -247,8 +305,16 @@ package final class AppModel {
         }
     }
 
+    /// Conectadas e instaladas: as únicas que o app oferece.
     var installedProviders: [ProviderID] {
-        ProviderID.allCases.filter { if case .installed = clis[$0] { true } else { false } }
+        ProviderID.allCases.filter { id in
+            if isConnected(id), case .installed = clis[id] { true } else { false }
+        }
+    }
+
+    private func requireConnection(_ id: ProviderID) -> Bool {
+        if !isConnected(id) { sessionError = "Conecte o \(id.displayName) em Provedores antes." }
+        return isConnected(id)
     }
 
     func alternative(to provider: ProviderID) -> ProviderID? {

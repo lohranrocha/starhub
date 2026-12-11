@@ -23,7 +23,11 @@ struct CLIStatusView: View {
             // O tempo até renovar anda sozinho.
             TimelineView(.periodic(from: .now, by: 60)) { context in
                 VStack(spacing: 7) {
-                    ForEach(ProviderID.allCases, id: \.self) { id in
+                    if model.config.connected.isEmpty {
+                        Button("Conectar uma IA") { model.showingProviders = true }
+                            .buttonStyle(HubButtonStyle(prominent: true))
+                    }
+                    ForEach(ProviderID.allCases.filter(model.isConnected), id: \.self) { id in
                         CLIRow(
                             id: id, result: model.clis[id], usage: model.usage[id], readAt: model.usageReadAt,
                             now: context.date)
@@ -42,6 +46,7 @@ private struct CLIRow: View {
     let readAt: Date?
     let now: Date
     @State private var showingDetails = false
+    @AppStorage("mostrarRestante") private var showRemaining = false
 
     private var known: Usage? { try? usage?.get() }
 
@@ -106,7 +111,9 @@ private struct CLIRow: View {
                 // Passada a hora, a próxima consulta traz o número novo.
                 return until > now ? "renova em \(Usage.remaining(until: until, from: now))" : "renovando…"
             }
-            if let window = known?.fiveHour { return "\(window.usedPercent)% usado" }
+            if let window = known?.fiveHour {
+                return showRemaining ? "\(max(100 - window.usedPercent, 0))% resta" : "\(window.usedPercent)% usado"
+            }
             return usage == nil ? "…" : "sem dado"
         }
     }

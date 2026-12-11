@@ -136,3 +136,18 @@ func soVersaoMaisAntigaPedeAtencao(version: String, outdated: Bool) {
         version: version, pinnedVersion: "2.1.332", executable: URL(filePath: "/x"), loginWarning: nil)
     #expect(installation.isOutdated == outdated)
 }
+
+@Test func leAContaDoClaudeEEscondeOEmail() async throws {
+    let clis = try FakeCLIs()
+    defer { clis.remove() }
+    let status = #"{"loggedIn": true, "authMethod": "claude.ai", "email": "ana@exemplo.com", "subscriptionType": "max"}"#
+    try clis.add("claude", "if [ \"$1\" = --version ]; then echo 2.1.332; else echo '\(status)'; fi")
+
+    guard case .installed(let installation) = await clis.provider(.claude).detect() else {
+        Issue.record("esperava instalada")
+        return
+    }
+    #expect(installation.account == Account(loggedIn: true, email: "ana@exemplo.com", plan: "Max"))
+    #expect(Account.masked("ana@exemplo.com") == "a•••@exemplo.com")
+    #expect(Account.masked("sem-arroba") == "•••")
+}
