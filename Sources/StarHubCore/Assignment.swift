@@ -64,6 +64,16 @@ public enum Assignment {
         return safe(lines.joined(separator: "\n"))
     }
 
+    /// Se a IA sugerida está esgotada ou com 90% das 5 horas, outra com folga.
+    public static func alternative(
+        to suggested: ProviderID, available: [ProviderID], usage: [ProviderID: Usage]
+    ) -> ProviderID? {
+        guard let own = usage[suggested], own.blockedUntil != nil || (own.fiveHour?.usedPercent ?? 0) >= 90 else { return nil }
+        let other = reviewer(author: suggested, available: available, usage: usage)
+        guard let other, (usage[other]?.fiveHour?.usedPercent ?? 50) < 90 else { return nil }
+        return other
+    }
+
     /// Quem revisa: nunca a autora; entre as que podem, a menos usada nas 5 horas.
     public static func reviewer(
         author: ProviderID?, available: [ProviderID], usage: [ProviderID: Usage]

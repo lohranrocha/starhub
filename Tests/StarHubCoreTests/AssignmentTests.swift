@@ -61,3 +61,10 @@ private func used(_ percent: Int) -> Usage {
     #expect(Assignment.reviewer(author: .claude, available: all, usage: [.gemini: used(100), .codex: used(90)]) == .codex)
     #expect(Assignment.reviewer(author: .claude, available: [.claude], usage: [:]) == nil)
 }
+
+@Test func pertoDoLimiteSugereOutra() {
+    let usage: [ProviderID: Usage] = [.claude: used(95), .codex: used(40), .gemini: used(92)]
+    #expect(Assignment.alternative(to: .claude, available: ProviderID.allCases, usage: usage) == .codex)
+    #expect(Assignment.alternative(to: .codex, available: ProviderID.allCases, usage: usage) == nil)
+    #expect(Assignment.alternative(to: .claude, available: [.claude, .gemini], usage: usage) == nil)
+}

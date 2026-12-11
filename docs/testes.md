@@ -23,6 +23,8 @@
 | Salvar sessão | `SessionSaverTests`, `ReviewTests` | ciclo completo, restauração |
 | Criar repositório no GitHub | `GitHubTests`, `ReviewTests` | com `gh` falso |
 | Limites de uso | `UsageTests` | ciclo completo |
+| Gerente: sugestão, tarefa, plano, segunda opinião | `AssignmentTests` | `AppModelTests` |
+| Fechar fase e tag | `PhaseTests` | |
 | Sair do app (⌘Q) | decisão em `SecurityTests` | |
 | Arquivos que apontam para fora do projeto | `SecurityTests` | |
 

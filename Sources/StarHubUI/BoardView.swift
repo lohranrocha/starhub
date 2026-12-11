@@ -53,6 +53,9 @@ struct BoardView: View {
                 .labelsHidden()
                 .fixedSize()
             }
+            Button("Fechar fase…") { model.showingClosePhase = true }
+                .buttonStyle(HubButtonStyle())
+                .disabled(!project.isGitRepo || tasks.isEmpty)
             ForEach(ProviderID.allCases, id: \.self) { id in
                 let active = owners.contains(id)
                 Button {

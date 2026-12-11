@@ -32,6 +32,12 @@ struct AssignmentForm: View {
                 }
             }
             Text(reason).font(Theme.small).foregroundStyle(Theme.muted).fixedSize(horizontal: false, vertical: true)
+            if let provider, let other = model.alternative(to: provider) {
+                HStack(spacing: 8) {
+                    Text("\(provider.displayName) está perto do limite.").font(Theme.small).foregroundStyle(Theme.warning)
+                    Button("Usar \(other.displayName)") { self.provider = other }.buttonStyle(HubButtonStyle())
+                }
+            }
             MarkdownEditor(text: $prompt)
                 .frame(height: 150)
                 .clipShape(.rect(cornerRadius: 8))

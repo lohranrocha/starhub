@@ -224,6 +224,10 @@ Enquanto o `contexto.md` tem o texto de exemplo, o app oferece "Montar o plano c
 
 Num cartão em revisão, o app sugere uma IA diferente da autora (a menos usada nas 5 horas, fora as esgotadas) e abre uma sessão nova em modo de leitura da própria CLI (`claude --permission-mode plan`, `codex --sandbox read-only`, `agy --mode plan`). Não dispara sozinha. O resultado fica no terminal.
 
+### Fechar fase e cotas (F2-05)
+
+"Fechar fase" no Quadro mostra as tarefas e os critérios em aberto, sugere a próxima tag `fase-N`, registra a entrada no diário, envia e cria a tag no remoto. Só funciona com a sessão já salva e enviada, e nunca sobrescreve uma tag. Ao mandar uma tarefa para uma IA com 90% das 5 horas ou esgotada, o app oferece outra com folga.
+
 ## 8. Testes
 
 - `StarHubCore`: pasta sincronizada, slug, criação de projeto, gerador e detecção de edição, leitura do backlog, montagem do ambiente, Salvar sessão contra um repositório local de teste.

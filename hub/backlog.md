@@ -44,7 +44,8 @@ Em 10/12 a Fase 1 passou a ser um app nativo em Swift, só para Mac (ver `deciso
 | F2-01 | Verificar os termos das três empresas para um app gratuito distribuído, inclusive o modo automático | Gemini | pesquisa; um "não" muda o desenho do gerente | `docs/pesquisa-termos.md` com o que é permitido, proibido ou incerto, com fontes | revisão |
 | F2-02 | No Quadro, mandar um cartão para a IA: sugestão pela tabela de roteamento, texto da tarefa revisável e abertura no terminal | Claude | primeiro pedaço do gerente, no modo acompanhado | num cartão, o app sugere a IA com o motivo; Começar abre a aba com a tarefa escrita; coberto por teste | feita |
 | F2-03 | Montar o plano de um projeto novo: o gerente entrevista e preenche contexto, backlog e decisões; o app oferece atualizar `CLAUDE.md` e `AGENTS.md` | Claude | sem isso o projeto nasce com textos de exemplo | num projeto novo, um clique abre a IA com o roteiro; depois das respostas, o Quadro tem as tarefas e os gerados são atualizados pelo app | feita |
-| F2-04 | Segunda opinião: num cartão em revisão, outra IA abre em modo de leitura com o pedido de crítica | Claude | já achou problemas sérios no próprio StarHub | o app sugere uma IA diferente da autora; ela abre sem poder editar; coberto por teste | revisão |
+| F2-04 | Segunda opinião: num cartão em revisão, outra IA abre em modo de leitura com o pedido de crítica | Claude | já achou problemas sérios no próprio StarHub | o app sugere uma IA diferente da autora; ela abre sem poder editar; coberto por teste | feita |
+| F2-05 | Fechar fase pelo app (pendências, registro no diário e tag `fase-N` no GitHub) e aviso quando a IA sugerida estiver perto do limite | Claude | o Lohran quer versionar por fase; o gerente considera as cotas | num projeto salvo, Fechar fase mostra o que falta, registra e cria a tag no remoto; coberto por teste | revisão |
 
 ## Depois da Fase 1: gerente e roteamento no Hub
 

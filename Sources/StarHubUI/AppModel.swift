@@ -40,6 +40,7 @@ package final class AppModel {
     private(set) var needsPlan = false
     private(set) var contextOutOfDate = false
     var showingPlan = false
+    var showingClosePhase = false
     /// Gerados editados à mão que a atualização apagaria.
     var editedGenerated: [EditedFile] = []
     private(set) var backlogText: String?
@@ -219,6 +220,21 @@ package final class AppModel {
 
     var installedProviders: [ProviderID] {
         ProviderID.allCases.filter { if case .installed = clis[$0] { true } else { false } }
+    }
+
+    func alternative(to provider: ProviderID) -> ProviderID? {
+        Assignment.alternative(to: provider, available: installedProviders, usage: usage.compactMapValues { try? $0.get() })
+    }
+
+    var closer: PhaseCloser {
+        PhaseCloser(git: environment.map { Git(environment: $0) } ?? Git())
+    }
+
+    func closePhase(_ plan: PhaseCloser.Plan, tag: String, in project: ProjectSummary) async throws {
+        pendingWork += 1
+        defer { pendingWork -= 1 }
+        try await closer.close(project.url, tag: tag, plan: plan)
+        await refresh()
     }
 
     func suggestedReviewer(author: ProviderID?) -> ProviderID? {
