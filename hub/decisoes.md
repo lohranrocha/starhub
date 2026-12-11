@@ -2,6 +2,11 @@
 
 Entradas novas sempre no topo.
 
+## 2026-12-11 · O repositório público é o principal
+- Contexto: com contribuições de fora, manter o código em dois lugares perderia mudanças.
+- Decisão: o código passa a ser desenvolvido em `~/dev/akale-hub` (público). Este repositório fica como caderno privado. O nome do Lohran como autor pode aparecer.
+- Quem opinou: Claude recomendou; Lohran aprovou.
+
 ## 2026-12-11 · Código aberto, licença MIT
 - Contexto: o Lohran quer colaboração, sem expor dados pessoais. Substitui a decisão de publicar só o instalador.
 - Decisão: código, testes, scripts e três documentos no repositório público, sem o histórico, o diário e o backlog. Licença MIT em nome de "Akale Hub contributors". O nome e o logo não entram na licença.

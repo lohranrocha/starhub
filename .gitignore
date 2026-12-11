@@ -1,19 +1,5 @@
-# Builds
-.build/
-build/
-.swiftpm/
-xcuserdata/
-
-# Segredos: nunca no repositório
+.DS_Store
 .env
 .env.*
 !.env.example
-*.pem
-*.key
-
-# Sistema
-.DS_Store
-
-# Saídas do maestro
 .maestro/
-dist/
