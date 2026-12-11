@@ -31,6 +31,14 @@ public enum ProjectContext {
         ProjectFiles.read("hub/contexto.md", in: project).map(normalized)
     }
 
+    /// `CLAUDE.md` ou `AGENTS.md` não batem com o contexto atual (uma IA o alterou, por exemplo).
+    public static func generatedOutOfDate(_ project: URL) -> Bool {
+        guard let context = read(project) else { return false }
+        return ContextFiles.generate(from: context).contains { name, content in
+            ProjectFiles.read(name, in: project).map(normalized) != content
+        }
+    }
+
     /// `original` é o texto lido antes de editar; confere tudo antes de gravar qualquer coisa.
     public static func save(_ text: String, original: String, in project: URL, overwriteEdited: Bool = false) throws(ContextSaveError) {
         guard read(project) == original else { throw .conflict }

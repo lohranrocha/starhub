@@ -64,6 +64,28 @@ public enum Assignment {
         return safe(lines.joined(separator: "\n"))
     }
 
+    /// Um projeto que ainda está com o texto de exemplo do modelo.
+    public static func needsPlan(context: String) -> Bool {
+        context.contains("_Em uma ou duas frases, o que este projeto quer alcançar._")
+    }
+
+    /// O roteiro do gerente para um projeto novo.
+    public static let planningPrompt = """
+        Você é o gerente deste projeto. Comece lendo a pasta hub/.
+
+        Faça uma entrevista curta comigo, uma pergunta por vez, em linguagem simples: o objetivo; para quem é e \
+        que problema resolve; o que precisa estar pronto na primeira versão; e as restrições.
+
+        Depois das respostas:
+        1. Preencha hub/contexto.md, mantendo os títulos das seções e a tabela de Roteamento.
+        2. Escreva em hub/backlog.md as tarefas da primeira fase, na tabela que já existe (ID, Tarefa, IA, Motivo, \
+        Aceite, Status "a fazer"), apagando a linha de exemplo. Em IA use Claude, Codex, Gemini ou Você.
+        3. Registre em hub/decisoes.md, no topo, o que decidimos na conversa.
+
+        Não edite CLAUDE.md nem AGENTS.md: o StarHub gera os dois. Não escreva código, não faça commit e não grave \
+        senhas nem tokens em arquivo nenhum.
+        """
+
     /// Sem caracteres de controle: o backlog pode ter vindo de fora, e uma sequência de escape
     /// no terminal poderia sair do texto colado e virar comando.
     public static func safe(_ text: String) -> String {

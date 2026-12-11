@@ -37,6 +37,11 @@ package final class AppModel {
     var closing: TerminalSession.ID?
     private(set) var git: SessionSaver.Preview?
     private(set) var tasks: [BacklogTask] = []
+    private(set) var needsPlan = false
+    private(set) var contextOutOfDate = false
+    var showingPlan = false
+    /// Gerados editados à mão que a atualização apagaria.
+    var editedGenerated: [EditedFile] = []
     private(set) var backlogText: String?
     private(set) var decisionsText: String?
     var drafts: [URL: ContextDraft] = [:]
@@ -197,6 +202,19 @@ package final class AppModel {
         return Assignment.suggest(for: task, rules: Assignment.rules(from: context))
     }
 
+    /// Regrava `CLAUDE.md` e `AGENTS.md` a partir do contexto que está em disco.
+    func updateGenerated(overwriteEdited: Bool = false) {
+        guard let project, let context = ProjectContext.read(project.url) else { return }
+        do {
+            try ProjectContext.save(context, original: context, in: project.url, overwriteEdited: overwriteEdited)
+        } catch ContextSaveError.generatedEdited(let files) {
+            editedGenerated = files
+        } catch {
+            sessionError = "Não foi possível atualizar CLAUDE.md e AGENTS.md."
+        }
+        readHub()
+    }
+
     func openShell(in project: ProjectSummary) {
         guard let environment else { return }
         do {
@@ -321,7 +339,19 @@ package final class AppModel {
         }
         let decisions = read("decisoes")
         if decisions != decisionsText { decisionsText = decisions }
-        if let project { loadDraft(project) }
+        let context = project.flatMap { ProjectContext.read($0.url) }
+        let fresh = context.map(Assignment.needsPlan) ?? false
+        if fresh != needsPlan { needsPlan = fresh }
+        let outOfDate = project.map { ProjectContext.generatedOutOfDate($0.url) } ?? false
+        if outOfDate != contextOutOfDate { contextOutOfDate = outOfDate }
+        if let project {
+            // O nome do projeto é o título do contexto, que uma IA pode ter mudado.
+            if let title = context?.split(whereSeparator: \.isNewline).first(where: { $0.hasPrefix("# ") }),
+               title.dropFirst(2).trimmingCharacters(in: .whitespaces) != project.name {
+                refreshProjects()
+            }
+            loadDraft(project)
+        }
     }
 
     func refreshGit() async {

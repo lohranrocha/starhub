@@ -198,3 +198,53 @@ func tarefaChegaNaIAAoComecarEDepoisEhColada(id: ProviderID) async throws {
     #expect(model.store.sessions.count == 1)
     await finish(sandbox, model)
 }
+
+@MainActor
+@Test func planoDoGerenteDoProjetoNovoAteOQuadro() async throws {
+    let (sandbox, model, project) = try await ready()
+    model.readHub()
+    #expect(model.needsPlan)
+    #expect(!model.contextOutOfDate)
+
+    model.start(Assignment.planningPrompt, with: .claude, in: project)
+    let session = try #require(model.store.sessions.first)
+    func screen() -> String {
+        session.view.selectAll(nil)
+        return (session.view.getSelection() ?? "").replacingOccurrences(of: "\n", with: "")
+    }
+    for _ in 0..<100 where !screen().contains("gerente deste projeto") { try await Task.sleep(for: .milliseconds(100)) }
+    #expect(screen().contains("Você é o gerente deste projeto"), "\(screen())")
+
+    // O que a IA faria depois da entrevista.
+    try Data("# Loja\n\n## Objetivo\nVender café.\n".utf8).write(to: project.url.appending(path: "hub/contexto.md"))
+    try Data("| ID | Tarefa | IA | Status |\n|-|-|-|-|\n| 1 | Catálogo | Codex | a fazer |\n".utf8)
+        .write(to: project.url.appending(path: "hub/backlog.md"))
+    model.readHub()
+
+    #expect(!model.needsPlan)
+    #expect(model.tasks.map(\.title) == ["Catálogo"])
+    #expect(model.project?.name == "Loja")
+    #expect(model.contextOutOfDate)
+
+    model.updateGenerated()
+    #expect(!model.contextOutOfDate)
+    #expect(try String(contentsOf: project.url.appending(path: "CLAUDE.md"), encoding: .utf8).contains("Vender café."))
+    await finish(sandbox, model)
+}
+
+@MainActor
+@Test func atualizarNaoApagaGeradoEditadoSemPerguntar() async throws {
+    let (sandbox, model, project) = try await ready()
+    let claude = project.url.appending(path: "CLAUDE.md")
+    try Data("memória que a IA anotou\n".utf8).write(to: claude)
+    model.readHub()
+    #expect(model.contextOutOfDate)
+
+    model.updateGenerated()
+    #expect(model.editedGenerated.map(\.name) == ["CLAUDE.md"])
+    #expect(try String(contentsOf: claude, encoding: .utf8) == "memória que a IA anotou\n")
+
+    model.updateGenerated(overwriteEdited: true)
+    #expect(try String(contentsOf: claude, encoding: .utf8).contains("sha256:"))
+    await finish(sandbox, model)
+}

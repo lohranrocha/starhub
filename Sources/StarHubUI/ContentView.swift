@@ -31,6 +31,18 @@ package struct ContentView: View {
         .tint(Theme.accent)
         .ignoresSafeArea(.container, edges: .top)
         .sheet(isPresented: $model.showingNewProject) { NewProjectSheet(model: model) }
+        .sheet(isPresented: $model.showingPlan) {
+            if let project = model.project { PlanSheet(model: model, project: project) }
+        }
+        .alert(
+            "Arquivos gerados foram editados à mão",
+            isPresented: Binding(get: { !model.editedGenerated.isEmpty }, set: { if !$0 { model.editedGenerated = [] } })
+        ) {
+            Button("Cancelar", role: .cancel) {}
+            Button("Sobrescrever", role: .destructive) { model.updateGenerated(overwriteEdited: true) }
+        } message: {
+            Text("\(model.editedGenerated.map(\.name).joined(separator: " e ")) mudou fora do StarHub. Sobrescrever apaga essas mudanças.")
+        }
         .sheet(isPresented: $model.showingSave) {
             if let project = model.project { SaveSessionSheet(model: model, project: project) }
         }
@@ -63,6 +75,8 @@ package struct ContentView: View {
             if let project = model.project {
                 if !project.hasHub { banner("Este projeto não tem a pasta hub/ completa.") }
                 if !project.isGitRepo { banner("Este projeto não é um repositório git.") }
+                if model.contextOutOfDate { outOfDateBanner }
+                if model.needsPlan { planBanner }
                 if let kind = model.selectedKind, let session = model.store.session(.init(project: project.url, kind: kind)) {
                     HStack(spacing: 0) {
                         TerminalPane(model: model, project: project, session: session, focused: true)
@@ -78,6 +92,31 @@ package struct ContentView: View {
                 ProjectsHome(model: model)
             }
         }
+    }
+
+    private var planBanner: some View {
+        HStack(spacing: 10) {
+            Image(systemName: "sparkles").foregroundStyle(Theme.accent)
+            Text("Este projeto ainda não tem plano. O gerente faz algumas perguntas e monta o contexto e as tarefas.")
+            Spacer()
+            Button("Montar o plano com o gerente") { model.showingPlan = true }
+                .buttonStyle(HubButtonStyle(prominent: true))
+        }
+        .padding(.horizontal, 14)
+        .padding(.vertical, 9)
+        .background(Theme.accentSoft)
+    }
+
+    private var outOfDateBanner: some View {
+        HStack(spacing: 10) {
+            Image(systemName: "arrow.triangle.2.circlepath").foregroundStyle(Theme.warning)
+            Text("O contexto mudou, e CLAUDE.md e AGENTS.md ainda não acompanharam.")
+            Spacer()
+            Button("Atualizar") { model.updateGenerated() }.buttonStyle(HubButtonStyle())
+        }
+        .padding(.horizontal, 14)
+        .padding(.vertical, 7)
+        .background(Theme.warning.opacity(0.08))
     }
 
     /// Avisos fixos: ficam até a causa ser resolvida.

@@ -216,6 +216,10 @@ O visual segue `docs/prototipo-marco-1.md`. Mudam em relação a ele: não há l
 
 No detalhe de um cartão do Quadro, o app sugere a IA (a do cartão; sem ela, a tabela "Roteamento" do `contexto.md`) e monta o texto da tarefa, que pode ser editado. Começar abre a CLI com esse texto como primeira mensagem, um argumento só (`claude "…"`, `codex "…"`, `agy --prompt-interactive "…"`). Se a sessão já roda, o texto é colado sem Enter. Caracteres de controle são removidos, e nenhum arquivo novo é criado.
 
+### Plano de um projeto novo (F2-03)
+
+Enquanto o `contexto.md` tem o texto de exemplo, o app oferece "Montar o plano com o gerente": abre a IA escolhida com um roteiro de entrevista, e ela preenche contexto, backlog e decisões. Quando o contexto muda por fora do app, aparece o aviso para atualizar `CLAUDE.md` e `AGENTS.md`; gerado editado à mão pede confirmação.
+
 ## 8. Testes
 
 - `StarHubCore`: pasta sincronizada, slug, criação de projeto, gerador e detecção de edição, leitura do backlog, montagem do ambiente, Salvar sessão contra um repositório local de teste.
