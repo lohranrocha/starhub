@@ -43,7 +43,7 @@ Em 10/12 a Fase 1 passou a ser um app nativo em Swift, só para Mac (ver `deciso
 | --- | --- | --- | --- | --- | --- |
 | F2-01 | Verificar os termos das três empresas para um app gratuito distribuído, inclusive o modo automático | Gemini | pesquisa; um "não" muda o desenho do gerente | `docs/pesquisa-termos.md` com o que é permitido, proibido ou incerto, com fontes | revisão |
 | F2-02 | No Quadro, mandar um cartão para a IA: sugestão pela tabela de roteamento, texto da tarefa revisável e abertura no terminal | Claude | primeiro pedaço do gerente, no modo acompanhado | num cartão, o app sugere a IA com o motivo; Começar abre a aba com a tarefa escrita; coberto por teste | feita |
-| F2-03 | Montar o plano de um projeto novo: o gerente entrevista e preenche contexto, backlog e decisões; o app oferece atualizar `CLAUDE.md` e `AGENTS.md` | Claude | sem isso o projeto nasce com textos de exemplo | num projeto novo, um clique abre a IA com o roteiro; depois das respostas, o Quadro tem as tarefas e os gerados são atualizados pelo app | revisão |
+| F2-03 | Montar o plano de um projeto novo: o gerente entrevista e preenche contexto, backlog e decisões; o app oferece atualizar `CLAUDE.md` e `AGENTS.md` | Claude | sem isso o projeto nasce com textos de exemplo | num projeto novo, um clique abre a IA com o roteiro; depois das respostas, o Quadro tem as tarefas e os gerados são atualizados pelo app | feita |
 
 ## Depois da Fase 1: gerente e roteamento no Hub
 
