@@ -2,6 +2,12 @@
 
 Entradas novas sempre no topo.
 
+## 2026-12-11 · Próximas frentes: testes, repositório público, Windows, celular
+- Contexto: o app do Mac está funcionando.
+- Decisão, nesta ordem: (1) nova bateria completa de testes; (2) repositório público do app, sem divulgar; (3) versão para Windows; (4) versão para celular. O que se faz num aparelho deve poder ser visto e continuado nos outros.
+- Em aberto: o app em Swift não roda no Windows (será outro app); como os aparelhos se comunicam; se o repositório público terá o código ou só o instalador.
+- Quem opinou: Lohran decidiu.
+
 ## 2026-12-11 · Cada pessoa conecta os seus provedores
 - Contexto: o app consultava e oferecia todas as CLIs instaladas.
 - Decisão: tela Provedores, como no Monocode Native. Nada é consultado nem aberto sem a pessoa conectar. Isso resolve a F3-04 (a consulta de limite só existe para IA conectada). As perguntas à Anthropic e à OpenAI (F3-05) não serão enviadas agora.
