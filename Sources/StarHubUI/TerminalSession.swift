@@ -13,6 +13,8 @@ final class TerminalSession: Identifiable {
 
     let id: ID
     let projectName: String
+    /// Aberta para revisar: a CLI não pode alterar arquivos.
+    let isReadOnly: Bool
     private(set) var isRunning = true
     private(set) var failure: String?
     @ObservationIgnored let view: LocalProcessTerminalView
@@ -20,7 +22,8 @@ final class TerminalSession: Identifiable {
     @ObservationIgnored private var pid: pid_t = 0
     @ObservationIgnored var onExit: () -> Void = {}
 
-    init(id: ID, projectName: String, launch: TerminalLaunch, scrollbackLines: Int) {
+    init(id: ID, projectName: String, launch: TerminalLaunch, scrollbackLines: Int, isReadOnly: Bool = false) {
+        self.isReadOnly = isReadOnly
         self.id = id
         self.projectName = projectName
         view = LocalProcessTerminalView(frame: NSRect(x: 0, y: 0, width: 900, height: 600))

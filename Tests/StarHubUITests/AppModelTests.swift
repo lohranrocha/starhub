@@ -325,3 +325,67 @@ func segundaOpiniaoAbreEmModoDeLeitura(id: ProviderID, flags: String) async thro
     #expect(model.isConnected(.codex))
     await finish(sandbox, model)
 }
+
+@MainActor
+@Test func loginAbandonadoNaoConecta() async throws {
+    let sandbox = try Sandbox()
+    let codex = sandbox.folder.appending(path: "bin/codex")
+    try Data("#!/bin/sh\ncase \"$1 $2\" in '--version ') echo 9.9.9 ;; 'login status') echo 'Not logged in' ;; esac\n".utf8)
+        .write(to: codex)
+    let model = await sandbox.model(connecting: false)
+    model.startLogin(.codex)
+    await model.finishLogin()
+
+    #expect(!model.isConnected(.codex))
+    await finish(sandbox, model)
+}
+
+@MainActor
+@Test func semConexaoNaoSePerguntaPelaConta() async throws {
+    let sandbox = try Sandbox()
+    let log = sandbox.folder.appending(path: "chamadas")
+    for name in ["claude", "codex"] {
+        let script = "#!/bin/sh\necho \"\(name) $*\" >> '\(log.path(percentEncoded: false))'\necho 9.9.9\n"
+        try Data(script.utf8).write(to: sandbox.folder.appending(path: "bin/\(name)"))
+    }
+    let model = await sandbox.model(connecting: false)
+
+    let calls = (try? String(contentsOf: log, encoding: .utf8)) ?? ""
+    #expect(!calls.isEmpty)
+    #expect(calls.split(separator: "\n").allSatisfy { $0.hasSuffix("--version") }, "\(calls)")
+    await finish(sandbox, model)
+}
+
+@MainActor
+@Test func conectarDuranteOutraConsultaNaoPerdeOUso() async throws {
+    let sandbox = try Sandbox()
+    let model = await sandbox.model(connecting: false)
+    async let first: Void = model.connect(.claude)
+    async let second: Void = model.connect(.codex)
+    async let third: Void = model.connect(.gemini)
+    _ = await (first, second, third)
+
+    #expect(model.usage.count == 3)
+    await finish(sandbox, model)
+}
+
+@MainActor
+@Test func tarefaNaoEhColadaEmRevisaoNemEmQuemNaoEstaPronto() async throws {
+    let (sandbox, model, project) = try await ready()
+    model.review("revisar", with: .claude, in: project)
+    model.start("plano", with: .claude, in: project)
+    #expect(model.sessionError?.contains("só de leitura") == true)
+
+    // Uma CLI que não avisou que aceita colagem: o texto vai para a área de transferência.
+    try Data("#!/bin/sh\necho pergunta; read x; echo \"respondeu: $x\"; sleep 30\n".utf8)
+        .write(to: sandbox.folder.appending(path: "bin/codex"))
+    model.open(.codex, in: project, resume: false)
+    let session = try #require(model.store.session(.init(project: project.url, kind: .ai(.codex))))
+    try await Task.sleep(for: .milliseconds(800))
+    model.start("linha um\nlinha dois", with: .codex, in: project)
+    try await Task.sleep(for: .milliseconds(500))
+    session.view.selectAll(nil)
+    #expect(model.sessionError?.contains("copiado") == true)
+    #expect(!(session.view.getSelection() ?? "").contains("respondeu"))
+    await finish(sandbox, model)
+}

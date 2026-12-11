@@ -85,11 +85,19 @@ public struct Setup: Sendable {
                 detail: "Instale o gh, a ferramenta oficial do GitHub (com o Homebrew, ou baixando do site).",
                 command: "brew install gh", link: URL(string: "https://cli.github.com"))
         }
-        let logged = await run(URL(filePath: executable), ["auth", "status"])?.status == 0
+        guard await run(URL(filePath: executable), ["auth", "status"])?.status == 0 else {
+            return SetupCheck(
+                id: .github, title: title, state: .attention, detail: "Entre na sua conta do GitHub.",
+                command: "gh auth login && gh auth setup-git")
+        }
+        let helper = try? await Git(environment: environment).run(
+            ["config", "--get-all", "credential.https://github.com.helper"],
+            in: URL(filePath: environment["HOME"] ?? NSHomeDirectory()))
+        let linked = helper?.stdout.contains("auth git-credential") == true
         return SetupCheck(
-            id: .github, title: title, state: logged ? .ready : .attention,
-            detail: logged ? "Conectado." : "Entre na sua conta do GitHub.",
-            command: logged ? nil : "gh auth login && gh auth setup-git")
+            id: .github, title: title, state: linked ? .ready : .attention,
+            detail: linked ? "Conectado." : "Conectado ao gh, mas o git ainda não usa esse login para enviar.",
+            command: linked ? nil : "gh auth setup-git")
     }
 
     private func ai(_ id: ProviderID, _ detected: DetectResult?) -> SetupCheck {

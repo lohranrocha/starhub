@@ -49,9 +49,12 @@ struct Sandbox {
                 #!/bin/sh
                 case "$1" in
                   --version) echo '9.9.9'; exit ;;
-                  auth|login) exit ;;
+                  auth) echo '{"loggedIn": true, "authMethod": "claude.ai"}'; exit ;;
+                  login) [ "$2" = status ] && echo 'Logged in using ChatGPT'; exit ;;
                   \(usage)
                 esac
+                # Como as CLIs de verdade, avisa que aceita colagem marcada.
+                printf '\\033[?2004h'
                 echo "FALSA \(name) em $(basename "$PWD") [$*]"
                 while read line; do echo "\(name) recebeu: $line"; done
                 """

@@ -23,7 +23,7 @@ package final class AppModel {
     private(set) var clis: [ProviderID: DetectResult] = [:]
     private(set) var usage: [ProviderID: Result<Usage, UsageReader.Unavailable>] = [:]
     private(set) var usageReadAt: Date?
-    private var readingUsage = false
+    private var usageTask: Task<Void, Never>?
     package var showingProviders = false
     /// O login em andamento, num terminal próprio.
     var login: (id: ProviderID, session: TerminalSession)?
@@ -96,7 +96,8 @@ package final class AppModel {
         let providers = ProviderID.allCases.map { CLIProvider(id: $0, config: config, environment: loaded.variables) }
         await withTaskGroup(of: (ProviderID, DetectResult).self) { group in
             for provider in providers {
-                group.addTask { (provider.id, await provider.detect()) }
+                let connected = isConnected(provider.id)
+                group.addTask { (provider.id, await provider.detect(checkingLogin: connected)) }
             }
             for await (id, result) in group { clis[id] = result }
         }
@@ -113,7 +114,15 @@ package final class AppModel {
     func connect(_ id: ProviderID) async {
         guard !isConnected(id) else { return }
         setConnected(config.connected + [id])
+        await readAccount(id)
         await refreshUsage()
+    }
+
+    /// Instalação e conta de uma IA.
+    private func readAccount(_ id: ProviderID) async {
+        guard let environment else { return }
+        let provider = CLIProvider(id: id, config: config, environment: environment)
+        clis[id] = await provider.detect(checkingLogin: true)
     }
 
     /// Só no app: a conta continua conectada na própria CLI.
@@ -144,16 +153,21 @@ package final class AppModel {
         }
     }
 
-    /// Fecha o terminal de login, confere de novo e conecta se a CLI não disser que ficou fora.
+    /// Fecha o terminal de login e conecta só com um sinal de que a pessoa entrou.
     func finishLogin() async {
-        guard let login else { return }
+        guard let login, let environment else { return }
         self.login = nil
         await login.session.terminate()
-        await detectCLIs()
-        if case .installed(let installation) = clis[login.id], installation.account.loggedIn != false {
-            await connect(login.id)
-            await refreshUsage()
+        await readAccount(login.id)
+        guard case .installed(let installation) = clis[login.id] else { return }
+        var entered = installation.account.loggedIn == true
+        // O `agy` não informa o login: só vale se ele responder o limite.
+        if login.id == .gemini {
+            let result = await UsageReader.read(login.id, executable: installation.executable, environment: environment)
+            entered = (try? result.get()) != nil
         }
+        guard entered else { return }
+        if isConnected(login.id) { await refreshUsage() } else { await connect(login.id) }
     }
 
     /// Chaves de API presentes para uma IA (só os nomes).
@@ -195,9 +209,18 @@ package final class AppModel {
 
     /// Consulta o limite de cada CLI instalada. Não gasta cota.
     func refreshUsage() async {
-        guard let environment, !readingUsage else { return }
-        readingUsage = true
-        defer { readingUsage = false }
+        // Uma consulta por vez, mas nenhum pedido é descartado: quem chega espera e consulta de novo.
+        while let running = usageTask { await running.value }
+        let task = Task {
+            await readUsage()
+            usageTask = nil
+        }
+        usageTask = task
+        await task.value
+    }
+
+    private func readUsage() async {
+        guard let environment else { return }
         let installed = clis.compactMap { id, result -> (ProviderID, URL)? in
             if isConnected(id), case .installed(let installation) = result { return (id, installation.executable) }
             return nil
@@ -209,6 +232,8 @@ package final class AppModel {
                 }
             }
             for await (id, result) in group {
+                // Pode ter sido desconectada durante a consulta.
+                guard isConnected(id) else { continue }
                 usage[id] = result
                 log(id, result)
             }
@@ -269,9 +294,18 @@ package final class AppModel {
         let prompt = Assignment.safe(prompt)
         guard !prompt.isEmpty, let environment, requireConnection(id) else { return }
         if let session = store.session(.init(project: project.url, kind: .ai(id))), session.isRunning {
-            // Colagem entre marcas: as quebras de linha não enviam a mensagem.
-            session.view.send(data: ArraySlice(Array("\u{1b}[200~\(prompt)\u{1b}[201~".utf8)))
             tab[project.url] = .ai(id)
+            if session.isReadOnly {
+                sessionError = "A sessão do \(id.displayName) é uma revisão, só de leitura. Encerre-a antes."
+            } else if session.view.terminalStateSnapshot().bracketedPasteMode {
+                // Com a colagem marcada, as quebras de linha não enviam a mensagem.
+                session.view.pasteText(prompt)
+            } else {
+                // Num login ou pergunta, as quebras de linha responderiam por você.
+                NSPasteboard.general.clearContents()
+                NSPasteboard.general.setString(prompt, forType: .string)
+                sessionError = "A CLI ainda não está pronta para receber texto. Ele foi copiado: cole com ⌘V quando ela pedir a mensagem."
+            }
             return
         }
         let provider = CLIProvider(id: id, config: config, environment: environment)
@@ -296,7 +330,7 @@ package final class AppModel {
         }
         let provider = CLIProvider(id: id, config: config, environment: environment)
         do {
-            try store.open(key, projectName: project.name, config: config) {
+            try store.open(key, projectName: project.name, config: config, readOnly: true) {
                 try provider.launch(in: project.url, resume: false, prompt: prompt, readOnly: true)
             }
             tab[project.url] = .ai(id)

@@ -63,4 +63,9 @@ private let installed = DetectResult.installed(
     #expect(checks.first { $0.id == .gitIdentity }?.detail == "Ana · ana@example.com")
     // GitHub é opcional: não trava.
     #expect(!Setup.isBlocked(checks))
+
+    // Logado no gh, mas o git ainda sem usar o login.
+    _ = try mac.add("gh", "exit 0")
+    let github = await setup.checks(clis: [:]).first { $0.id == .github }
+    #expect(github?.command == "gh auth setup-git")
 }

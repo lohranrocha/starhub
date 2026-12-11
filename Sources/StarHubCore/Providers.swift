@@ -141,11 +141,16 @@ public struct CLIProvider: Provider {
     }
 
     public func detect() async -> DetectResult {
+        await detect(checkingLogin: true)
+    }
+
+    /// Sem `checkingLogin`, só vê se está instalada e em que versão: nada sobre a conta.
+    public func detect(checkingLogin: Bool) async -> DetectResult {
         guard let executable else { return .missing(installHint) }
         guard let output = await ask(executable, ["--version"]), output.status == 0,
               let version = output.stdout.firstMatch(of: /\d+\.\d+\.\d+/)
         else { return .failed("\(id.executableName) --version não respondeu.", installHint) }
-        let (warning, account) = await login(executable)
+        let (warning, account) = checkingLogin ? await login(executable) : (nil, Account())
         return .installed(Installation(
             version: String(version.output), pinnedVersion: settings.pinnedVersion,
             executable: executable, loginWarning: warning, account: account))

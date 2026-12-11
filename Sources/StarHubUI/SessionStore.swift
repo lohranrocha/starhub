@@ -26,7 +26,7 @@ final class SessionStore {
 
     /// Uma sessão por projeto e tipo; uma encerrada é substituída no mesmo lugar.
     func open(
-        _ id: TerminalSession.ID, projectName: String, config: HubConfig,
+        _ id: TerminalSession.ID, projectName: String, config: HubConfig, readOnly: Bool = false,
         launch: () throws -> TerminalLaunch
     ) throws {
         let existing = sessions.firstIndex { $0.id == id }
@@ -36,7 +36,7 @@ final class SessionStore {
         }
         let session = TerminalSession(
             id: id, projectName: projectName, launch: try launch(),
-            scrollbackLines: config.terminal.scrollbackLines)
+            scrollbackLines: config.terminal.scrollbackLines, isReadOnly: readOnly)
         session.onExit = { [weak self] in self?.updateActivity() }
         if let existing {
             sessions[existing] = session

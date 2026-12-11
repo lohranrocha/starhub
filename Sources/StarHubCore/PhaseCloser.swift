@@ -34,6 +34,8 @@ public struct PhaseCloser: Sendable {
         let context = ProjectFiles.read("hub/contexto.md", in: project) ?? ""
         let tags = try await git.check(["tag", "--list", "fase-*"], in: project)
         let numbers = tags.split(whereSeparator: \.isNewline).compactMap { Int($0.dropFirst(5).prefix { $0.isNumber }) }
+            // Uma tag absurda, vinda de fora, não pode estourar a conta.
+            .filter { $0 < 1_000_000 }
         return Plan(
             suggestedTag: "fase-\((numbers.max() ?? 0) + 1)",
             openTasks: Backlog.parse(backlog).filter { $0.status != .done }.map { "\($0.id) \($0.title)" },
@@ -50,37 +52,62 @@ public struct PhaseCloser: Sendable {
         }
     }
 
-    /// Só sobre um projeto já salvo e enviado: a tag aponta para o que está no GitHub.
+    /// Só sobre um projeto já salvo e enviado: a tag aponta para o que foi conferido, e a branch
+    /// e a tag chegam juntas ao GitHub, ou nenhuma delas.
     public func close(_ project: URL, tag: String, plan: Plan, date: Date = .now) async throws {
         guard tag.wholeMatch(of: /[A-Za-z0-9]([A-Za-z0-9._-]{0,60}[A-Za-z0-9])?/) != nil, !tag.contains("..") else {
             throw Refusal.invalidTag
         }
-        let saver = SessionSaver(git: git)
-        let before = try await saver.preview(project)
+        let before = try await SessionSaver(git: git).preview(project)
         guard before.hasRemote else { throw Refusal.noRemote }
-        guard before.files.isEmpty, before.pendingCommits == 0 else { throw Refusal.unsavedWork }
+        let message = "Fecha a \(tag)"
+        // Um commit pendente só vale se for o de uma tentativa anterior de fechar esta fase.
+        var retrying = false
+        if before.pendingCommits == 1 {
+            retrying = try await git.check(["log", "-1", "--format=%s"], in: project) == message
+        }
+        guard before.files.isEmpty, before.pendingCommits == 0 || retrying else { throw Refusal.unsavedWork }
         guard try await git.run(["rev-parse", "--verify", "-q", "refs/tags/\(tag)"], in: project).status != 0 else {
             throw Refusal.tagExists
         }
 
-        try record(project, tag: tag, plan: plan, date: date)
-        let saved = try await saver.save(project, message: "Fecha a \(tag)", destination: before.destination)
-        if case .failed(let reason) = saved.push { throw Refusal.failed(reason) }
+        if !retrying {
+            let base = try await git.check(["rev-parse", "HEAD"], in: project)
+            if try record(project, tag: tag, plan: plan, date: date) {
+                try await git.check(["add", "--", "hub/decisoes.md"], in: project)
+                try await git.check(["commit", "-m", message, "--", "hub/decisoes.md"], in: project)
+                // Uma IA pode ter commitado no meio: o que ela fez não foi conferido.
+                guard try await git.check(["rev-parse", "HEAD^"], in: project) == base else { throw Refusal.unsavedWork }
+            }
+        }
+        let head = try await git.check(["rev-parse", "HEAD"], in: project)
 
-        try await git.check(["tag", "-a", tag, "-m", "Fecha a \(tag)"], in: project)
-        let remote = try await git.run(["config", "--get", "branch.\(before.branch).remote"], in: project)
-        let name = remote.stdout.trimmingCharacters(in: .whitespacesAndNewlines)
-        let pushed = try await git.run(["push", name.isEmpty ? "origin" : name, "refs/tags/\(tag)"], in: project)
+        func config(_ key: String, default value: String) async throws -> String {
+            let output = try await git.run(["config", "--get", key], in: project)
+            let found = output.stdout.trimmingCharacters(in: .whitespacesAndNewlines)
+            return output.status == 0 && !found.isEmpty ? found : value
+        }
+        let remote = try await config("branch.\(before.branch).remote", default: "origin")
+        let ref = try await config("branch.\(before.branch).merge", default: "refs/heads/\(before.branch)")
+
+        try await git.check(["tag", "-a", tag, "-m", message, head], in: project)
+        let pushed = try await git.run(
+            [
+                "-c", "remote.\(remote).mirror=false", "push", "--atomic", "--no-follow-tags", remote,
+                "\(head):\(ref)", "refs/tags/\(tag):refs/tags/\(tag)",
+            ], in: project)
         guard pushed.status == 0 else {
-            // Sem a tag no remoto, a local sai para dar para tentar de novo.
+            // Nada chegou ao remoto; sem a tag local, dá para tentar de novo.
             _ = try await git.run(["tag", "-d", tag], in: project)
             throw Refusal.failed(SessionSaver.explain(pushed))
         }
     }
 
     /// Entrada nova no topo do diário.
-    private func record(_ project: URL, tag: String, plan: Plan, date: Date) throws {
-        guard let diary = ProjectFiles.read("hub/decisoes.md", in: project) else { return }
+    /// `false` se não há diário ou se a fase já está anotada nele.
+    private func record(_ project: URL, tag: String, plan: Plan, date: Date) throws -> Bool {
+        guard let diary = ProjectFiles.read("hub/decisoes.md", in: project), !diary.contains("Fase fechada (\(tag))")
+        else { return false }
         let formatter = DateFormatter()
         formatter.locale = Locale(identifier: "en_US_POSIX")
         formatter.dateFormat = "yyyy-MM-dd"
@@ -102,5 +129,6 @@ public struct PhaseCloser: Sendable {
             text += "\n" + entry
         }
         try Data(text.utf8).write(to: project.appending(path: "hub/decisoes.md"), options: .atomic)
+        return true
     }
 }

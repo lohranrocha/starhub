@@ -54,3 +54,33 @@ func nomeDeVersaoInvalidoNaoFazNada(tag: String) async throws {
     await #expect(throws: PhaseCloser.Refusal.invalidTag) { try await PhaseCloser(git: git).close(folder, tag: tag, plan: plan) }
     #expect(try await git.check(["tag", "--list"], in: folder) == "")
 }
+
+@Test func tagRecusadaPeloRemotoNaoDeixaAFaseMeioFechada() async throws {
+    let (root, folder, remote, git) = try await project()
+    defer { try? FileManager.default.removeItem(at: root) }
+    _ = try await SessionSaver(git: git).save(folder, message: "")
+    let published = try await git.check(["rev-parse", "main"], in: remote)
+    let hook = remote.appending(path: "hooks/update")
+    try Data("#!/bin/sh\ncase \"$1\" in refs/tags/*) exit 1 ;; esac\n".utf8).write(to: hook)
+    try FileManager.default.setAttributes([.posixPermissions: 0o755], ofItemAtPath: hook.path(percentEncoded: false))
+    let closer = PhaseCloser(git: git)
+    let plan = try await closer.plan(folder)
+
+    await #expect(throws: PhaseCloser.Refusal.self) { try await closer.close(folder, tag: "fase-1", plan: plan) }
+    // Nada chegou: nem a tag, nem o registro no diário.
+    #expect(try await git.check(["rev-parse", "main"], in: remote) == published)
+    #expect(try await git.check(["tag", "--list"], in: folder) == "")
+
+    try FileManager.default.removeItem(at: hook)
+    try await closer.close(folder, tag: "fase-1", plan: plan)
+    #expect(try await git.check(["tag", "--list"], in: remote) == "fase-1")
+    let diary = try String(contentsOf: folder.appending(path: "hub/decisoes.md"), encoding: .utf8)
+    #expect(diary.components(separatedBy: "Fase fechada (fase-1)").count == 2)
+}
+
+@Test func tagAbsurdaNaoDerrubaASugestao() async throws {
+    let (root, folder, _, git) = try await project()
+    defer { try? FileManager.default.removeItem(at: root) }
+    try await git.check(["tag", "fase-\(Int.max)"], in: folder)
+    #expect(try await PhaseCloser(git: git).plan(folder).suggestedTag == "fase-1")
+}
