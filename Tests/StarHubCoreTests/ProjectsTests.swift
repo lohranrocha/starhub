@@ -114,3 +114,15 @@ func aceitaURL(remote: String) {
 func recusaURL(remote: String) {
     #expect(!Projects.isValid(remote: remote))
 }
+
+/// O app é público: um projeto novo não pode nascer com o nome de quem o escreveu.
+@Test func projetoNovoNaoLevaNomeDeNinguem() async throws {
+    let sandbox = try Sandbox()
+    defer { sandbox.remove() }
+    let project = try await sandbox.projects.create(name: "Um", slug: "um", remote: nil)
+
+    for file in ["hub/contexto.md", "hub/backlog.md", "hub/decisoes.md", "CLAUDE.md"] {
+        let content = try String(contentsOf: project.url.appending(path: file), encoding: .utf8)
+        #expect(content.range(of: "lohran", options: .caseInsensitive) == nil, "\(file)")
+    }
+}

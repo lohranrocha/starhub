@@ -8,4 +8,4 @@ Entradas novas sempre no topo. Dois tipos de entrada:
 ## {{data}} · Projeto criado no Akale Hub
 - Contexto: projeto novo.
 - Decisão: estrutura `hub/` padrão do Akale Hub.
-- Quem opinou: Lohran.
+- Quem opinou: o dono do projeto.

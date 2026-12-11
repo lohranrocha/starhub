@@ -15,6 +15,8 @@ app="build/Akale Hub.app"
 rm -rf "$app"
 mkdir -p "$app/Contents/MacOS" "$app/Contents/Resources"
 cp "$bin/StarHub" "$app/Contents/MacOS/AkaleHub"
+# Sem os símbolos de depuração, que levam os caminhos (e o nome de usuário) de quem compilou.
+strip -S "$app/Contents/MacOS/AkaleHub"
 cp scripts/Info.plist "$app/Contents/Info.plist"
 cp scripts/AppIcon.icns scripts/Credits.html "$app/Contents/Resources/"
 # A licença MIT pede que o texto acompanhe o programa.
