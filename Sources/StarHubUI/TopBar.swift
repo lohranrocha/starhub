@@ -7,11 +7,7 @@ struct TopBar: View {
     var body: some View {
         HStack(spacing: 0) {
             HStack(spacing: 8) {
-                Image(systemName: "sparkle")
-                    .font(.system(size: 11, weight: .bold))
-                    .foregroundStyle(Theme.accent)
-                    .frame(width: 20, height: 20)
-                    .background(Theme.accentSoft, in: .rect(cornerRadius: 6))
+                AppLogo(size: 24)
                 Text("Akale Hub").font(.system(size: 13, weight: .semibold))
                 Spacer()
             }

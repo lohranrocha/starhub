@@ -12,6 +12,7 @@ rm -rf "$app"
 mkdir -p "$app/Contents/MacOS" "$app/Contents/Resources"
 cp "$bin/StarHub" "$app/Contents/MacOS/AkaleHub"
 cp scripts/Info.plist "$app/Contents/Info.plist"
+cp scripts/AppIcon.icns scripts/Credits.html "$app/Contents/Resources/"
 for bundle in "$bin"/*.bundle; do
   [[ -e "$bundle" ]] && cp -R "$bundle" "$app/Contents/Resources/"
 done

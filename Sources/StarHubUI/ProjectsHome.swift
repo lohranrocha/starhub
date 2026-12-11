@@ -7,7 +7,8 @@ struct ProjectsHome: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
-            HStack {
+            HStack(spacing: 10) {
+                AppLogo(size: 44)
                 Text("Projetos").font(.system(size: 22, weight: .semibold)).tracking(-0.4)
                 Spacer()
                 Button("Primeiros passos") { model.showingSetup = true }

@@ -2,6 +2,11 @@
 
 Entradas novas sempre no topo.
 
+## 2026-12-10 · Logo do Akale Hub
+- Contexto: o Lohran trouxe o logo, feito com o Codex.
+- Decisão: usar o símbolo transparente (`design/logo.png`) sobre um quadrado escuro no formato do macOS; a versão em alta tinha fundo texturizado. O ícone é gerado por `scripts/gerar-icone.swift`.
+- Quem opinou: Lohran escolheu o logo.
+
 ## 2026-12-10 · Conta de desenvolvedor da Apple fica para depois
 - Contexto: custa 99 dólares por ano e permite que o app abra em outros Macs sem bloqueio.
 - Decisão: não abrir agora. A distribuição começa sem ela; quem baixar libera o app nos Ajustes do macOS na primeira vez.

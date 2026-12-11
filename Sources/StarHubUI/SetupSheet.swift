@@ -12,7 +12,10 @@ struct SetupSheet: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
-            Text("Primeiros passos").font(.system(size: 20, weight: .semibold))
+            HStack(spacing: 10) {
+                AppLogo(size: 40)
+                Text("Primeiros passos").font(.system(size: 20, weight: .semibold))
+            }
             Text("Cada pessoa entra com as próprias contas. Rode os comandos no app Terminal e depois clique em Verificar de novo. Uma IA já basta para começar.")
                 .foregroundStyle(Theme.muted)
                 .fixedSize(horizontal: false, vertical: true)

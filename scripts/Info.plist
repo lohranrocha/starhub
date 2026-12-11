@@ -3,6 +3,7 @@
 <plist version="1.0">
 <dict>
   <key>CFBundleExecutable</key><string>AkaleHub</string>
+  <key>CFBundleIconFile</key><string>AppIcon</string>
   <key>CFBundleIdentifier</key><string>dev.akalehub.app</string>
   <key>CFBundleName</key><string>Akale Hub</string>
   <key>CFBundlePackageType</key><string>APPL</string>
