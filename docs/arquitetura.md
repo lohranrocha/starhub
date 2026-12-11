@@ -56,7 +56,7 @@ protocol Provider {
 ```
 
 - **Ambiente:** um app aberto pelo Dock não recebe o `PATH` do terminal. Ao iniciar, o app lê o ambiente do shell de login (`$SHELL -ilc`, sem entrada, saída de `env -0` entre marcadores, limite de 5 s). Se falhar, tenta `-lc` e depois os locais comuns (`~/.local/bin`, `/opt/homebrew/bin`, `/usr/local/bin`), e avisa. A pasta do projeto vale só para o processo da CLI, nunca muda a do app.
-- **Sem API:** antes de abrir uma CLI, saem do ambiente as variáveis que fariam cobrar por token (`ANTHROPIC_API_KEY`, `ANTHROPIC_AUTH_TOKEN`, `OPENAI_API_KEY`, `CODEX_API_KEY`, `GEMINI_API_KEY`, `GOOGLE_API_KEY`, `GOOGLE_GENAI_USE_VERTEXAI`, `GOOGLE_CLOUD_PROJECT`, `ANTHROPIC_BASE_URL`, `OPENAI_BASE_URL`). A lista é confirmada na F1-08, que também avisa se a própria configuração de uma CLI usa chave de API.
+- **Chaves de API:** o app não usa nenhuma por conta própria e não esconde as que a pessoa tenha (exigência dos termos para um app distribuído; decisão de 2026-12-10). Quando há uma, avisa no topo da janela e na aba da IA, só pelo nome da variável. Saem do ambiente apenas as marcas de sessão do Claude Code e as variáveis `STARHUB_*`.
 - **Versões:** atualização automática desligada (`DISABLE_AUTOUPDATER=1`, `AGY_CLI_DISABLE_AUTO_UPDATE=true`). Versão diferente da fixada gera aviso, não bloqueia.
 - **Gemini:** sempre `agy --model gemini-…`; modelo que não comece com `gemini-` é recusado.
 - **Codex sem servidor compartilhado:** sempre `--no-daemon`. Sem isso, o Codex deixa um processo em segundo plano, que sobrevive ao app e se atualiza sozinho (visto na F1-09).
@@ -67,7 +67,7 @@ protocol Provider {
 
 - As sessões pertencem ao app, não à tela. Trocar de projeto ou de aba esconde o terminal sem matar o processo nem perder a rolagem.
 - Uma sessão por projeto e CLI, até 6 no total (configurável).
-- **Terminal comum** (pedido em 2026-12-10): uma aba com o shell do usuário na pasta do projeto, uma por projeto, sem as chaves de API. Segue as mesmas regras de encerramento e conta no limite.
+- **Terminal comum** (pedido em 2026-12-10): uma aba com o shell do usuário na pasta do projeto, uma por projeto, com o mesmo ambiente das CLIs. Segue as mesmas regras de encerramento e conta no limite.
 - **Fechar a janela não é sair:** como em outros apps de Mac, o StarHub continua no Dock e as IAs continuam. A janela é única.
 - **Sair (⌘Q) para as IAs:** com sessões rodando, o app pede confirmação ("Sair e encerrar 2 IAs?").
 - **Desligar o Mac ou encerrar a sessão do usuário:** encerra sem perguntar, para não travar o desligamento.

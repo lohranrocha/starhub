@@ -6,7 +6,7 @@ Antes de qualquer tarefa, confira em qual fase o projeto está (`hub/contexto.md
 
 ## Regras que nunca mudam
 
-1. **Sem API.** Nunca use chaves de API nem SDKs pagos por token das IAs. A integração é sempre pelas CLIs oficiais (`claude`, `codex`, `agy`), com o login que o usuário já fez. O Gemini CLI (`gemini`) não é usado.
+1. **Sem API.** O app nunca usa chaves de API nem SDKs pagos por token das IAs. Uma chave que a pessoa já tenha no ambiente não é removida (é a forma de login que ela escolheu), mas o app avisa que ela cobra por uso. A integração é sempre pelas CLIs oficiais (`claude`, `codex`, `agy`), com o login que o usuário já fez. O Gemini CLI (`gemini`) não é usado.
 2. **Nada vai para mais de uma IA por padrão.** Enviar a mesma tarefa para várias IAs só acontece na segunda opinião, com os critérios do documento.
 3. **Segredos fora do repositório.** Senhas, tokens e logins das CLIs nunca são commitados nem copiados para backups. Use `.env` local e mantenha `.env` no `.gitignore`.
 4. **Nada exposto na internet.** O app não abre porta de rede. Qualquer acesso remoto é decisão do Lohran, em fase futura.

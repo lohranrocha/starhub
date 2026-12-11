@@ -98,6 +98,17 @@ package final class AppModel {
         await refreshUsage()
     }
 
+    /// Chaves de API presentes para uma IA (só os nomes).
+    func billingKeys(for id: ProviderID) -> [String] {
+        environment.map { ShellEnvironment.billingKeys(for: id, in: $0) } ?? []
+    }
+
+    var billingWarning: String? {
+        let found = ProviderID.allCases.flatMap { billingKeys(for: $0) }
+        guard !found.isEmpty else { return nil }
+        return "Há chave de API neste Mac (\(found.joined(separator: ", "))). A IA pode usá-la e cobrar por uso, fora da assinatura. Para evitar, apague a variável do perfil do seu terminal e reabra o app."
+    }
+
     func checkSetup() async {
         guard let environment else { return }
         setupChecks = await Setup(environment: environment).checks(clis: clis)

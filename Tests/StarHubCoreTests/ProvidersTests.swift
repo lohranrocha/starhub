@@ -72,7 +72,7 @@ func avisaQuandoOClaudeNaoUsaAAssinatura(status: String, warns: Bool) async thro
     #expect((installation.loginWarning != nil) == warns)
 }
 
-@Test func abreSemChaveDeAPIEComModeloGemini() throws {
+@Test func abreComOAmbienteDoUsuarioEComModeloGemini() throws {
     let clis = try FakeCLIs()
     defer { clis.remove() }
     for id in ProviderID.allCases { try clis.add(id.executableName, "exit 0") }
@@ -84,8 +84,9 @@ func avisaQuandoOClaudeNaoUsaAAssinatura(status: String, warns: Bool) async thro
     let gemini = try clis.provider(.gemini, extra: extra).launch(in: project, resume: true)
     #expect(gemini.arguments == ["--model", "gemini-4-neon-high", "--continue"])
     #expect(gemini.directory == project)
-    #expect(gemini.environment["GEMINI_API_KEY"] == nil)
-    #expect(gemini.environment["ANTHROPIC_API_KEY"] == nil)
+    // A forma de entrar é escolha da pessoa: nada é escondido.
+    #expect(gemini.environment["GEMINI_API_KEY"] == "segredo")
+    #expect(gemini.environment["ANTHROPIC_API_KEY"] == "segredo")
     #expect(gemini.environment["STARHUB_ROOT"] == nil)
     #expect(gemini.environment["CLAUDECODE"] == nil)
     #expect(gemini.environment["CLAUDE_CODE_CHILD_SESSION"] == nil)
@@ -118,4 +119,11 @@ func avisaQuandoOClaudeNaoUsaAAssinatura(status: String, warns: Bool) async thro
         timeout: .milliseconds(200))
     #expect(environment.warning != nil)
     #expect(environment.variables["PATH"]?.hasPrefix("/Users/teste/.local/bin:") == true)
+}
+
+@Test func avisaPeloNomeDaChaveSoDaIAQueAUsa() {
+    let variables = ["ANTHROPIC_API_KEY": "segredo", "OPENAI_API_KEY": "", "PATH": "/bin"]
+    #expect(ShellEnvironment.billingKeys(for: .claude, in: variables) == ["ANTHROPIC_API_KEY"])
+    #expect(ShellEnvironment.billingKeys(for: .codex, in: variables) == [])
+    #expect(ShellEnvironment.billingKeys(for: .gemini, in: variables) == [])
 }

@@ -14,7 +14,7 @@ Começou como uso pessoal do Lohran; em 10/12 passou a ser para distribuir de gr
 - [x] 5. Restaurar um projeto do GitHub numa pasta limpa e abrir no app funciona
 
 ## Regras e restrições
-- **Sem API:** só as CLIs oficiais (`claude`, `codex`, `agy`) com o login das assinaturas. Nunca chaves de API nem SDKs pagos por token. O Gemini CLI (`gemini`) não é usado.
+- **Sem API:** só as CLIs oficiais (`claude`, `codex`, `agy`) com o login das assinaturas. O app nunca usa chaves de API nem SDKs pagos por token; se a pessoa já tiver uma chave no ambiente, avisa que ela cobra por uso. O Gemini CLI (`gemini`) não é usado.
 - **Gemini pelo `agy`:** sempre com um modelo Gemini fixado, nunca os modelos Claude ou GPT que o `agy` também oferece.
 - **Uma IA por vez:** nada vai para mais de uma IA por padrão. Só segunda opinião, nos casos previstos.
 - **Segredos fora do repositório:** senhas, tokens e logins das CLIs nunca são commitados nem vão para backup. `.env` local, sempre no `.gitignore`.

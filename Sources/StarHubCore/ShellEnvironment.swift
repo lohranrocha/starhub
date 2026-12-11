@@ -44,12 +44,18 @@ public struct ShellEnvironment: Sendable {
         return variables["PATH"] == nil ? nil : variables
     }
 
-    /// Variáveis que fariam uma CLI cobrar por token em vez de usar a assinatura.
-    public static let billingKeys = [
-        "ANTHROPIC_API_KEY", "ANTHROPIC_AUTH_TOKEN", "ANTHROPIC_BASE_URL", "OPENAI_API_KEY", "OPENAI_BASE_URL",
-        "CODEX_API_KEY", "GEMINI_API_KEY", "GOOGLE_API_KEY", "GOOGLE_GENAI_USE_VERTEXAI", "GOOGLE_CLOUD_PROJECT",
-        "CLAUDE_CODE_USE_BEDROCK", "CLAUDE_CODE_USE_VERTEX",
+    /// Variáveis que podem fazer uma CLI cobrar por uso, fora da assinatura. O app não as esconde
+    /// (a pessoa escolhe como entrar), mas avisa.
+    public static let billingKeys: [ProviderID: [String]] = [
+        .claude: ["ANTHROPIC_API_KEY", "ANTHROPIC_AUTH_TOKEN", "CLAUDE_CODE_USE_BEDROCK", "CLAUDE_CODE_USE_VERTEX"],
+        .codex: ["OPENAI_API_KEY", "CODEX_API_KEY"],
+        .gemini: ["GEMINI_API_KEY", "GOOGLE_API_KEY", "GOOGLE_GENAI_USE_VERTEXAI"],
     ]
+
+    /// Os nomes das chaves presentes para uma IA. Nunca os valores.
+    public static func billingKeys(for id: ProviderID, in variables: [String: String]) -> [String] {
+        (billingKeys[id] ?? []).filter { variables[$0]?.isEmpty == false }
+    }
 
     /// Marcas de uma sessão do Claude Code em andamento. Se o Akale Hub for aberto de dentro de uma,
     /// as CLIs dele não podem se achar filhas dela.
@@ -60,11 +66,9 @@ public struct ShellEnvironment: Sendable {
         "CLAUDE_CODE_EXECPATH",
     ]
 
-    /// O ambiente com que uma CLI é aberta: sem chaves de API e sem atualização automática.
+    /// O ambiente com que uma CLI é aberta: o do usuário, sem atualização automática.
     public static func forCLI(_ variables: [String: String]) -> [String: String] {
-        var result = variables.filter {
-            !billingKeys.contains($0.key) && !sessionMarkers.contains($0.key) && !$0.key.hasPrefix("STARHUB_")
-        }
+        var result = variables.filter { !sessionMarkers.contains($0.key) && !$0.key.hasPrefix("STARHUB_") }
         // Sem USER, o Claude Code não acha o login no chaveiro.
         if result["USER"] == nil { result["USER"] = NSUserName() }
         result["DISABLE_AUTOUPDATER"] = "1"

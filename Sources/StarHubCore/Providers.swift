@@ -72,7 +72,7 @@ public struct CLIProvider: Provider {
     private let settings: HubConfig.Provider
     private let environment: [String: String]
 
-    /// `environment` é o do shell do usuário; as chaves de API saem aqui.
+    /// `environment` é o do shell do usuário.
     public init(id: ProviderID, config: HubConfig, environment: [String: String]) {
         self.id = id
         self.settings = config[id]

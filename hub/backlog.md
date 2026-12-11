@@ -53,7 +53,7 @@ Em 10/12 a Fase 1 passou a ser um app nativo em Swift, só para Mac (ver `deciso
 | --- | --- | --- | --- | --- | --- |
 | F3-01 | Nome e identidade para o público: nome, ícone e avisos de independência das três empresas | Você + Claude | o nome atual pode colidir com marca existente | nome conferido, ícone no app e tela Sobre com os avisos | a fazer |
 | F3-02 | Primeiro uso: guiar quem não tem as CLIs, o git ou o GitHub configurados | Claude | outra pessoa não terá o Mac preparado como o seu | num Mac sem nada, o app diz o que falta e como instalar | revisão |
-| F3-03 | Não esconder a chave de API e avisar que ela cobra por uso | Claude | exigência dos termos (decisão de 10/12) | com chave presente, o aviso aparece; coberto por teste | a fazer |
+| F3-03 | Não esconder a chave de API e avisar que ela cobra por uso | Claude | exigência dos termos (decisão de 10/12) | com chave presente, o aviso aparece; coberto por teste | feita |
 | F3-04 | Consulta de limite do Claude e do Codex: decidir o que vem ligado | Claude | a pesquisa marcou como incerto num app público | comportamento decidido e aplicado | a fazer |
 | F3-05 | Perguntas à Anthropic e à OpenAI sobre o uso num app gratuito | Você + Claude | termos incertos; é o dono do app que pergunta | perguntas enviadas e respostas registradas | a fazer |
 | F3-06 | Assinar, notarizar e empacotar para download | Claude + você | sem isso o macOS bloqueia o app; precisa da conta paga da Apple | outro Mac abre o app baixado sem aviso de bloqueio | a fazer |

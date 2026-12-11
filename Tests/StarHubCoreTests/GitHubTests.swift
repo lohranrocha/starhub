@@ -118,9 +118,9 @@ func recusaNomeDeRepositorio(name: String) async throws {
     #expect(sandbox.calls().isEmpty)
 }
 
-@Test func terminalComumAbreSemChaveDeAPI() {
+@Test func terminalComumAbreComOAmbienteDoUsuario() {
     let launch = SessionKind.shellLaunch(
         in: URL(filePath: "/tmp/p"), environment: ["SHELL": "/bin/zsh", "OPENAI_API_KEY": "segredo"])
     #expect(launch.arguments == ["-l"])
-    #expect(launch.environment["OPENAI_API_KEY"] == nil)
+    #expect(launch.environment["OPENAI_API_KEY"] == "segredo")
 }

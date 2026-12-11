@@ -16,6 +16,11 @@ struct TerminalPane: View {
                 Text(session.isRunning ? "Rodando" : "Encerrada")
                     .font(Theme.small)
                     .foregroundStyle(session.isRunning ? Theme.success : Theme.warning)
+                if case .ai(let id) = session.id.kind, !model.billingKeys(for: id).isEmpty {
+                    Label("Chave de API: pode cobrar por uso", systemImage: "exclamationmark.triangle.fill")
+                        .font(Theme.small)
+                        .foregroundStyle(Theme.warning)
+                }
                 if let failure = session.failure { Text(failure).foregroundStyle(Theme.warning).lineLimit(1) }
                 Spacer()
                 if session.isRunning {

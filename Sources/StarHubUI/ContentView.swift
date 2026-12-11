@@ -76,6 +76,7 @@ package struct ContentView: View {
             ForEach(model.warnings, id: \.self) { warning in
                 banner(warning)
             }
+            if let warning = model.billingWarning { banner(warning) }
             if let project = model.project {
                 if !project.hasHub { banner("Este projeto não tem a pasta hub/ completa.") }
                 if !project.isGitRepo { banner("Este projeto não é um repositório git.") }

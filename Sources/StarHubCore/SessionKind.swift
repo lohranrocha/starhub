@@ -12,7 +12,7 @@ public enum SessionKind: Hashable, Sendable {
         }
     }
 
-    /// O shell do usuário na pasta do projeto. Sem as chaves de API, como nas CLIs.
+    /// O shell do usuário na pasta do projeto, com o mesmo ambiente das CLIs.
     public static func shellLaunch(in project: URL, environment: [String: String]) -> TerminalLaunch {
         TerminalLaunch(
             executable: URL(filePath: environment["SHELL"] ?? "/bin/zsh"), arguments: ["-l"],
