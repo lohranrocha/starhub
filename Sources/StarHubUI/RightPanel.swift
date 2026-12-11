@@ -55,7 +55,8 @@ struct RightPanel: View {
                         .font(Theme.small.weight(.bold).monospacedDigit())
                         .padding(.horizontal, 6)
                         .padding(.vertical, 1)
-                        .background(git.files.isEmpty ? Theme.elevated : Color(hex: 0x6D5BD0), in: .capsule)
+                        .foregroundStyle(git.files.isEmpty ? Theme.text : Theme.onAccent)
+                        .background(git.files.isEmpty ? Theme.elevated : Theme.badge, in: .capsule)
                     if git.pendingCommits > 0 { Text("↑\(git.pendingCommits)").foregroundStyle(Theme.success) }
                 }
             }

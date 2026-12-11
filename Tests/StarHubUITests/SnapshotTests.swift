@@ -19,6 +19,9 @@ func imagensDasTelas() async throws {
         contentRect: NSRect(x: 0, y: 0, width: 1440, height: 900), styleMask: [.titled, .fullSizeContentView],
         backing: .buffered, defer: false)
     window.appearance = NSAppearance(named: .darkAqua)
+    // Fora do .app o ícone seria o genérico.
+    let icon = URL(filePath: #filePath).deletingLastPathComponent().appending(path: "../../scripts/AppIcon.icns")
+    NSApplication.shared.applicationIconImage = NSImage(contentsOf: icon.standardizedFileURL)
     let host = NSHostingView(rootView: ContentView(model: model).frame(width: 1440, height: 900))
     window.contentView = host
 

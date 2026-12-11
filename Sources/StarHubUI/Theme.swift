@@ -13,7 +13,12 @@ enum Theme {
     static let muted = Color(hex: 0x8E94A5)
     static let subtle = Color(hex: 0x5E6475)
     static let accent = Color(hex: 0x8B7CF6)
-    static let accentSoft = Color(hex: 0x8B7CF6).opacity(0.16)
+    static let accentSoft = accent.opacity(0.16)
+    /// Botão principal, de cima para baixo, e o que se escreve sobre ele.
+    static let accentTop = Color(hex: 0x8676F5)
+    static let accentBottom = Color(hex: 0x6D5CE6)
+    static let onAccent = Color.white
+    static let badge = Color(hex: 0x6D5BD0)
     static let success = Color(hex: 0x34D399)
     static let warning = Color(hex: 0xFBBF24)
     static let danger = Color(hex: 0xF87171)
@@ -85,14 +90,14 @@ struct HubButtonStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
             .font(.system(size: 12, weight: .semibold))
-            .foregroundStyle(tint ?? (prominent ? .white : active ? Theme.accent : Theme.text))
+            .foregroundStyle(tint ?? (prominent ? Theme.onAccent : active ? Theme.accent : Theme.text))
             .padding(.horizontal, 10)
             .padding(.vertical, 5)
             .background {
                 let shape = RoundedRectangle(cornerRadius: 7)
                 if prominent {
                     shape.fill(LinearGradient(
-                        colors: [Color(hex: 0x8676F5), Color(hex: 0x6D5CE6)], startPoint: .top, endPoint: .bottom))
+                        colors: [Theme.accentTop, Theme.accentBottom], startPoint: .top, endPoint: .bottom))
                 } else {
                     shape.fill(active ? Theme.accentSoft : Theme.elevated)
                     shape.stroke(active ? Theme.accent.opacity(0.35) : Theme.border)
